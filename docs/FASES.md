@@ -81,8 +81,17 @@ Formato escolhido: ampliar o painel web `admin/` (não há telas de administraç
 | App lê `configuracoes_app`: aviso na tela inicial, frase da tela inicial, abas Planejador/Comunidade e vídeos liga/desliga, links de ajuda no Perfil | ✅ (modo demonstração usa os valores padrão) |
 | Moderação de denúncias e gestão de assinaturas no painel | ⬜ dependem das fases da Comunidade e da Assinatura |
 
-## Fase 4 — Planejador completo (próxima)
-Ligar o Planejador às receitas reais (`getForPlanner`), persistência por usuário, histórico, PDF/compartilhamento. Ver `docs/PLANEJADOR.md`.
+## Fase 4 — Planejador completo
+| Item | Situação |
+|---|---|
+| Tabelas, RLS por pessoa e funções de gravação (migração 5) | ✅ validado localmente (PGlite, 48 verificações); ⬜ aplicar no Supabase dev |
+| App: semanas salvas na conta, receitas reais na etapa 1 (busca + "ver mais"), lista de compras somando ingredientes iguais | ✅ |
+| Rascunho / ativo / arquivado, reativar, apagar, reaproveitar semana | ✅ |
+| Itens próprios por dia (etapa 4) | ✅ |
+| Compartilhar cardápio + lista (texto) | ✅ |
+| Gerar PDF | ⬜ (precisa de `expo-print`, nova dependência nativa) |
+| Painel: aba Planejador (números agregados, regras, frutas/proteínas/acompanhamentos) | ✅ |
+| Testes de isolamento contra o Supabase dev (`tests/integration/planejador.test.ts`) | ⬜ rodar após aplicar a migração 5 |
 
 ## Fase posterior — Assinatura mensal (adiada)
 Compra, renovação, cancelamento, carência, expiração, reembolso, restauração, validação no servidor; gravará direitos `tipo = 'assinatura'` em `direitos_acesso`. Ver `docs/ASSINATURAS.md`.

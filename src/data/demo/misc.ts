@@ -44,7 +44,7 @@ export const demoPlan: Plan = {
 };
 
 /** Regra herdada do Planejador atual: de 2 a 5 receitas por semana (futuramente configurável). */
-export const demoPlannerRules: PlannerRules = { minRecipes: 2, maxRecipes: 5 };
+export const demoPlannerRules: PlannerRules = { minRecipes: 2, maxRecipes: 5, maxCustomPerDay: 5 };
 
 export const demoSideItems: SideItem[] = [
   { id: 'f-morango', kind: 'fruta', name: 'Morango', emoji: '🍓' },
@@ -61,11 +61,11 @@ export const demoSideItems: SideItem[] = [
 ];
 
 const emptyDays = (): PlannerWeek['days'] => ({
-  seg: { recipeIds: [], sideItemIds: [] },
-  ter: { recipeIds: [], sideItemIds: [] },
-  qua: { recipeIds: [], sideItemIds: [] },
-  qui: { recipeIds: [], sideItemIds: [] },
-  sex: { recipeIds: [], sideItemIds: [] },
+  seg: { recipeIds: [], sideItemIds: [], customItems: [] },
+  ter: { recipeIds: [], sideItemIds: [], customItems: [] },
+  qua: { recipeIds: [], sideItemIds: [], customItems: [] },
+  qui: { recipeIds: [], sideItemIds: [], customItems: [] },
+  sex: { recipeIds: [], sideItemIds: [], customItems: [] },
 });
 
 export function createEmptyWeek(id: string, weekStart: string, title: string): PlannerWeek {
@@ -93,11 +93,11 @@ export const demoPlannerWeeks: PlannerWeek[] = [
     recipeIds: ['r-pao-queijo', 'r-muffin-banana', 'r-wrap-frango'],
     prepStatus: { 'r-pao-queijo': 'pronta', 'r-muffin-banana': 'preparar', 'r-wrap-frango': 'preparar' },
     days: {
-      seg: { recipeIds: ['r-pao-queijo'], sideItemIds: ['f-morango', 'p-queijo'] },
-      ter: { recipeIds: ['r-muffin-banana'], sideItemIds: ['f-uva', 'a-cenoura'] },
-      qua: { recipeIds: ['r-wrap-frango'], sideItemIds: ['f-maca'] },
-      qui: { recipeIds: ['r-pao-queijo'], sideItemIds: ['f-mexerica', 'p-iogurte'] },
-      sex: { recipeIds: ['r-muffin-banana'], sideItemIds: ['f-banana', 'a-pepino'] },
+      seg: { recipeIds: ['r-pao-queijo'], sideItemIds: ['f-morango', 'p-queijo'], customItems: [] },
+      ter: { recipeIds: ['r-muffin-banana'], sideItemIds: ['f-uva', 'a-cenoura'], customItems: [] },
+      qua: { recipeIds: ['r-wrap-frango'], sideItemIds: ['f-maca'], customItems: [] },
+      qui: { recipeIds: ['r-pao-queijo'], sideItemIds: ['f-mexerica', 'p-iogurte'], customItems: [] },
+      sex: { recipeIds: ['r-muffin-banana'], sideItemIds: ['f-banana', 'a-pepino'], customItems: [] },
     },
     pantryIngredientIds: ['ovo', 'oleo', 'sal'],
     updatedAt: '2026-11-15T20:10:00.000Z',
@@ -123,11 +123,11 @@ export const demoPlannerWeeks: PlannerWeek[] = [
     recipeIds: ['r-panquequinha', 'r-cookie-cacau'],
     prepStatus: { 'r-panquequinha': 'preparar', 'r-cookie-cacau': 'pronta' },
     days: {
-      seg: { recipeIds: ['r-panquequinha'], sideItemIds: ['f-uva'] },
-      ter: { recipeIds: ['r-cookie-cacau'], sideItemIds: ['f-maca'] },
-      qua: { recipeIds: ['r-panquequinha'], sideItemIds: ['f-banana'] },
-      qui: { recipeIds: ['r-cookie-cacau'], sideItemIds: ['f-morango'] },
-      sex: { recipeIds: ['r-panquequinha'], sideItemIds: ['f-mexerica'] },
+      seg: { recipeIds: ['r-panquequinha'], sideItemIds: ['f-uva'], customItems: [] },
+      ter: { recipeIds: ['r-cookie-cacau'], sideItemIds: ['f-maca'], customItems: [] },
+      qua: { recipeIds: ['r-panquequinha'], sideItemIds: ['f-banana'], customItems: [] },
+      qui: { recipeIds: ['r-cookie-cacau'], sideItemIds: ['f-morango'], customItems: [] },
+      sex: { recipeIds: ['r-panquequinha'], sideItemIds: ['f-mexerica'], customItems: [] },
     },
     pantryIngredientIds: ['ovo'],
     updatedAt: '2026-11-08T18:00:00.000Z',

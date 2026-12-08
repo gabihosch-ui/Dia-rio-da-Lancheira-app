@@ -13,11 +13,13 @@ import { useAppConfig } from '@/state/app-config';
 import { greeting } from '@/lib/format';
 import { services } from '@/services';
 import { useDemoStore } from '@/state/demo-store';
+import { usePlanner } from '@/state/planner';
 import { useLibrary } from '@/state/library';
 import { colors, layout, radius, spacing } from '@/theme/tokens';
 
 export default function HomeScreen() {
-  const { weeks, localPosts } = useDemoStore();
+  const { localPosts } = useDemoStore();
+  const { weeks } = usePlanner();
   const { access, isFavorite } = useLibrary();
   const me = useMe();
   const config = useAppConfig();

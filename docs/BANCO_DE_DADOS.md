@@ -8,7 +8,7 @@ Projeto Supabase **novo e independente** (`diario-lancheira-dev`). Migrações e
 | `20261116180000_exclusao_imediata` | remove pedidos de exclusão (exclusão via Edge Function) |
 | `20261117090000_receitas` | biblioteca de receitas, favoritos, direitos de acesso, bucket de capas |
 
-As seções "Planejador", "Comunidade" e "Assinaturas" abaixo ainda são **propostas** para as próximas fases.
+As seções "Comunidade" e "Assinaturas" abaixo ainda são **propostas** para as próximas fases.
 
 Convenções: `uuid` como PK, `created_at/updated_at`, FKs com `on delete` explícito, RLS habilitada em tudo, nomes em português sem acento (snake_case).
 
@@ -51,17 +51,17 @@ Funções expostas (todas exigem login; as `admin_*` verificam o papel por dentr
 
 **Storage:** bucket `receitas` (leitura pública das capas, que são vitrine do catálogo), até 5 MB, apenas JPEG/PNG/WebP, envio/troca/remoção só pela equipe e só em `capas/`. Conteúdo exclusivo (ingredientes, preparo, vídeo) **não** fica em armazenamento público.
 
-**Planejador (próxima fase):** usará `id` da receita, ingredientes estruturados (nome, quantidade, `unidade_id`), rendimento e categorias — contrato `PlannerRecipeSource` / `getForPlanner` em `src/services`.
-
-## Planejador
-- `planejamentos` (usuario_id, titulo, semana_inicio, status [rascunho|ativo|arquivado], etapa_atual).
-- `planejamento_receitas` (planejamento_id, receita_id, status_preparo [preparar|pronta]).
-- `planejamento_dias` (planejamento_id, dia, receita_id) e `planejamento_dia_itens` (item_id ou texto personalizado).
-- `itens_acompanhamento` (tipo [fruta|proteina|acompanhamento], nome, emoji) — administráveis.
-- `planejamento_despensa` (planejamento_id, ingrediente_id).
-- Lista de compras: **calculada** (não armazenada), mesma regra de `src/lib/planner.ts`.
-- `regras_planejador` (min_receitas=2, max_receitas=5) — configurável.
-- RLS: tudo filtrado por `usuario_id = auth.uid()`.
+## Planejador (migração 5 — `20261209090000_planejador.sql`)
+- `planejamentos` (usuario_id, titulo, semana_inicio, status [rascunho|ativo|arquivado], etapa_atual 1–6). Apagado em cascata com a conta.
+- `planejamento_receitas` (planejamento_id, receita_id, preparo [preparar|pronta|null], ordem). Receita excluída sai dos planejamentos em cascata.
+- `planejamento_dia_itens` (planejamento_id, dia [seg..sex], tipo [receita|acompanhamento|personalizado], receita_id / item_id / texto). Substitui a ideia de `planejamento_dias` separada: o dia é uma coluna. A receita do dia precisa estar entre as receitas da semana (chave estrangeira composta).
+- `planejamento_despensa` (planejamento_id, ingrediente_chave). A chave é o nome normalizado do ingrediente (`n:ovos`), para somar o mesmo ingrediente de receitas diferentes.
+- `itens_acompanhamento` (tipo, nome, emoji, ordem, ativo) — catálogo da equipe, editado no painel (`admin_salvar_item_acompanhamento`, com auditoria). Itens desativados somem do app.
+- `regras_planejador` (linha única: min_receitas=2, max_receitas=5, max_personalizados_dia=5) — admin altera no painel (`admin_salvar_regras_planejador`, com auditoria).
+- Lista de compras: **calculada** no app (não armazenada), regra de `src/lib/planner.ts`.
+- RLS: a pessoa só lê e apaga os próprios planejamentos; **nem a equipe** lê planejamentos alheios. O painel só recebe números agregados (`admin_resumo_planejador`).
+- Gravação apenas por funções (`salvar_planejamento`, `definir_status_planejamento`, `duplicar_planejamento`), que conferem a dona, exigem acesso ao Clube, validam limites, receitas publicadas e itens ativos, e gravam tudo numa transação. Semana ativa precisa continuar completa.
+- Validação local: `node supabase/tests/validar-planejador-pglite.mjs .` (48 verificações). Contra o projeto dev: `tests/integration/planejador.test.ts`.
 
 ## Comunidade
 - `publicacoes` (autor_id, tipo [relato|pergunta|dica|minha-receita], texto, status_moderacao, removida_em).

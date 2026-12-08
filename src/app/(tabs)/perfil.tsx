@@ -22,11 +22,13 @@ import { SUBSCRIPTION_LABEL } from '@/lib/subscription';
 import { useAppConfig } from '@/state/app-config';
 import { useAuth } from '@/state/auth';
 import { useDemoStore } from '@/state/demo-store';
+import { usePlanner } from '@/state/planner';
 import { useLibrary } from '@/state/library';
 import { colors, layout, spacing } from '@/theme/tokens';
 
 export default function ProfileScreen() {
-  const { subscription, weeks, localPosts, simulateErrors, setSimulateErrors } = useDemoStore();
+  const { subscription, localPosts, simulateErrors, setSimulateErrors } = useDemoStore();
+  const { weeks } = usePlanner();
   const { favorites } = useLibrary();
   const { account, accountError, refreshAccount, signOut, isConfigured } = useAuth();
   const me = useMe();

@@ -38,6 +38,7 @@ export function Layout() {
           <NavLink to="/inicio">Início</NavLink>
           <NavLink to="/receitas">Receitas</NavLink>
           <NavLink to="/categorias">Categorias</NavLink>
+          <NavLink to="/planejador">Planejador</NavLink>
           {isAdmin ? (
             <>
               <NavLink to="/equipe">Equipe</NavLink>

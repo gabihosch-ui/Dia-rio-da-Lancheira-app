@@ -8,6 +8,7 @@ import { AppConfigProvider } from '@/state/app-config';
 import { AuthProvider, useAuth } from '@/state/auth';
 import { DemoStoreProvider } from '@/state/demo-store';
 import { LibraryProvider } from '@/state/library';
+import { PlannerProvider } from '@/state/planner';
 import { colors } from '@/theme/tokens';
 
 SplashScreen.preventAutoHideAsync();
@@ -32,8 +33,10 @@ export default function RootLayout() {
           <AppConfigProvider>
             <DemoStoreProvider>
               <LibraryProvider>
-                <StatusBar style="dark" />
-                <RootNavigator />
+                <PlannerProvider>
+                  <StatusBar style="dark" />
+                  <RootNavigator />
+                </PlannerProvider>
               </LibraryProvider>
             </DemoStoreProvider>
           </AppConfigProvider>

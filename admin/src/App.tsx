@@ -7,6 +7,7 @@ import { AuditPage } from './pages/AuditPage';
 import { CategoriesPage } from './pages/CategoriesPage';
 import { HomePage } from './pages/HomePage';
 import { NotificationsPage } from './pages/NotificationsPage';
+import { PlannerPage } from './pages/PlannerPage';
 import { RecipeEditorPage } from './pages/RecipeEditorPage';
 import { RecipesPage } from './pages/RecipesPage';
 import { SettingsPage } from './pages/SettingsPage';
@@ -22,6 +23,7 @@ const router = createBrowserRouter([
       { path: 'receitas/nova', element: <RecipeEditorPage /> },
       { path: 'receitas/:id', element: <RecipeEditorPage /> },
       { path: 'categorias', element: <CategoriesPage /> },
+      { path: 'planejador', element: <PlannerPage /> },
       { path: 'acessos', element: <AccessPage /> },
       { path: 'equipe', element: <TeamPage /> },
       { path: 'notificacoes', element: <NotificationsPage /> },

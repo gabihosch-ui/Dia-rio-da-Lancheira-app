@@ -14,7 +14,7 @@ import type {
   RecipeSummary,
   Unit,
 } from '@/domain/models';
-import { normalizeSearch } from '@/lib/recipes';
+import { normalizeSearch, plannerIngredientKey } from '@/lib/recipes';
 import { getSupabase } from '@/lib/supabase';
 
 import { RECIPES_PAGE_SIZE, ServiceError, type RecipeQuery, type RecipesService, type VideoTokenResult } from './types';
@@ -254,7 +254,7 @@ export const supabaseRecipes: RecipesService = {
     const { data, error } = await getSupabase()
       .from('receitas')
       .select(
-        'id, titulo, rendimento, receita_categorias(categoria_id), receita_ingredientes(id, nome, quantidade, unidade_id, observacao, ordem)',
+        'id, titulo, rendimento, tempo_total_min, capa_path, receita_categorias(categoria_id), receita_ingredientes(id, nome, quantidade, unidade_id, observacao, ordem)',
       )
       .in('id', recipeIds)
       .eq('status', 'publicada');
@@ -264,6 +264,8 @@ export const supabaseRecipes: RecipesService = {
         id: string;
         titulo: string;
         rendimento: string;
+        tempo_total_min: number;
+        capa_path: string | null;
         receita_categorias: { categoria_id: string }[];
         receita_ingredientes: (Parameters<typeof toIngredient>[0] & { ordem: number })[];
       }[]
@@ -272,7 +274,14 @@ export const supabaseRecipes: RecipesService = {
       title: r.titulo,
       yieldLabel: r.rendimento,
       categoryIds: r.receita_categorias.map((c) => c.categoria_id),
-      ingredients: [...r.receita_ingredientes].sort((a, b) => a.ordem - b.ordem).map(toIngredient),
+      prepMinutes: r.tempo_total_min,
+      coverEmoji: '🍽️',
+      coverUri: coverUrl(r.capa_path),
+      // Chave de compras = nome normalizado: "Ovo" de duas receitas vira um item só.
+      ingredients: [...r.receita_ingredientes]
+        .sort((a, b) => a.ordem - b.ordem)
+        .map(toIngredient)
+        .map((i) => ({ ...i, ingredientId: plannerIngredientKey(i.name) })),
     }));
   },
 };

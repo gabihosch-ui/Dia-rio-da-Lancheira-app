@@ -79,6 +79,9 @@ export function HomePage() {
             <Link className="btn primary" to="/receitas/nova">
               Nova receita
             </Link>
+            <Link className="btn" to="/planejador">
+              Planejador
+            </Link>
             {isAdmin ? (
               <>
                 <Link className="btn" to="/notificacoes">

@@ -92,3 +92,6 @@ a.stat:hover { text-decoration: none; outline: 2px solid var(--pink-soft); }
 .chip-radio { flex-direction: row; align-items: center; gap: 6px; font-weight: 600; }
 .nowrap { white-space: nowrap; }
 .card.tight { gap: 6px; } .card.tight p { margin: 0; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+.grid2 .card { margin: 0; }
+.card ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }

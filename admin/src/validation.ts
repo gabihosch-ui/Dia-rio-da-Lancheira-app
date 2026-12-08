@@ -253,6 +253,7 @@ export function dbMessage(error: { message?: string; code?: string } | null): st
   if (m.includes('usuario_nao_encontrado')) return 'Nenhuma conta encontrada com este e-mail.';
   if (m.includes('operacao_bloqueada:')) return m.slice(m.indexOf('operacao_bloqueada:') + 19).trim().replace(/^./, (c) => c.toUpperCase()) + '.';
   if (m.includes('configuracao_nao_encontrada')) return 'Configuração não encontrada. Recarregue a página.';
+  if (m.includes('item_nao_encontrado')) return 'Item não encontrado. Recarregue a página.';
   if (m.includes('dados_invalidos:')) return 'Dados inválidos: ' + m.slice(m.indexOf('dados_invalidos:') + 16).trim() + '.';
   if (m.includes('dados_invalidos')) return 'Dados inválidos. Revise os campos.';
   if (error?.code === '23514') return 'Algum campo está fora do formato permitido.';
