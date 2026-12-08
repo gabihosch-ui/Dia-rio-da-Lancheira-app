@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 
 import { RecipeVideoCard } from '../components/RecipeVideoCard';
@@ -51,6 +51,7 @@ export function RecipeEditorPage() {
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const coverInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     supabase
@@ -166,7 +167,7 @@ export function RecipeEditorPage() {
       if (error) throw new Error('Não foi possível enviar a foto.');
       const old = f.capa_path;
       const next = { ...f, capa_path: path };
-      setForm(next);
+      setForm((prev) => (prev ? { ...prev, capa_path: path } : prev));
       const saved = await supabase.rpc('admin_salvar_receita', { p: toPayload(next) });
       if (saved.error) throw new Error(dbMessage(saved.error));
       if (old) await supabase.storage.from('receitas').remove([old]);
@@ -254,18 +255,25 @@ export function RecipeEditorPage() {
         <h2>Foto de capa</h2>
         {cover ? <img className="cover" src={cover} alt="Capa da receita" /> : <p className="muted">Sem foto.</p>}
         {f.id ? (
-          <input
-            type="file"
-            accept={ACCEPTED_TYPES.join(',')}
-            disabled={busy}
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              if (file) void uploadCover(file);
-              e.target.value = '';
-            }}
-          />
+          <div className="row" style={{ gap: 8 }}>
+            <button className="btn primary" disabled={busy} onClick={() => coverInput.current?.click()}>
+              {cover ? 'Trocar foto' : 'Enviar foto'}
+            </button>
+            <input
+              ref={coverInput}
+              type="file"
+              hidden
+              accept={ACCEPTED_TYPES.join(',')}
+              disabled={busy}
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) void uploadCover(file);
+                e.target.value = '';
+              }}
+            />
+          </div>
         ) : (
-          <p className="muted small">Salve a receita uma vez para poder enviar a foto.</p>
+          <p className="muted small">Salve a receita como rascunho uma vez para poder enviar a foto.</p>
         )}
         <p className="muted small">JPEG, PNG ou WebP. A imagem é reduzida e os metadados (como localização) são removidos.</p>
       </div>
