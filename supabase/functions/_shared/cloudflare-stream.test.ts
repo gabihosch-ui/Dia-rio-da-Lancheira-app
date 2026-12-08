@@ -7,6 +7,7 @@ import {
   getVideo,
   isAppVideo,
   mapStatus,
+  streamErrorHint,
   tusMetadata,
 } from './cloudflare-stream';
 
@@ -80,5 +81,16 @@ describe('cloudflare-stream', () => {
     await expect(deleteVideo(creds, 'abcdef01', fakeFetch({ status: 200, body: {} }))).resolves.toBeUndefined();
     await expect(deleteVideo(creds, 'abcdef01', fakeFetch({ status: 404 }))).resolves.toBeUndefined();
     await expect(deleteVideo(creds, 'abcdef01', fakeFetch({ status: 403 }))).rejects.toThrow('cloudflare_delete_failed');
+  });
+});
+
+describe('erros da Cloudflare', () => {
+  it('guarda status e código e gera a dica', async () => {
+    const f = fakeFetch({ status: 403, body: { success: false, errors: [{ code: 10000, message: 'Authentication error' }] } });
+    const err = await createTusUpload(creds, RID, 1000, f).catch((e) => e);
+    expect(err.httpStatus).toBe(403);
+    expect(err.cfCode).toBe(10000);
+    expect(streamErrorHint(403, 10000)).toMatch(/Stream: Edit/);
+    expect(streamErrorHint(404, null)).toMatch(/ACCOUNT_ID/);
   });
 });

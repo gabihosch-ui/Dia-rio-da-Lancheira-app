@@ -34,3 +34,12 @@ describe('rótulos', () => {
     expect(TUS_CHUNK_BYTES % (256 * 1024)).toBe(0);
   });
 });
+
+describe('detalhe do erro da Cloudflare', () => {
+  it('mostra a dica e o código técnico', () => {
+    expect(videoErrorMessage('video_provider_error', { http: 403, codigo: 10000, dica: 'Token sem permissão.' })).toBe(
+      'Token sem permissão. (Cloudflare HTTP 403, código 10000)',
+    );
+    expect(videoErrorMessage('video_provider_error', { http: 500 })).toMatch(/Cloudflare HTTP 500\)$/);
+  });
+});

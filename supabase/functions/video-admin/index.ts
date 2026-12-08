@@ -27,6 +27,7 @@ import {
   getVideo,
   isAppVideo,
   mapStatus,
+  streamErrorHint,
   type StreamCredentials,
 } from '../_shared/cloudflare-stream.ts';
 
@@ -190,7 +191,15 @@ Deno.serve(async (req) => {
     await audit('video_removido', { arquivoApagado: apagado });
     return json(200, { ok: true, arquivo_apagado: apagado });
   } catch (e) {
-    console.error('cloudflare falhou', e instanceof StreamError ? e.httpStatus : 'erro');
+    if (e instanceof StreamError) {
+      // Só status HTTP e código numérico da Cloudflare: nada de credenciais.
+      console.error('cloudflare falhou', action, e.message, e.httpStatus, e.cfCode);
+      return json(502, {
+        error: 'video_provider_error',
+        detalhe: { http: e.httpStatus, codigo: e.cfCode, dica: streamErrorHint(e.httpStatus, e.cfCode) },
+      });
+    }
+    console.error('falha inesperada', action, e instanceof Error ? e.message : 'erro');
     return json(502, { error: 'video_provider_error' });
   }
 });

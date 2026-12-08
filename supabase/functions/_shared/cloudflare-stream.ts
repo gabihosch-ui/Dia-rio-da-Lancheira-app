@@ -43,9 +43,36 @@ export class StreamError extends Error {
   constructor(
     message: string,
     readonly httpStatus: number,
+    /** Código de erro da Cloudflare (ex.: 10000 = autenticação), quando houver. Não é segredo. */
+    readonly cfCode: number | null = null,
   ) {
     super(message);
   }
+}
+
+/** Primeiro código de erro da resposta da Cloudflare, sem expor nada além do número. */
+async function errorCode(res: Response): Promise<number | null> {
+  try {
+    const body = (await res.clone().json()) as { errors?: { code?: unknown }[] };
+    const code = body?.errors?.[0]?.code;
+    return typeof code === 'number' ? code : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Dica em português para a equipe, a partir do status/código da Cloudflare. */
+export function streamErrorHint(httpStatus: number, cfCode: number | null): string {
+  if (cfCode === 10000 || httpStatus === 401 || httpStatus === 403) {
+    return 'Token sem permissão para esta conta: confira se o token tem Stream: Edit e se o CLOUDFLARE_ACCOUNT_ID é da mesma conta.';
+  }
+  if (httpStatus === 404 || cfCode === 7003 || cfCode === 7000) {
+    return 'Conta não encontrada: confira o CLOUDFLARE_ACCOUNT_ID.';
+  }
+  if (httpStatus === 400) return 'A Cloudflare recusou o pedido (dados do envio).';
+  if (httpStatus === 429) return 'Muitos pedidos à Cloudflare; aguarde um pouco.';
+  if (httpStatus >= 500) return 'A Cloudflare está instável; tente de novo em instantes.';
+  return 'Resposta inesperada da Cloudflare.';
 }
 
 export function appVideoName(receitaId: string): string {
@@ -96,7 +123,10 @@ async function cfJson<T>(creds: StreamCredentials, path: string, init: RequestIn
   } catch {
     body = null;
   }
-  if (!res.ok || !body?.success) throw new StreamError('cloudflare_request_failed', res.status);
+  if (!res.ok || !body?.success) {
+    const code = (body as { errors?: { code?: unknown }[] } | null)?.errors?.[0]?.code;
+    throw new StreamError('cloudflare_request_failed', res.status, typeof code === 'number' ? code : null);
+  }
   return body.result as T;
 }
 
@@ -122,7 +152,7 @@ export async function createTusUpload(
   const uploadUrl = res.headers.get('Location');
   const videoId = res.headers.get('stream-media-id');
   if (!res.ok || !uploadUrl || !videoId || !VIDEO_ID_RE.test(videoId)) {
-    throw new StreamError('cloudflare_upload_failed', res.status);
+    throw new StreamError('cloudflare_upload_failed', res.status, res.ok ? null : await errorCode(res));
   }
   return { uploadUrl, videoId };
 }
@@ -147,5 +177,5 @@ export async function deleteVideo(creds: StreamCredentials, videoId: string, doF
     method: 'DELETE',
     headers: { Authorization: `Bearer ${creds.apiToken}` },
   });
-  if (!res.ok && res.status !== 404) throw new StreamError('cloudflare_delete_failed', res.status);
+  if (!res.ok && res.status !== 404) throw new StreamError('cloudflare_delete_failed', res.status, await errorCode(res));
 }

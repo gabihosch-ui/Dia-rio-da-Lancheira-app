@@ -57,8 +57,14 @@ const MESSAGES: Record<string, string> = {
   invalid_request: 'Pedido inválido. Recarregue a página.',
 };
 
-export function videoErrorMessage(code: string | null | undefined): string {
-  return (code && MESSAGES[code]) || 'Não foi possível concluir. Tente novamente.';
+export function videoErrorMessage(
+  code: string | null | undefined,
+  detail?: { http?: number; codigo?: number | null; dica?: string },
+): string {
+  const base = (code && MESSAGES[code]) || 'Não foi possível concluir. Tente novamente.';
+  if (!detail?.http) return base;
+  const tech = `Cloudflare HTTP ${detail.http}${detail.codigo ? `, código ${detail.codigo}` : ''}`;
+  return detail.dica ? `${detail.dica} (${tech})` : `${base} (${tech})`;
 }
 
 export class VideoAdminError extends Error {}
@@ -68,13 +74,16 @@ export async function videoAdmin<T>(acao: string, params: Record<string, unknown
   const { data, error } = await supabase.functions.invoke('video-admin', { body: { acao, ...params } });
   if (!error) return data as T;
   let code: string | undefined;
+  let detail: { http?: number; codigo?: number | null; dica?: string } | undefined;
   const ctx = (error as { context?: unknown }).context;
   if (ctx instanceof Response) {
     try {
-      code = ((await ctx.json()) as { error?: string }).error;
+      const body = (await ctx.json()) as { error?: string; detalhe?: typeof detail };
+      code = body.error;
+      detail = body.detalhe;
     } catch {
       code = undefined;
     }
   }
-  throw new VideoAdminError(videoErrorMessage(code));
+  throw new VideoAdminError(videoErrorMessage(code, detail));
 }
