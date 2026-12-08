@@ -48,6 +48,8 @@ function toDetail(r: Recipe): RecipeDetail {
   const locked = r.isExclusive && !demoRuntime.hasClubAccess;
   return {
     ...toSummary(r),
+    // Demonstração: dificuldade aproximada pelo tempo total.
+    difficulty: r.prepMinutes <= 20 ? 'facil' : r.prepMinutes <= 45 ? 'media' : 'dificil',
     description: r.description,
     categories: demoCategories.filter((c) => r.categoryIds.includes(c.id)),
     tips: r.tips,

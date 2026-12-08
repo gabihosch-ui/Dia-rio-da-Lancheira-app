@@ -1,5 +1,5 @@
 /** Regras de apresentação das receitas (puras e testáveis). */
-import type { RecipeIngredient, Unit } from '@/domain/models';
+import type { RecipeDifficulty, RecipeIngredient, Unit } from '@/domain/models';
 
 import { formatQuantity } from './planner';
 
@@ -35,4 +35,15 @@ export function formatDuration(seconds: number | null): string | null {
   const m = Math.floor(seconds / 60);
   const s = seconds % 60;
   return `${m}:${String(s).padStart(2, '0')}`;
+}
+
+const DIFFICULTY_LABEL: Record<RecipeDifficulty, string> = { facil: 'Fácil', media: 'Média', dificil: 'Difícil' };
+
+/** Rótulo da dificuldade ("—" quando a receita ainda não tem). */
+export function difficultyLabel(d: RecipeDifficulty | null | undefined): string {
+  return d ? DIFFICULTY_LABEL[d] : '—';
+}
+
+export function isDifficulty(v: unknown): v is RecipeDifficulty {
+  return v === 'facil' || v === 'media' || v === 'dificil';
 }

@@ -81,6 +81,15 @@ Detalhes em `docs/VIDEOS.md`. Mesma conta Cloudflare da área de membros, token 
 | Segredos `CLOUDFLARE_*` no Supabase dev | ⏳ dependem do token criado pela dona da conta |
 | Teste ponta a ponta (enviar no painel → assistir no app) | ⏳ após segredos e publicação das funções |
 
+## Ajustes da receita (dezembro/2026)
+
+| Entrega | Status |
+|---|---|
+| Migração 6 `20261210090000_receitas_dificuldade.sql` (não destrutiva): coluna `dificuldade` (facil/media/dificil, padrão facil) + `admin_definir_dificuldade` | ✅ escrita e validada localmente (PGlite, `supabase/tests/validar-dificuldade-pglite.mjs`, também junto com a migração 5) · ⏳ aplicar no dev |
+| Painel: três informações — Preparo (tempo total), Dificuldade e Rendimento. O tempo total vai em `tempo_preparo_min` (forno/fogo = 0); receitas antigas mostram a soma | ✅ |
+| App: abaixo do título, Preparo · Dificuldade · Rendimento (Congelamento segue na seção própria) | ✅ |
+| Vídeos curtos verticais (9:16) no player do app | ✅ |
+
 ## Painel administrativo — ampliação (dezembro/2026)
 
 Formato escolhido: ampliar o painel web `admin/` (não há telas de administração dentro do app).

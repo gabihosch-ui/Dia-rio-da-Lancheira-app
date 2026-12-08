@@ -1,3 +1,15 @@
+export type Dificuldade = 'facil' | 'media' | 'dificil';
+
+export const DIFICULDADES: { value: Dificuldade; label: string }[] = [
+  { value: 'facil', label: 'Fácil' },
+  { value: 'media', label: 'Média' },
+  { value: 'dificil', label: 'Difícil' },
+];
+
+export function isDificuldade(v: unknown): v is Dificuldade {
+  return v === 'facil' || v === 'media' || v === 'dificil';
+}
+
 /**
  * Formulário de receita do painel: validação (espelha as restrições do banco)
  * e conversão para o formato aceito por admin_salvar_receita.
@@ -19,6 +31,7 @@ export interface RecipeForm {
   capa_path: string | null;
   tempo_preparo_min: string;
   tempo_cozimento_min: string;
+  dificuldade: Dificuldade;
   rendimento: string;
   pode_congelar: boolean;
   exclusiva: boolean;
@@ -53,6 +66,7 @@ export function emptyForm(): RecipeForm {
     capa_path: null,
     tempo_preparo_min: '',
     tempo_cozimento_min: '0',
+    dificuldade: 'facil',
     rendimento: '',
     pode_congelar: false,
     exclusiva: true,
@@ -158,7 +172,8 @@ export function toPayload(f: RecipeForm) {
     descricao: f.descricao.trim(),
     capa_path: f.capa_path,
     tempo_preparo_min: Number(f.tempo_preparo_min.trim()),
-    tempo_cozimento_min: Number((f.tempo_cozimento_min || '0').trim()),
+    // O cadastro mostra só o tempo total: ele vai inteiro em tempo_preparo_min.
+    tempo_cozimento_min: 0,
     rendimento: f.rendimento.trim(),
     pode_congelar: f.pode_congelar,
     exclusiva: f.exclusiva,
@@ -206,8 +221,10 @@ export function fromServer(r: Record<string, unknown>): RecipeForm {
     slug: g<string>('slug'),
     descricao: g<string>('descricao'),
     capa_path: g<string | null>('capa_path'),
-    tempo_preparo_min: String(g<number>('tempo_preparo_min')),
-    tempo_cozimento_min: String(g<number>('tempo_cozimento_min')),
+    // Receitas antigas tinham preparo + forno/fogo separados: o formulário mostra a soma.
+    tempo_preparo_min: String((g<number>('tempo_preparo_min') ?? 0) + (g<number>('tempo_cozimento_min') ?? 0)),
+    tempo_cozimento_min: '0',
+    dificuldade: isDificuldade(r.dificuldade) ? r.dificuldade : 'facil',
     rendimento: g<string>('rendimento'),
     pode_congelar: g<boolean>('pode_congelar'),
     exclusiva: g<boolean>('exclusiva'),

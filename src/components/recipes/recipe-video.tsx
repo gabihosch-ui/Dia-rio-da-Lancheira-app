@@ -17,8 +17,13 @@ const MESSAGES: Record<Exclude<VideoTokenResult, { ok: true }>['reason'], string
   error: 'Não foi possível carregar o vídeo. Verifique sua conexão.',
 };
 
+// Vídeos curtos verticais (formato "shorts", 9:16). Largura limitada para o
+// vídeo caber na tela sem rolar; em tela cheia ocupa o aparelho todo.
 const BOX = {
-  aspectRatio: 16 / 9,
+  aspectRatio: 9 / 16,
+  width: '100%' as const,
+  maxWidth: 320,
+  alignSelf: 'center' as const,
   borderRadius: radius.lg,
   backgroundColor: colors.textTitle,
   overflow: 'hidden' as const,

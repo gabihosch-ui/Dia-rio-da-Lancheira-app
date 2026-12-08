@@ -38,12 +38,17 @@ export interface RecipeStep {
 
 export type FreezingInfo = { freezable: false } | { freezable: true; maxDays: number; howTo: string };
 
+export type RecipeDifficulty = 'facil' | 'media' | 'dificil';
+
 export interface RecipeSummary {
   id: ID;
   title: string;
   shortDescription: string;
   categoryIds: ID[];
+  /** Tempo total de preparo (minutos). */
   prepMinutes: number;
+  /** Dificuldade informada pela equipe; ausente enquanto não houver no servidor. */
+  difficulty?: RecipeDifficulty;
   yieldLabel: string;
   freezable: boolean;
   isOfficial: boolean;

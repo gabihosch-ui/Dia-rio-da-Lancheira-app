@@ -14,7 +14,7 @@ import type {
   RecipeSummary,
   Unit,
 } from '@/domain/models';
-import { normalizeSearch } from '@/lib/recipes';
+import { isDifficulty, normalizeSearch } from '@/lib/recipes';
 import { getSupabase } from '@/lib/supabase';
 
 import { RECIPES_PAGE_SIZE, ServiceError, type RecipeQuery, type RecipesService, type VideoTokenResult } from './types';
@@ -166,7 +166,7 @@ export const supabaseRecipes: RecipesService = {
       receita_categorias: { categoria_id: string; categorias_receita: CategoryJoin | null }[];
     };
 
-    const [access, ingredients, steps, freezing, video] = await Promise.all([
+    const [access, ingredients, steps, freezing, video, difficulty] = await Promise.all([
       myAccess(),
       sb
         .from('receita_ingredientes')
@@ -180,7 +180,10 @@ export const supabaseRecipes: RecipesService = {
         .eq('receita_id', id)
         .maybeSingle(),
       sb.from('receita_videos').select('status, duracao_segundos').eq('receita_id', id).maybeSingle(),
+      // Coluna da migração 6, lida à parte: sem ela no banco, a receita abre do mesmo jeito.
+      sb.from('receitas').select('dificuldade').eq('id', id).maybeSingle(),
     ]);
+    const difficultyValue = (difficulty.data as { dificuldade?: unknown } | null)?.dificuldade;
     for (const r of [ingredients, steps, freezing, video])
       if (r.error) fail(r.error, 'Não foi possível abrir a receita.');
 
@@ -188,6 +191,7 @@ export const supabaseRecipes: RecipesService = {
     const locked = row.exclusiva && !access.hasAccess;
     return {
       ...toSummary(row),
+      difficulty: isDifficulty(difficultyValue) ? difficultyValue : undefined,
       description: row.descricao,
       categories: row.receita_categorias
         .map((rc) => rc.categorias_receita)

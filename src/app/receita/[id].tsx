@@ -24,7 +24,7 @@ import type { RecipeContent, RecipeDetail, Unit } from '@/domain/models';
 import { useAsync } from '@/hooks/use-async';
 import { formatRelative } from '@/lib/format';
 import { notify } from '@/lib/notify';
-import { formatIngredient, formatMinutes } from '@/lib/recipes';
+import { difficultyLabel, formatIngredient, formatMinutes } from '@/lib/recipes';
 import { services, USING_REAL_RECIPES } from '@/services';
 import { useLibrary } from '@/state/library';
 import { colors, layout, radius, spacing } from '@/theme/tokens';
@@ -112,9 +112,9 @@ export default function RecipeDetailScreen() {
         </View>
 
         <Row gap={spacing.sm} style={{ alignItems: 'stretch' }}>
-          <MetaBox icon="time-outline" label="Tempo" value={formatMinutes(r.prepMinutes)} />
+          <MetaBox icon="time-outline" label="Preparo" value={formatMinutes(r.prepMinutes)} />
+          <MetaBox icon="speedometer-outline" label="Dificuldade" value={difficultyLabel(r.difficulty)} />
           <MetaBox icon="restaurant-outline" label="Rendimento" value={r.yieldLabel || '—'} />
-          <MetaBox icon="snow-outline" label="Congela" value={r.freezable ? 'Sim' : 'Não'} />
         </Row>
 
         <Row gap={spacing.sm} wrap>
@@ -149,7 +149,7 @@ function MetaBox({
   label,
   value,
 }: {
-  icon: 'time-outline' | 'restaurant-outline' | 'snow-outline';
+  icon: 'time-outline' | 'restaurant-outline' | 'speedometer-outline';
   label: string;
   value: string;
 }) {

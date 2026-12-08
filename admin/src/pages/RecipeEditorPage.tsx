@@ -16,6 +16,9 @@ import {
   validateRecipe,
   type FormErrors,
   type IngredientForm,
+  DIFICULDADES,
+  isDificuldade,
+  type Dificuldade,
   type RecipeForm,
 } from '../validation';
 
@@ -73,8 +76,19 @@ export function RecipeEditorPage() {
         setLoadError(dbMessage(error));
         return;
       }
-      setForm(fromServer(data as Record<string, unknown>));
+      const loaded = fromServer(data as Record<string, unknown>);
+      setForm(loaded);
       setStatus((data as { status: Status }).status);
+      // Dificuldade: coluna da migração 6 (lida à parte para o painel funcionar mesmo antes dela).
+      supabase
+        .from('receitas')
+        .select('dificuldade')
+        .eq('id', id)
+        .maybeSingle()
+        .then(({ data: d }) => {
+          const value = (d as { dificuldade?: unknown } | null)?.dificuldade;
+          if (isDificuldade(value)) setForm((prev) => (prev ? { ...prev, dificuldade: value } : prev));
+        });
     });
   }, [id]);
 
@@ -116,7 +130,15 @@ export function RecipeEditorPage() {
       return null;
     }
     const newId = data as string;
-    setMessage({ kind: 'ok', text: 'Receita salva.' });
+    const dif = await supabase.rpc('admin_definir_dificuldade', { p_id: newId, p_dificuldade: f.dificuldade });
+    if (dif.error) {
+      setMessage({
+        kind: 'error',
+        text: 'Receita salva, mas a dificuldade não foi gravada (a atualização do banco ainda não foi aplicada).',
+      });
+    } else {
+      setMessage({ kind: 'ok', text: 'Receita salva.' });
+    }
     if (!f.id) {
       setForm({ ...f, id: newId, slug: f.slug || slugify(f.titulo) });
       navigate(`/receitas/${newId}`, { replace: true });
@@ -215,18 +237,19 @@ export function RecipeEditorPage() {
         </label>
         <div className="grid3">
           <label>
-            Preparo (min) *
+            Preparo — tempo total (min) *
             <input inputMode="numeric" value={f.tempo_preparo_min} onChange={(e) => set({ tempo_preparo_min: e.target.value })} />
             {err('tempo_preparo_min')}
           </label>
           <label>
-            Forno/fogo (min)
-            <input
-              inputMode="numeric"
-              value={f.tempo_cozimento_min}
-              onChange={(e) => set({ tempo_cozimento_min: e.target.value })}
-            />
-            {err('tempo_cozimento_min')}
+            Dificuldade
+            <select value={f.dificuldade} onChange={(e) => set({ dificuldade: e.target.value as Dificuldade })}>
+              {DIFICULDADES.map((d) => (
+                <option key={d.value} value={d.value}>
+                  {d.label}
+                </option>
+              ))}
+            </select>
           </label>
           <label>
             Rendimento
