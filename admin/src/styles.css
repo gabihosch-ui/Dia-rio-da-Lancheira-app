@@ -78,3 +78,17 @@ td { padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: m
 .row-actions button { font: inherit; width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
 .cover { max-width: 100%; max-height: 260px; border-radius: 12px; object-fit: cover; }
 .actions { display: flex; gap: 12px; position: sticky; bottom: 0; background: var(--cream); padding: 16px 0; flex-wrap: wrap; }
+.topbar nav { flex-wrap: wrap; gap: 6px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.stat { background: #fff; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 4px; box-shadow: 0 4px 12px rgba(30, 42, 90, 0.06); color: inherit; font-weight: 400; }
+a.stat:hover { text-decoration: none; outline: 2px solid var(--pink-soft); }
+.stat-value { font-size: 28px; font-weight: 800; color: var(--navy); }
+.setting { display: flex; align-items: center; gap: 16px; padding: 8px 0; border-top: 1px solid var(--line); }
+.setting:first-of-type { border-top: 0; }
+.setting.column { flex-direction: column; align-items: stretch; gap: 6px; }
+.setting p { margin: 2px 0 0; }
+.switch { flex-direction: row; align-items: center; gap: 8px; cursor: pointer; white-space: nowrap; }
+.switch input { width: 20px; height: 20px; accent-color: var(--pink); }
+.chip-radio { flex-direction: row; align-items: center; gap: 6px; font-weight: 600; }
+.nowrap { white-space: nowrap; }
+.card.tight { gap: 6px; } .card.tight p { margin: 0; }

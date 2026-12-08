@@ -251,6 +251,9 @@ export function dbMessage(error: { message?: string; code?: string } | null): st
   if (m.startsWith('publicacao_invalida:')) return m.replace('publicacao_invalida: ', 'Não foi possível publicar: ') + '.';
   if (m.includes('receitas_slug_key') || (error?.code === '23505' && m.includes('slug'))) return 'Já existe uma receita com este endereço (slug).';
   if (m.includes('usuario_nao_encontrado')) return 'Nenhuma conta encontrada com este e-mail.';
+  if (m.includes('operacao_bloqueada:')) return m.slice(m.indexOf('operacao_bloqueada:') + 19).trim().replace(/^./, (c) => c.toUpperCase()) + '.';
+  if (m.includes('configuracao_nao_encontrada')) return 'Configuração não encontrada. Recarregue a página.';
+  if (m.includes('dados_invalidos:')) return 'Dados inválidos: ' + m.slice(m.indexOf('dados_invalidos:') + 16).trim() + '.';
   if (m.includes('dados_invalidos')) return 'Dados inválidos. Revise os campos.';
   if (error?.code === '23514') return 'Algum campo está fora do formato permitido.';
   return 'Não foi possível concluir. Tente novamente.';

@@ -35,9 +35,18 @@ export function Layout() {
           {ENV_LABEL ? <span className="env">{ENV_LABEL}</span> : null}
         </div>
         <nav>
+          <NavLink to="/inicio">Início</NavLink>
           <NavLink to="/receitas">Receitas</NavLink>
           <NavLink to="/categorias">Categorias</NavLink>
-          {isAdmin ? <NavLink to="/acessos">Acessos de teste</NavLink> : null}
+          {isAdmin ? (
+            <>
+              <NavLink to="/equipe">Equipe</NavLink>
+              <NavLink to="/notificacoes">Notificações</NavLink>
+              <NavLink to="/configuracoes">Configurações</NavLink>
+              <NavLink to="/acessos">Acessos de teste</NavLink>
+              <NavLink to="/auditoria">Auditoria</NavLink>
+            </>
+          ) : null}
         </nav>
         <div className="user">
           <span className="muted small">

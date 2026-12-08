@@ -70,6 +70,17 @@ A integração de assinaturas com Apple/Google foi **adiada**. Nova ordem: Fase 
 | "Adicionar ao Planejador" | Preparado (contrato `getForPlanner`); integração na próxima fase |
 | Compartilhar link | Não implementado: não há rota pública segura ainda |
 
+## Painel administrativo — ampliação (dezembro/2026)
+
+Formato escolhido: ampliar o painel web `admin/` (não há telas de administração dentro do app).
+
+| Entrega | Status |
+|---|---|
+| Migração 4 `20261208090000_painel_admin.sql`: `configuracoes_app`, `envios_notificacao`, funções `admin_resumo`, `admin_listar/salvar_configuracao(oes)`, `admin_listar_equipe`, `admin_definir_papel`, `admin_enviar_notificacao`, `admin_listar_envios`, `admin_listar_auditoria` | ✅ escrita e validada localmente (PGlite, 30 cenários em `supabase/tests/validar-painel-pglite.mjs`) · ⏳ aplicar no dev **depois** da migração 3 |
+| Painel: Início (números), Equipe e papéis, Notificações, Configurações do app, Auditoria | ✅ |
+| App lê `configuracoes_app`: aviso na tela inicial, frase da tela inicial, abas Planejador/Comunidade e vídeos liga/desliga, links de ajuda no Perfil | ✅ (modo demonstração usa os valores padrão) |
+| Moderação de denúncias e gestão de assinaturas no painel | ⬜ dependem das fases da Comunidade e da Assinatura |
+
 ## Fase 4 — Planejador completo (próxima)
 Ligar o Planejador às receitas reais (`getForPlanner`), persistência por usuário, histórico, PDF/compartilhamento. Ver `docs/PLANEJADOR.md`.
 

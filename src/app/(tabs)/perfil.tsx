@@ -1,3 +1,4 @@
+import * as Linking from 'expo-linking';
 import { router } from 'expo-router';
 import { Pressable, Switch, View } from 'react-native';
 
@@ -18,6 +19,7 @@ import { useMe } from '@/hooks/use-me';
 import { formatDate } from '@/lib/format';
 import { confirmAction, notify, notYet } from '@/lib/notify';
 import { SUBSCRIPTION_LABEL } from '@/lib/subscription';
+import { useAppConfig } from '@/state/app-config';
 import { useAuth } from '@/state/auth';
 import { useDemoStore } from '@/state/demo-store';
 import { useLibrary } from '@/state/library';
@@ -28,6 +30,7 @@ export default function ProfileScreen() {
   const { favorites } = useLibrary();
   const { account, accountError, refreshAccount, signOut, isConfigured } = useAuth();
   const me = useMe();
+  const config = useAppConfig();
   const sub = SUBSCRIPTION_LABEL[subscription.state];
 
   async function handleSignOut() {
@@ -85,8 +88,12 @@ export default function ProfileScreen() {
           value={favorites.size}
           onPress={() => router.push({ pathname: '/receitas', params: { favoritas: '1' } })}
         />
-        <Stat label="Planejamentos" value={weeks.length} onPress={() => router.push('/planejador')} />
-        <Stat label="Publicações" value={localPosts.length + 1} onPress={() => router.push('/comunidade')} />
+        {config.features.planner ? (
+          <Stat label="Planejamentos" value={weeks.length} onPress={() => router.push('/planejador')} />
+        ) : null}
+        {config.features.community ? (
+          <Stat label="Publicações" value={localPosts.length + 1} onPress={() => router.push('/comunidade')} />
+        ) : null}
       </Row>
 
       <Section title="Conta">
@@ -141,6 +148,45 @@ export default function ProfileScreen() {
           />
         </Card>
       </Section>
+
+      {config.contact.supportEmail ||
+      config.contact.instagramUrl ||
+      config.legal.termsUrl ||
+      config.legal.privacyUrl ? (
+        <Section title="Ajuda e informações">
+          <Card style={{ padding: 0, gap: 0 }}>
+            {[
+              config.contact.supportEmail
+                ? {
+                    icon: 'mail-outline' as const,
+                    label: 'Fale com a gente',
+                    url: `mailto:${config.contact.supportEmail}`,
+                  }
+                : null,
+              config.contact.instagramUrl
+                ? { icon: 'logo-instagram' as const, label: 'Instagram', url: config.contact.instagramUrl }
+                : null,
+              config.legal.termsUrl
+                ? { icon: 'document-text-outline' as const, label: 'Termos de uso', url: config.legal.termsUrl }
+                : null,
+              config.legal.privacyUrl
+                ? {
+                    icon: 'lock-closed-outline' as const,
+                    label: 'Política de privacidade',
+                    url: config.legal.privacyUrl,
+                  }
+                : null,
+            ]
+              .filter((x) => x !== null)
+              .map((item, i) => (
+                <View key={item.label}>
+                  {i > 0 ? <Divider /> : null}
+                  <MenuItem icon={item.icon} label={item.label} onPress={() => void Linking.openURL(item.url)} />
+                </View>
+              ))}
+          </Card>
+        </Section>
+      ) : null}
 
       <Section title="Ferramentas de demonstração">
         <Card tone="warning" style={{ gap: spacing.md }}>

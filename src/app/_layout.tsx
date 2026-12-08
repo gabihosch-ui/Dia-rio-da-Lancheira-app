@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { AppConfigProvider } from '@/state/app-config';
 import { AuthProvider, useAuth } from '@/state/auth';
 import { DemoStoreProvider } from '@/state/demo-store';
 import { LibraryProvider } from '@/state/library';
@@ -28,12 +29,14 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <ThemeProvider value={BrandTheme}>
         <AuthProvider>
-          <DemoStoreProvider>
-            <LibraryProvider>
-              <StatusBar style="dark" />
-              <RootNavigator />
-            </LibraryProvider>
-          </DemoStoreProvider>
+          <AppConfigProvider>
+            <DemoStoreProvider>
+              <LibraryProvider>
+                <StatusBar style="dark" />
+                <RootNavigator />
+              </LibraryProvider>
+            </DemoStoreProvider>
+          </AppConfigProvider>
         </AuthProvider>
       </ThemeProvider>
     </SafeAreaProvider>

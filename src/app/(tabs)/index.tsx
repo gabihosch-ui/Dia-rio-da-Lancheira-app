@@ -9,6 +9,7 @@ import { AppText, Badge, Button, Card, Icon, IconButton, Row, Screen, Section } 
 import { ErrorState, LoadingState } from '@/components/ui/states';
 import { useAsync } from '@/hooks/use-async';
 import { useMe } from '@/hooks/use-me';
+import { useAppConfig } from '@/state/app-config';
 import { greeting } from '@/lib/format';
 import { services } from '@/services';
 import { useDemoStore } from '@/state/demo-store';
@@ -19,6 +20,7 @@ export default function HomeScreen() {
   const { weeks, localPosts } = useDemoStore();
   const { access, isFavorite } = useLibrary();
   const me = useMe();
+  const config = useAppConfig();
   const [query, setQuery] = useState('');
 
   const data = useAsync(async () => {
@@ -58,8 +60,19 @@ export default function HomeScreen() {
           {greeting()}
           {me ? `, ${me.fullName.split(' ')[0]}` : ''}!
         </AppText>
-        <AppText color={colors.textMuted}>O que vai para a lancheira esta semana?</AppText>
+        {config.homeSubtitle ? <AppText color={colors.textMuted}>{config.homeSubtitle}</AppText> : null}
       </View>
+
+      {config.notice.active ? (
+        <Card tone="warning" accessibilityLabel={`Aviso: ${config.notice.message}`}>
+          <Row gap={spacing.md}>
+            <Icon name="megaphone-outline" size={24} color={colors.textTitle} />
+            <AppText style={{ flex: 1 }} color={colors.textTitle}>
+              {config.notice.message}
+            </AppText>
+          </Row>
+        </Card>
+      ) : null}
 
       <Row
         style={{
@@ -142,31 +155,33 @@ export default function HomeScreen() {
         </>
       ) : null}
 
-      <Section title="Planejador">
-        <Card tone="info" style={{ gap: spacing.md }}>
-          <Row gap={spacing.md}>
-            <Icon name="calendar" size={28} color={colors.textTitle} />
-            <View style={{ flex: 1 }}>
-              <AppText variant="bodyStrong" color={colors.textTitle}>
-                {activeWeek ? activeWeek.title : 'Nenhuma semana ativa'}
-              </AppText>
-              <AppText variant="caption" color={colors.textMuted}>
-                {draftWeek
-                  ? `Rascunho: ${draftWeek.title} (etapa ${draftWeek.currentStep} de 6)`
-                  : 'Monte o cardápio da semana em 6 etapas.'}
-              </AppText>
-            </View>
-          </Row>
-          <Row gap={spacing.sm} wrap>
-            {draftWeek ? (
-              <Button label="Continuar rascunho" small onPress={() => router.push(`/planejador/${draftWeek.id}`)} />
-            ) : null}
-            <Button label="Abrir Planejador" small variant="secondary" onPress={() => router.push('/planejador')} />
-          </Row>
-        </Card>
-      </Section>
+      {config.features.planner ? (
+        <Section title="Planejador">
+          <Card tone="info" style={{ gap: spacing.md }}>
+            <Row gap={spacing.md}>
+              <Icon name="calendar" size={28} color={colors.textTitle} />
+              <View style={{ flex: 1 }}>
+                <AppText variant="bodyStrong" color={colors.textTitle}>
+                  {activeWeek ? activeWeek.title : 'Nenhuma semana ativa'}
+                </AppText>
+                <AppText variant="caption" color={colors.textMuted}>
+                  {draftWeek
+                    ? `Rascunho: ${draftWeek.title} (etapa ${draftWeek.currentStep} de 6)`
+                    : 'Monte o cardápio da semana em 6 etapas.'}
+                </AppText>
+              </View>
+            </Row>
+            <Row gap={spacing.sm} wrap>
+              {draftWeek ? (
+                <Button label="Continuar rascunho" small onPress={() => router.push(`/planejador/${draftWeek.id}`)} />
+              ) : null}
+              <Button label="Abrir Planejador" small variant="secondary" onPress={() => router.push('/planejador')} />
+            </Row>
+          </Card>
+        </Section>
+      ) : null}
 
-      {data.status === 'success' ? (
+      {data.status === 'success' && config.features.community ? (
         <Section title="Na comunidade" action={{ label: 'Ver feed', onPress: () => router.push('/comunidade') }}>
           {[...localPosts, ...data.data.posts].slice(0, 2).map((p) => (
             <PostCard key={p.id} post={p} compact onPress={() => router.push(`/comunidade/${p.id}`)} />

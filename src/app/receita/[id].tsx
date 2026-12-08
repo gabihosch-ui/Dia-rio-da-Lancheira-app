@@ -28,6 +28,7 @@ import { formatIngredient, formatMinutes } from '@/lib/recipes';
 import { services, USING_REAL_RECIPES } from '@/services';
 import { useLibrary } from '@/state/library';
 import { colors, layout, radius, spacing } from '@/theme/tokens';
+import { useAppConfig } from '@/state/app-config';
 
 export default function RecipeDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -167,6 +168,7 @@ function MetaBox({
 
 function Content({ recipe: r, content, units }: { recipe: RecipeDetail; content: RecipeContent; units: Unit[] }) {
   // Marcação local, só para acompanhar o preparo (não é salva).
+  const { features } = useAppConfig();
   const [checked, setChecked] = useState<Set<string>>(new Set());
   const toggle = (key: string) =>
     setChecked((prev) => {
@@ -178,7 +180,7 @@ function Content({ recipe: r, content, units }: { recipe: RecipeDetail; content:
 
   return (
     <>
-      {content.video ? (
+      {content.video && features.videos ? (
         <Section title="Vídeo">
           <RecipeVideo recipeId={r.id} video={content.video} />
         </Section>
