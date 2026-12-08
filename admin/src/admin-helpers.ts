@@ -83,6 +83,8 @@ const ACTION_LABEL: Record<string, string> = {
   acesso_teste_concedido: 'Acesso de teste concedido',
   acesso_revogado: 'Acesso revogado',
   receita_salva: 'Receita salva',
+  video_vinculado: 'Vídeo da receita vinculado',
+  video_removido: 'Vídeo da receita removido',
   receita_status: 'Status da receita alterado',
   receita_excluida: 'Receita excluída',
   exclusao_solicitada: 'Exclusão de conta solicitada',

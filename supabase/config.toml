@@ -433,3 +433,7 @@ verify_jwt = false
 # Token temporário de vídeo: o token do usuário é validado dentro da função.
 [functions.video-token]
 verify_jwt = false
+
+# Envio e gestão de vídeos pelo painel: papel conferido no banco dentro da função.
+[functions.video-admin]
+verify_jwt = false

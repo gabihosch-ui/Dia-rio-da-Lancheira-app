@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 
+import { RecipeVideoCard } from '../components/RecipeVideoCard';
 import { useAuth } from '../auth';
 import { ACCEPTED_TYPES, prepareCover } from '../image';
 import { coverPublicUrl, supabase } from '../supabase';
+import { videoAdmin, type VideoInfo } from '../video';
 import {
   dbMessage,
   emptyForm,
@@ -16,6 +18,13 @@ import {
   type IngredientForm,
   type RecipeForm,
 } from '../validation';
+
+function formVideo(f: RecipeForm): VideoInfo | null {
+  const id = f.video.provider_video_id.trim();
+  if (!id) return null;
+  const d = Number(f.video.duracao_segundos);
+  return { provider_video_id: id, status: f.video.status, duracao_segundos: Number.isFinite(d) && d > 0 ? d : null };
+}
 
 interface Category {
   id: string;
@@ -67,6 +76,21 @@ export function RecipeEditorPage() {
       setStatus((data as { status: Status }).status);
     });
   }, [id]);
+
+  // O vídeo é alterado pela função video-admin; o formulário só acompanha, para que
+  // "Salvar" grave a mesma situação (atualização funcional: não perde outras edições).
+  const setVideo = useCallback((v: VideoInfo | null) => {
+    setForm((prev) =>
+      prev
+        ? {
+            ...prev,
+            video: v
+              ? { provider_video_id: v.provider_video_id, status: v.status, duracao_segundos: v.duracao_segundos ? String(v.duracao_segundos) : '' }
+              : { provider_video_id: '', status: 'pendente', duracao_segundos: '' },
+          }
+        : prev,
+    );
+  }, []);
 
   if (loadError) return <p className="error">{loadError}</p>;
   if (!form) return <p className="muted">Carregando…</p>;
@@ -123,6 +147,8 @@ export function RecipeEditorPage() {
   async function remove() {
     if (!f.id || !window.confirm('Excluir esta receita definitivamente? Favoritos ligados a ela também serão apagados.')) return;
     setBusy(true);
+    // Apaga antes o arquivo na Cloudflare (se foi enviado por este painel), para não pagar armazenamento à toa.
+    if (f.video.provider_video_id) await videoAdmin('remover', { receita_id: f.id }).catch(() => undefined);
     const { error } = await supabase.rpc('admin_excluir_receita', { p_id: f.id });
     setBusy(false);
     if (error) setMessage({ kind: 'error', text: dbMessage(error) });
@@ -378,41 +404,7 @@ export function RecipeEditorPage() {
         ) : null}
       </div>
 
-      <div className="card">
-        <h2>Vídeo (Cloudflare Stream)</h2>
-        <p className="muted small">
-          Cole o identificador do vídeo no Cloudflare Stream (configurado com “Require signed URLs”). O identificador nunca é
-          enviado ao app: o app recebe só um endereço temporário depois que o servidor confere o acesso.
-        </p>
-        <div className="grid3">
-          <label>
-            ID do vídeo
-            <input
-              value={f.video.provider_video_id}
-              onChange={(e) => set({ video: { ...f.video, provider_video_id: e.target.value } })}
-            />
-          </label>
-          <label>
-            Situação
-            <select
-              value={f.video.status}
-              onChange={(e) => set({ video: { ...f.video, status: e.target.value as RecipeForm['video']['status'] } })}>
-              <option value="pendente">Pendente</option>
-              <option value="pronto">Pronto para assistir</option>
-              <option value="erro">Com erro</option>
-            </select>
-          </label>
-          <label>
-            Duração (segundos)
-            <input
-              inputMode="numeric"
-              value={f.video.duracao_segundos}
-              onChange={(e) => set({ video: { ...f.video, duracao_segundos: e.target.value } })}
-            />
-          </label>
-        </div>
-        {err('video')}
-      </div>
+      <RecipeVideoCard recipeId={f.id ?? undefined} video={formVideo(f)} onChange={setVideo} />
 
       <div className="actions">
         <button className="btn" disabled={busy} onClick={() => void save()}>

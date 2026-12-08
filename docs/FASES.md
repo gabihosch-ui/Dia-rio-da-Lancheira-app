@@ -70,6 +70,17 @@ A integração de assinaturas com Apple/Google foi **adiada**. Nova ordem: Fase 
 | "Adicionar ao Planejador" | Preparado (contrato `getForPlanner`); integração na próxima fase |
 | Compartilhar link | Não implementado: não há rota pública segura ainda |
 
+## Vídeos no Cloudflare Stream (dezembro/2026)
+
+Detalhes em `docs/VIDEOS.md`. Mesma conta Cloudflare da área de membros, token exclusivo deste app.
+
+| Entrega | Status |
+|---|---|
+| Função `video-admin` (envio TUS direto à Cloudflare, vincular, situação, remover, descartar) + módulo `_shared/cloudflare-stream.ts` com testes | ✅ escrita · ⏳ publicar no dev |
+| Painel: enviar/trocar/remover vídeo com progresso, situação automática, vincular vídeo existente por ID | ✅ |
+| Segredos `CLOUDFLARE_*` no Supabase dev | ⏳ dependem do token criado pela dona da conta |
+| Teste ponta a ponta (enviar no painel → assistir no app) | ⏳ após segredos e publicação das funções |
+
 ## Painel administrativo — ampliação (dezembro/2026)
 
 Formato escolhido: ampliar o painel web `admin/` (não há telas de administração dentro do app).
