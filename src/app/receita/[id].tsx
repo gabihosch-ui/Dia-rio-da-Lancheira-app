@@ -85,7 +85,7 @@ export default function RecipeDetailScreen() {
           headerRight: () => (
             <IconButton
               icon={fav ? 'heart' : 'heart-outline'}
-              color={fav ? colors.accent : colors.textTitle}
+              color={fav ? colors.highlight : colors.textTitle}
               label={fav ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
               onPress={() => toggleFavorite(r.id)}
             />

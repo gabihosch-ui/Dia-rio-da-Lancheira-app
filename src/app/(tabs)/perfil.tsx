@@ -71,7 +71,7 @@ export default function ProfileScreen() {
 
       <Card onPress={() => router.push('/assinatura')} accessibilityLabel="Meu plano e assinatura">
         <Row gap={spacing.md}>
-          <Icon name="star" size={26} color={colors.accent} />
+          <Icon name="star" size={26} color={colors.primary} />
           <View style={{ flex: 1, gap: 4 }}>
             <AppText variant="bodyStrong" color={colors.textTitle}>
               Meu plano e assinatura
@@ -199,7 +199,7 @@ export default function ProfileScreen() {
               value={simulateErrors}
               onValueChange={setSimulateErrors}
               accessibilityLabel="Simular erro ao carregar dados"
-              trackColor={{ true: colors.accent, false: colors.borderStrong }}
+              trackColor={{ true: colors.secondary, false: colors.borderStrong }}
             />
           </Row>
           <AppText variant="small" color={colors.textMuted}>

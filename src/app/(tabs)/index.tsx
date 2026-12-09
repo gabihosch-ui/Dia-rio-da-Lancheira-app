@@ -4,7 +4,7 @@ import { ScrollView, TextInput, View } from 'react-native';
 
 import { PostCard } from '@/components/community/post-card';
 import { RecipeCard, RecipeCover } from '@/components/recipes/recipe-card';
-import { DemoNotice, LogoPlaceholder } from '@/components/ui/brand';
+import { DemoNotice, Logo } from '@/components/ui/brand';
 import { AppText, Badge, Button, Card, Icon, IconButton, Row, Screen, Section } from '@/components/ui/primitives';
 import { ErrorState, LoadingState } from '@/components/ui/states';
 import { useAsync } from '@/hooks/use-async';
@@ -46,7 +46,7 @@ export default function HomeScreen() {
   return (
     <Screen>
       <Row style={{ justifyContent: 'space-between' }}>
-        <LogoPlaceholder />
+        <Logo width={150} />
         <IconButton
           icon="notifications-outline"
           label="Notificações"
@@ -99,7 +99,7 @@ export default function HomeScreen() {
       {!access.hasAccess ? (
         <Card tone="primary" onPress={() => router.push('/assinatura')} accessibilityLabel="Conhecer o Clube">
           <Row gap={spacing.md}>
-            <Icon name="star" size={28} color={colors.accent} />
+            <Icon name="star" size={28} color={colors.primary} />
             <View style={{ flex: 1 }}>
               <AppText variant="bodyStrong" color={colors.textTitle}>
                 Clube Diário da Lancheira
@@ -126,7 +126,7 @@ export default function HomeScreen() {
                 style={{ padding: 0, overflow: 'hidden' }}>
                 <RecipeCover recipe={data.data.highlight} height={180} rounded={false} />
                 <View style={{ padding: spacing.lg, gap: spacing.xs }}>
-                  <Badge label="Nova no Clube" tone="accent" icon="sparkles" />
+                  <Badge label="Nova no Clube" tone="highlight" icon="sparkles" />
                   <AppText variant="title">{data.data.highlight.title}</AppText>
                   <AppText color={colors.textMuted}>{data.data.highlight.shortDescription}</AppText>
                 </View>

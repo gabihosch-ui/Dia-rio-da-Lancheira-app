@@ -78,7 +78,8 @@ docs/                    Documentação técnica
 
 ## Pendências que dependem da marca
 
-- **Logo oficial:** enviar o arquivo (SVG ou PNG em alta). Hoje há um espaço reservado (`src/components/ui/brand.tsx`). Não criamos nem modificamos logo.
-- **Cores e fonte oficiais:** os valores em `src/theme/tokens.ts` são provisórios.
+- **Logo oficial:** ✅ vetorizada em `assets/brand/logo.svg` (fundo transparente) e usada no app (`Logo` em `src/components/ui/brand.tsx`) e no painel. Não redesenhar a logo.
+- **Cores oficiais:** ✅ tiradas da logo — marinho `#0D3056`, turquesa `#4BE2F1`, rosa `#FA99B6`, amarelo `#F8AE14` (`src/theme/tokens.ts` e `admin/src/styles.css`).
+- **Fonte oficial:** ainda a do sistema.
 - **Ícone do app e splash:** ainda são os padrões do Expo.
 - **Fotos das receitas:** hoje são espaços reservados ilustrativos.

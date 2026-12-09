@@ -134,7 +134,7 @@ export default function PlannerWizardScreen() {
       <Row gap={spacing.sm}>
         {step > 1 ? (
           <View style={{ flex: 1 }}>
-            <Button label="Voltar" variant="secondary" fullWidth onPress={() => goTo(step - 1)} />
+            <Button label="Voltar" variant="outline" fullWidth onPress={() => goTo(step - 1)} />
           </View>
         ) : null}
         <View style={{ flex: 1 }}>

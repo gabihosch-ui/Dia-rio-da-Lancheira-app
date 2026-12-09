@@ -154,7 +154,7 @@ function TopBadges({ locked, favorite }: { locked: boolean; favorite?: boolean }
       ) : null}
       {favorite ? (
         <View style={[styles.floating, { right: 6 }]} accessibilityLabel="Favorita">
-          <Icon name="heart" size={14} color={colors.accent} />
+          <Icon name="heart" size={14} color={colors.highlight} />
         </View>
       ) : null}
     </>

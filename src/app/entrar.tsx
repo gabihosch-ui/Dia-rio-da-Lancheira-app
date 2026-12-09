@@ -2,7 +2,7 @@ import { Link } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, View } from 'react-native';
 
-import { LogoPlaceholder } from '@/components/ui/brand';
+import { Logo } from '@/components/ui/brand';
 import { Field, FormMessage } from '@/components/ui/form';
 import { AppText, Button, Screen } from '@/components/ui/primitives';
 import { isValidEmail } from '@/lib/auth-errors';
@@ -33,7 +33,7 @@ export default function SignInScreen() {
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Screen>
         <View style={{ gap: spacing.lg, paddingTop: spacing.xl }}>
-          <LogoPlaceholder />
+          <Logo width={220} />
           <AppText variant="display">Que bom ter você aqui!</AppText>
           <AppText color={colors.textMuted}>Entre para acessar receitas, Planejador e comunidade.</AppText>
         </View>

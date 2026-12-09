@@ -8,7 +8,7 @@ Regra: uma fase só começa após aprovação da anterior. Antes de iniciar, rev
 |---|---|---|
 | Projeto Expo funcionando | ✅ | SDK 58, `npm start` |
 | Navegação com 5 abas | ✅ | `src/app/(tabs)/_layout.tsx` |
-| Sistema de identidade visual (tokens) | ✅ (valores provisórios) | `src/theme/tokens.ts` |
+| Sistema de identidade visual (tokens, logo e cores oficiais) | ✅ | `src/theme/tokens.ts`, `assets/brand/` |
 | Tela Início | ✅ | `src/app/(tabs)/index.tsx` |
 | Catálogo de Receitas (busca, categorias, filtros, favoritas) | ✅ | `src/app/(tabs)/receitas.tsx` |
 | Detalhe da receita (vídeo, ingredientes, preparo, congelamento, dicas, perguntas) | ✅ | `src/app/receita/[id].tsx` |

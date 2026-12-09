@@ -20,3 +20,4 @@ Formato: data — decisão — motivo. Não substituir uma decisão aprovada sem
 - **2026-11-17 — Vídeo com expo-video** (módulo oficial, incluído no Expo Go) e Cloudflare Stream com URLs assinadas.
 - **2026-11-17 — Painel administrativo em Vite + React (`admin/`)**, separado do app, mesmo padrão do outro projeto da equipe.
 - **2026-11-17 — Validação de migrações com PGlite** (Postgres em memória) antes de publicar, já que não há Docker na máquina de desenvolvimento.
+- **2026-12-09 — Logo e cores oficiais:** logo vetorizada a partir do PNG enviado (`assets/brand/logo.svg`, fundo transparente; PNG @1x/@2x/@3x para o app). Paleta da logo: amarelo = botão principal, turquesa = botão secundário, marinho = textos, links e aba ativa, rosa = curtidas e selos. Rosa e turquesa não são usados como cor de texto no branco (pouco contraste).

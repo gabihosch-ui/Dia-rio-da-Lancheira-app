@@ -1,10 +1,15 @@
-/* Paleta provisória do Diário da Lancheira (mesmos tokens do app: src/theme/tokens.ts). */
+/* Cores oficiais da logo (mesmos tokens do app: src/theme/tokens.ts).
+   Amarelo = destaque principal; botões em amarelo, turquesa e azul-marinho. */
 :root {
-  --navy: #1e2a5a;
-  --pink: #e5487f;
-  --pink-soft: #fce4ee;
-  --yellow: #ffc83d;
-  --yellow-soft: #fff3cc;
+  --navy: #0d3056;
+  --navy-soft: #e3e9f1;
+  --turquoise: #4be2f1;
+  --turquoise-soft: #ddf9fc;
+  --pink: #fa99b6;
+  --pink-soft: #fee3eb;
+  --pink-strong: #ee5f8d;
+  --yellow: #f8ae14;
+  --yellow-soft: #fef0cc;
   --green: #4fa672;
   --green-soft: #e1f3e8;
   --cream: #fffbf4;
@@ -20,19 +25,21 @@
 body { margin: 0; }
 h1 { color: var(--navy); font-size: 26px; margin: 0 0 16px; }
 h2 { color: var(--navy); font-size: 18px; margin: 0 0 12px; }
-a { color: var(--pink); font-weight: 600; text-decoration: none; }
+a { color: var(--navy); font-weight: 700; text-decoration: none; }
 a:hover { text-decoration: underline; }
 .muted { color: var(--gray); }
 .small { font-size: 13px; }
 .center { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
 .shell { min-height: 100vh; }
-.topbar { display: flex; align-items: center; gap: 24px; padding: 12px 24px; background: #fff; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.topbar { display: flex; align-items: center; gap: 24px; padding: 10px 24px; background: #fff; border-bottom: 4px solid var(--yellow); flex-wrap: wrap; }
 .topbar nav { display: flex; gap: 16px; flex: 1; }
 .topbar nav a { color: var(--navy); padding: 6px 10px; border-radius: 8px; }
-.topbar nav a.active { background: var(--pink-soft); color: var(--pink); }
+.topbar nav a.active { background: var(--yellow); color: var(--navy); }
+.topbar nav a:hover:not(.active) { background: var(--turquoise-soft); text-decoration: none; }
 .brand { display: flex; align-items: center; gap: 10px; }
 .user { display: flex; align-items: center; gap: 10px; }
-.logo-placeholder { border: 1.5px dashed var(--pink); border-radius: 10px; padding: 4px 10px; font-weight: 800; color: var(--navy); }
+.logo { display: block; height: 52px; width: auto; }
+.logo.large { height: auto; width: 240px; margin: 0 auto 4px; }
 .env { background: var(--yellow-soft); color: #8a4a12; border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 700; }
 .content { max-width: 960px; margin: 0 auto; padding: 24px; }
 .card { background: #fff; border-radius: 16px; padding: 20px; margin: 16px 0; box-shadow: 0 4px 12px rgba(30, 42, 90, 0.06); display: flex; flex-direction: column; gap: 12px; }
@@ -41,13 +48,18 @@ a:hover { text-decoration: underline; }
 label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; color: var(--navy); font-size: 14px; }
 label.check { flex-direction: row; align-items: center; gap: 8px; font-weight: 500; }
 input, select, textarea { font: inherit; padding: 9px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; color: #1f2330; }
-input:focus, select:focus, textarea:focus { outline: 2px solid var(--pink); border-color: transparent; }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--turquoise); border-color: transparent; }
 textarea { resize: vertical; }
 .btn { font: inherit; font-weight: 700; border-radius: 999px; padding: 9px 18px; border: 1.5px solid var(--line); background: #fff; color: var(--navy); cursor: pointer; display: inline-block; }
-.btn:hover { text-decoration: none; filter: brightness(0.97); }
+.btn:hover { text-decoration: none; filter: brightness(0.97); border-color: var(--turquoise); }
+.btn.primary:hover, .btn.secondary:hover, .btn.dark:hover, .btn.ghost:hover { border-color: transparent; }
+.btn.danger:hover { border-color: var(--danger); }
 .btn:disabled { opacity: 0.5; cursor: default; }
 .btn.primary { background: var(--yellow); border-color: var(--yellow); }
-.btn.ghost { border-color: transparent; color: var(--pink); }
+.btn.secondary { background: var(--turquoise); border-color: var(--turquoise); }
+.btn.dark { background: var(--navy); border-color: var(--navy); color: #fff; }
+.btn.ghost { border-color: transparent; color: var(--navy); }
+.btn.ghost:hover { background: var(--turquoise-soft); }
 .btn.danger { color: var(--danger); border-color: var(--danger); }
 .row { display: flex; align-items: center; }
 .row.between { justify-content: space-between; }
@@ -68,7 +80,7 @@ td { padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: m
 .success { background: var(--green-soft); color: #2e6b47; padding: 10px 14px; border-radius: 10px; }
 .notice { background: var(--yellow-soft); padding: 12px 16px; border-radius: 12px; }
 .chip { flex-direction: row; align-items: center; gap: 6px; border: 1.5px solid var(--line); border-radius: 999px; padding: 6px 12px; cursor: pointer; font-weight: 600; }
-.chip.on { background: var(--pink-soft); border-color: var(--pink); color: var(--pink); }
+.chip.on { background: var(--turquoise-soft); border-color: var(--turquoise); color: var(--navy); }
 .chip input { display: none; }
 .list-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .qty { width: 80px; }
@@ -81,14 +93,14 @@ td { padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: m
 .topbar nav { flex-wrap: wrap; gap: 6px; }
 .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; margin-bottom: 20px; }
 .stat { background: #fff; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 4px; box-shadow: 0 4px 12px rgba(30, 42, 90, 0.06); color: inherit; font-weight: 400; }
-a.stat:hover { text-decoration: none; outline: 2px solid var(--pink-soft); }
+a.stat:hover { text-decoration: none; outline: 2px solid var(--turquoise); }
 .stat-value { font-size: 28px; font-weight: 800; color: var(--navy); }
 .setting { display: flex; align-items: center; gap: 16px; padding: 8px 0; border-top: 1px solid var(--line); }
 .setting:first-of-type { border-top: 0; }
 .setting.column { flex-direction: column; align-items: stretch; gap: 6px; }
 .setting p { margin: 2px 0 0; }
 .switch { flex-direction: row; align-items: center; gap: 8px; cursor: pointer; white-space: nowrap; }
-.switch input { width: 20px; height: 20px; accent-color: var(--pink); }
+.switch input { width: 20px; height: 20px; accent-color: var(--navy); }
 .chip-radio { flex-direction: row; align-items: center; gap: 6px; font-weight: 600; }
 .nowrap { white-space: nowrap; }
 .card.tight { gap: 6px; } .card.tight p { margin: 0; }

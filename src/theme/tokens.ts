@@ -1,25 +1,29 @@
 /**
  * Tokens centrais do sistema de design do Diário da Lancheira.
  *
- * IMPORTANTE: os valores hexadecimais abaixo são PROVISÓRIOS, escolhidos a partir
- * da descrição da marca (azul-marinho, rosa, amarelo, fundo creme). Substituir
- * pelos códigos oficiais do manual da marca assim que forem enviados.
+ * Cores oficiais extraídas da logo (assets/brand/logo.svg):
+ *   azul-marinho #0D3056 · turquesa #4BE2F1 · rosa #FA99B6 · amarelo #F8AE14.
+ * O amarelo é o destaque principal; botões usam amarelo, turquesa e marinho.
+ * As versões "Soft" são tons claros das mesmas cores, para fundos.
  * Nenhuma tela deve usar cores, tamanhos ou raios "soltos": sempre importar daqui.
+ * Mesmas cores no painel: admin/src/styles.css.
  */
 
 export const palette = {
-  navy: '#1E2A5A',
-  navySoft: '#3A4778',
-  pink: '#E5487F',
-  pinkSoft: '#FCE4EE',
-  yellow: '#FFC83D',
-  yellowSoft: '#FFF3CC',
+  navy: '#0D3056',
+  navySoft: '#E3E9F1',
+  turquoise: '#4BE2F1',
+  turquoiseSoft: '#DDF9FC',
+  pink: '#FA99B6',
+  pinkSoft: '#FEE3EB',
+  /** Rosa mais forte, só para ícones pequenos (curtidas) que precisam aparecer no branco. */
+  pinkStrong: '#EE5F8D',
+  yellow: '#F8AE14',
+  yellowSoft: '#FEF0CC',
   green: '#4FA672',
   greenSoft: '#E1F3E8',
   orange: '#F28C38',
   orangeSoft: '#FDEBDB',
-  sky: '#5AB4E5',
-  skySoft: '#E2F2FB',
   cream: '#FFFBF4',
   white: '#FFFFFF',
   gray900: '#1F2330',
@@ -46,25 +50,31 @@ export const colors = {
   textOnPrimary: palette.navy,
   textOnAccent: palette.white,
 
-  /** Botões principais e elementos importantes. */
+  /** Botões principais e elementos importantes (amarelo da logo). */
   primary: palette.yellow,
   primarySoft: palette.yellowSoft,
-  /** Destaques e interações (links, selecionados, curtidas). */
-  accent: palette.pink,
-  accentSoft: palette.pinkSoft,
+  /** Botões secundários (turquesa da logo, texto marinho). */
+  secondary: palette.turquoise,
+  secondarySoft: palette.turquoiseSoft,
+  /** Interações em texto e seleção: links, aba ativa, itens marcados (marinho). */
+  accent: palette.navy,
+  accentSoft: palette.turquoiseSoft,
+  /** Curtidas, favoritos e selos "novo" (rosa da logo). */
+  highlight: palette.pinkStrong,
+  highlightSoft: palette.pinkSoft,
 
   success: palette.green,
   successSoft: palette.greenSoft,
   warning: palette.orange,
   warningSoft: palette.orangeSoft,
-  info: palette.sky,
-  infoSoft: palette.skySoft,
+  info: palette.turquoise,
+  infoSoft: palette.turquoiseSoft,
   danger: palette.danger,
   dangerSoft: palette.dangerSoft,
 
   tabInactive: palette.gray500,
-  tabActive: palette.pink,
-  overlay: 'rgba(30, 42, 90, 0.55)',
+  tabActive: palette.navy,
+  overlay: 'rgba(13, 48, 86, 0.55)',
 } as const;
 
 export const spacing = {
@@ -120,7 +130,7 @@ export const layout = {
 export const coverTints = [
   palette.yellowSoft,
   palette.pinkSoft,
+  palette.turquoiseSoft,
+  palette.navySoft,
   palette.greenSoft,
-  palette.skySoft,
-  palette.orangeSoft,
 ] as const;

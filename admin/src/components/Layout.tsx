@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { NavLink, Outlet } from 'react-router';
 
+import logoUrl from '../assets/logo.svg';
 import { useAuth } from '../auth';
 import { ENV_LABEL, supabase } from '../supabase';
 
@@ -30,7 +31,7 @@ export function Layout() {
     <div className="shell">
       <header className="topbar">
         <div className="brand">
-          <span className="logo-placeholder">Diário da Lancheira</span>
+          <img className="logo" src={logoUrl} alt="Diário da Lancheira" />
           <span className="muted">Painel</span>
           {ENV_LABEL ? <span className="env">{ENV_LABEL}</span> : null}
         </div>
@@ -82,7 +83,7 @@ function LoginForm() {
   return (
     <div className="center">
       <form className="card narrow" onSubmit={submit}>
-        <span className="logo-placeholder">Diário da Lancheira</span>
+        <img className="logo large" src={logoUrl} alt="Diário da Lancheira" />
         <h1>Painel da equipe</h1>
         {ENV_LABEL ? <p className="env">{ENV_LABEL}</p> : null}
         <label>

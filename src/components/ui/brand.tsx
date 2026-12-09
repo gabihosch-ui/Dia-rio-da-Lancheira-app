@@ -1,37 +1,26 @@
-import { Pressable, View } from 'react-native';
+import { Image, Pressable, View } from 'react-native';
 
 import { colors, radius, spacing } from '@/theme/tokens';
 
 import { AppText, Icon, Row } from './primitives';
 
+/** Proporção da logo oficial (assets/brand/logo.svg, 452 × 190). */
+const LOGO_RATIO = 452 / 190;
+
 /**
- * ESPAÇO RESERVADO para a logo oficial do Diário da Lancheira.
- * Não criar nem desenhar outra logo. Quando o arquivo oficial for enviado,
- * salvar em assets/brand/ e trocar este componente por um <Image />.
+ * Logo oficial do Diário da Lancheira, com fundo transparente.
+ * Arquivos em assets/brand/ (SVG vetorizado + PNG @1x/@2x/@3x gerados a partir dele).
+ * Não redesenhar nem trocar as cores da logo.
  */
-export function LogoPlaceholder({ compact }: { compact?: boolean }) {
+export function Logo({ width = 200 }: { width?: number }) {
   return (
-    <View
+    <Image
+      source={require('../../../assets/brand/logo.png')}
       accessibilityRole="image"
-      accessibilityLabel="Diário da Lancheira (espaço reservado para a logo oficial)"
-      style={{
-        borderWidth: 1.5,
-        borderStyle: 'dashed',
-        borderColor: colors.accent,
-        borderRadius: radius.md,
-        paddingHorizontal: spacing.md,
-        paddingVertical: compact ? spacing.xs : spacing.sm,
-        alignSelf: 'flex-start',
-      }}>
-      <AppText variant={compact ? 'caption' : 'bodyStrong'} color={colors.textTitle} style={{ fontWeight: '800' }}>
-        Diário da Lancheira
-      </AppText>
-      {!compact ? (
-        <AppText variant="small" color={colors.textSubtle}>
-          logo oficial aqui
-        </AppText>
-      ) : null}
-    </View>
+      accessibilityLabel="Diário da Lancheira"
+      resizeMode="contain"
+      style={{ width, height: width / LOGO_RATIO }}
+    />
   );
 }
 

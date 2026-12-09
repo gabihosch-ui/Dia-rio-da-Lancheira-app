@@ -46,7 +46,7 @@ export default function SubscriptionScreen() {
         <>
           <Card tone="primary" style={{ gap: spacing.md, paddingVertical: spacing.xl }}>
             <Row gap={spacing.sm}>
-              <Icon name="star" size={24} color={colors.accent} />
+              <Icon name="star" size={24} color={colors.primary} />
               <AppText variant="subtitle">{plan.data.name}</AppText>
             </Row>
             <Row gap={spacing.xs} style={{ alignItems: 'flex-end' }}>

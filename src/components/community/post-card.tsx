@@ -86,7 +86,7 @@ export function PostCard({ post, onPress, compact }: { post: CommunityPost; onPr
               accessibilityState={{ selected: liked }}
               hitSlop={10}>
               <Row gap={4}>
-                <Icon name={liked ? 'heart' : 'heart-outline'} color={liked ? colors.accent : colors.textMuted} />
+                <Icon name={liked ? 'heart' : 'heart-outline'} color={liked ? colors.highlight : colors.textMuted} />
                 <AppText variant="caption" color={colors.textMuted}>
                   {likeCount}
                 </AppText>
