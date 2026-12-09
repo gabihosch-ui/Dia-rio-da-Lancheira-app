@@ -13,6 +13,9 @@ import type {
   PostKind,
   Plan,
   PlannerRecipeSource,
+  PlannerRules,
+  PlannerStatus,
+  PlannerWeek,
   PublicProfile,
   PublicProfileDetail,
   RecipeCategory,
@@ -80,6 +83,22 @@ export interface PreparedPhoto {
   base64: string;
 }
 
+/**
+ * Planejamentos da pessoa logada. No banco real, a RLS garante que cada pessoa
+ * só vê os próprios, e toda gravação passa por funções que validam as regras.
+ */
+export interface PlannerService {
+  getRules(): Promise<PlannerRules>;
+  listSideItems(): Promise<SideItem[]>;
+  listWeeks(): Promise<PlannerWeek[]>;
+  /** Cria (week.id vazio) ou atualiza o planejamento inteiro. Devolve a versão salva. */
+  saveWeek(week: PlannerWeek): Promise<PlannerWeek>;
+  setStatus(id: string, status: Exclude<PlannerStatus, 'rascunho'>): Promise<void>;
+  /** Reaproveitar semana: novo rascunho com o mesmo cardápio (sem a despensa). */
+  duplicate(id: string, title: string, weekStart: string): Promise<string>;
+  remove(id: string): Promise<void>;
+}
+
 export interface CommunityService {
   getStatus(): Promise<CommunityStatus>;
   listPosts(query: PostQuery): Promise<Page<CommunityPost>>;
@@ -119,6 +138,7 @@ export interface CatalogService {
 
 export interface Services {
   recipes: RecipesService;
+  planner: PlannerService;
   community: CommunityService;
   notifications: NotificationsService;
   catalog: CatalogService;

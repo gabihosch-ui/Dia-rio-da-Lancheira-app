@@ -9,6 +9,15 @@ export function normalizeSearch(text: string): string {
 }
 
 /**
+ * Chave do ingrediente na lista de compras do Planejador: nome normalizado,
+ * para somar o mesmo ingrediente vindo de receitas diferentes (até 130 letras,
+ * limite do servidor).
+ */
+export function plannerIngredientKey(name: string): string {
+  return `n:${normalizeSearch(name)}`.slice(0, 130);
+}
+
+/**
  * Monta a linha do ingrediente em português:
  *   2 Ovos · 1 xícara de Farinha de aveia · 2 colheres de sopa de Mel · Sal (a gosto)
  */

@@ -6,6 +6,8 @@ import {
   groupConfigs,
   validateConfigValue,
   validateNotification,
+  validatePlannerRules,
+  validateSideItemName,
   type ConfigRow,
 } from './admin-helpers';
 
@@ -60,5 +62,28 @@ describe('auditoria', () => {
   it('resume detalhes', () => {
     expect(detailsSummary({ papel: 'editor' })).toBe('papel: editor');
     expect(detailsSummary(null)).toBe('');
+  });
+});
+
+describe('regras do Planejador', () => {
+  it('aceita valores válidos e recusa os inválidos', () => {
+    expect(validatePlannerRules({ min: 2, max: 5, maxCustom: 5 })).toBeNull();
+    expect(validatePlannerRules({ min: 5, max: 5, maxCustom: 0 })).toBeNull();
+    expect(validatePlannerRules({ min: 6, max: 5, maxCustom: 1 })).toMatch(/maior/);
+    expect(validatePlannerRules({ min: 0, max: 5, maxCustom: 1 })).toMatch(/entre 1 e 10/);
+    expect(validatePlannerRules({ min: 1, max: 11, maxCustom: 1 })).toMatch(/entre 1 e 10/);
+    expect(validatePlannerRules({ min: 1, max: 2, maxCustom: 11 })).toMatch(/0 a 10/);
+    expect(validatePlannerRules({ min: 1.5, max: 2, maxCustom: 1 })).toMatch(/inteiros/);
+    expect(validatePlannerRules({ min: NaN, max: 2, maxCustom: 1 })).toMatch(/inteiros/);
+  });
+
+  it('valida o nome do item de acompanhamento', () => {
+    expect(validateSideItemName('Pera')).toBeNull();
+    expect(validateSideItemName(' a ')).not.toBeNull();
+    expect(validateSideItemName('x'.repeat(41))).not.toBeNull();
+  });
+
+  it('mostra nomes amigáveis na auditoria', () => {
+    expect(actionLabel('regras_planejador_alteradas')).toBe('Regras do Planejador alteradas');
   });
 });

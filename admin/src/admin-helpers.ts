@@ -89,6 +89,9 @@ const ACTION_LABEL: Record<string, string> = {
   receita_excluida: 'Receita excluída',
   exclusao_solicitada: 'Exclusão de conta solicitada',
   conta_excluida: 'Conta excluída',
+  regras_planejador_alteradas: 'Regras do Planejador alteradas',
+  item_acompanhamento_criado: 'Item do Planejador criado',
+  item_acompanhamento_alterado: 'Item do Planejador alterado',
 };
 
 /** Nome amigável da ação; ações desconhecidas aparecem com o código, sem quebrar a tela. */
@@ -103,4 +106,34 @@ export function detailsSummary(detalhes: Record<string, unknown> | null): string
     .map(([k, v]) => `${k}: ${typeof v === 'object' ? JSON.stringify(v) : String(v)}`)
     .join(' · ')
     .slice(0, 160);
+}
+
+// ---------- Planejador ----------
+
+export interface PlannerRulesForm {
+  min: number;
+  max: number;
+  maxCustom: number;
+}
+
+/** Mesmas regras de admin_salvar_regras_planejador (o servidor confere de novo). */
+export function validatePlannerRules(r: PlannerRulesForm): string | null {
+  const whole = (n: number) => Number.isInteger(n);
+  if (!whole(r.min) || !whole(r.max) || !whole(r.maxCustom)) return 'Use apenas números inteiros.';
+  if (r.min < 1 || r.min > 10 || r.max < 1 || r.max > 10) return 'Mínimo e máximo devem ficar entre 1 e 10.';
+  if (r.min > r.max) return 'O mínimo não pode ser maior que o máximo.';
+  if (r.maxCustom < 0 || r.maxCustom > 10) return 'Itens próprios por dia: de 0 a 10.';
+  return null;
+}
+
+export const SIDE_ITEM_KINDS = {
+  fruta: 'Frutas',
+  proteina: 'Proteínas',
+  acompanhamento: 'Acompanhamentos',
+} as const;
+export type SideItemKind = keyof typeof SIDE_ITEM_KINDS;
+
+export function validateSideItemName(nome: string): string | null {
+  const n = nome.trim();
+  return n.length < 2 || n.length > 40 ? 'O nome deve ter de 2 a 40 caracteres.' : null;
 }

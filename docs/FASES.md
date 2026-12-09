@@ -67,7 +67,7 @@ A integração de assinaturas com Apple/Google foi **adiada**. Nova ordem: Fase 
 | 3.4 Player de vídeo (expo-video) com endereço temporário | ✅ no app · ⚠️ **reprodução real pendente das credenciais do Cloudflare Stream** |
 | 3.5 Painel web (`admin/`): receitas, foto, ingredientes/etapas com ordem, congelamento, categorias, vídeo, rascunho/publicar/despublicar, acessos de teste | ✅ |
 | 3.6 Testes de integração da Fase 3 (`tests/integration/receitas.test.ts`) | ✅ escritos · ⏳ executar após publicar no dev |
-| "Adicionar ao Planejador" | Preparado (contrato `getForPlanner`); integração na próxima fase |
+| "Adicionar ao Planejador" | ✅ Fase 4 |
 | Compartilhar link | Não implementado: não há rota pública segura ainda |
 
 ## Vídeos no Cloudflare Stream (dezembro/2026)
@@ -102,8 +102,17 @@ Formato escolhido: ampliar o painel web `admin/` (não há telas de administraç
 | Moderação de denúncias no painel | ✅ Fase 6 (aba Moderação) |
 | Gestão de assinaturas no painel | ✅ Fase 5 (aba Assinaturas) |
 
-## Fase 4 — Planejador completo (próxima)
-Ligar o Planejador às receitas reais (`getForPlanner`), persistência por usuário, histórico, PDF/compartilhamento. Ver `docs/PLANEJADOR.md`.
+## Fase 4 — Planejador completo
+| Item | Situação |
+|---|---|
+| Tabelas, RLS por pessoa e funções de gravação (migração 5, `20261209090000_planejador.sql`) | ✅ validado localmente (PGlite, 48 verificações); ⬜ aplicar no Supabase dev |
+| App: semanas salvas na conta, receitas reais na etapa 1 (busca + "ver mais"), lista de compras somando ingredientes iguais | ✅ |
+| Rascunho / ativo / arquivado, reativar, apagar, reaproveitar semana | ✅ |
+| Itens próprios por dia (etapa 4) | ✅ |
+| Compartilhar cardápio + lista (texto) | ✅ |
+| Gerar PDF | ⬜ (precisa de `expo-print`, nova dependência nativa) |
+| Painel: aba Planejador (números agregados, regras, frutas/proteínas/acompanhamentos) | ✅ |
+| Testes de isolamento contra o Supabase dev (`tests/integration/planejador.test.ts`) | ⬜ rodar após aplicar a migração 5 |
 
 ## Fase 5 — Assinatura mensal R$ 24,90 (em andamento, dezembro/2026)
 

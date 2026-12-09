@@ -121,7 +121,14 @@ export interface PlannerRecipeSource {
   title: string;
   yieldLabel: string;
   categoryIds: ID[];
+  /**
+   * Ingredientes com `ingredientId` = chave de compras (nome normalizado no
+   * banco real), para somar o mesmo ingrediente de receitas diferentes.
+   */
   ingredients: RecipeIngredient[];
+  prepMinutes?: number;
+  coverEmoji?: string;
+  coverUri?: string;
 }
 
 export interface RecipeQuestion {
@@ -157,6 +164,13 @@ export interface SideItem {
   emoji: string;
 }
 
+export interface PlannerDay {
+  recipeIds: ID[];
+  sideItemIds: ID[];
+  /** Itens escritos pela própria pessoa (ex.: "Água de coco"). */
+  customItems: string[];
+}
+
 export type PlannerStatus = 'rascunho' | 'ativo' | 'arquivado';
 
 export interface PlannerWeek {
@@ -169,7 +183,7 @@ export interface PlannerWeek {
   currentStep: number;
   recipeIds: ID[];
   prepStatus: Record<ID, PrepStatus>;
-  days: Record<WeekDay, { recipeIds: ID[]; sideItemIds: ID[] }>;
+  days: Record<WeekDay, PlannerDay>;
   /** IDs de ingredientes que a família já tem em casa. */
   pantryIngredientIds: ID[];
   updatedAt: string;
@@ -178,6 +192,8 @@ export interface PlannerWeek {
 export interface PlannerRules {
   minRecipes: number;
   maxRecipes: number;
+  /** Itens personalizados por dia (etapa 4). */
+  maxCustomPerDay: number;
 }
 
 // ---------- Comunidade ----------

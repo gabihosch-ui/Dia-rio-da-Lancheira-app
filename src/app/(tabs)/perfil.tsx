@@ -24,13 +24,15 @@ import { services } from '@/services';
 import { useAppConfig } from '@/state/app-config';
 import { useAuth } from '@/state/auth';
 import { useDemoStore } from '@/state/demo-store';
+import { usePlanner } from '@/state/planner';
 import { useLibrary } from '@/state/library';
 import { useSubscription } from '@/state/subscription';
 import { colors, layout, spacing } from '@/theme/tokens';
 
 export default function ProfileScreen() {
-  const { weeks, simulateErrors, setSimulateErrors } = useDemoStore();
+  const { simulateErrors, setSimulateErrors } = useDemoStore();
   const { view: subscription } = useSubscription();
+  const { weeks } = usePlanner();
   const { favorites } = useLibrary();
   const { account, accountError, refreshAccount, signOut, isConfigured } = useAuth();
   const me = useMe();

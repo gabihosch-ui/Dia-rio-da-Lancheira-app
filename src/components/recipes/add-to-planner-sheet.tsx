@@ -4,7 +4,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText, Button, Card, Icon, Row } from '@/components/ui/primitives';
 import { notify } from '@/lib/notify';
-import { useDemoStore } from '@/state/demo-store';
+import { USING_REAL_RECIPES } from '@/services';
+import { useLibrary } from '@/state/library';
+import { usePlanner } from '@/state/planner';
 import { colors, layout, radius, spacing } from '@/theme/tokens';
 
 /** Folha para escolher em qual semana incluir a receita (referência única de receita). */
@@ -18,22 +20,32 @@ export function AddToPlannerSheet({
   onClose: () => void;
 }) {
   const insets = useSafeAreaInsets();
-  const { weeks, addRecipeToWeek, createWeek, plannerRules } = useDemoStore();
+  const { weeks, addRecipeToWeek, createWeek, rules: plannerRules } = usePlanner();
+  const { access } = useLibrary();
   const editable = weeks.filter((w) => w.status !== 'arquivado');
+  const blocked = USING_REAL_RECIPES && !access.hasAccess;
 
-  function add(weekId: string, title: string) {
-    const result = addRecipeToWeek(weekId, recipeId);
+  async function add(weekId: string, title: string) {
     onClose();
-    if (result === 'adicionada') notify('Receita adicionada', `Incluída em "${title}".`);
-    else if (result === 'ja-existe') notify('Já está nesta semana', `A receita já faz parte de "${title}".`);
-    else notify('Limite atingido', `Cada semana pode ter no máximo ${plannerRules.maxRecipes} receitas.`);
+    try {
+      const result = await addRecipeToWeek(weekId, recipeId);
+      if (result === 'adicionada') notify('Receita adicionada', `Incluída em "${title}".`);
+      else if (result === 'ja-existe') notify('Já está nesta semana', `A receita já faz parte de "${title}".`);
+      else if (result === 'limite')
+        notify('Limite atingido', `Cada semana pode ter no máximo ${plannerRules.maxRecipes} receitas.`);
+    } catch (e) {
+      notify('Não foi possível', e instanceof Error ? e.message : undefined);
+    }
   }
 
-  function addToNew() {
-    const week = createWeek();
+  async function addToNew() {
     onClose();
-    // A nova semana ainda não está no estado ao criar; abre a etapa 1 já com a receita sugerida.
-    router.push({ pathname: '/planejador/[id]', params: { id: week.id, add: recipeId } });
+    try {
+      const week = await createWeek(recipeId);
+      router.push(`/planejador/${week.id}`);
+    } catch (e) {
+      notify('Não foi possível', e instanceof Error ? e.message : undefined);
+    }
   }
 
   return (
@@ -52,8 +64,14 @@ export function AddToPlannerSheet({
           alignSelf: 'center',
         }}>
         <AppText variant="title">Adicionar ao Planejador</AppText>
-        <AppText color={colors.textMuted}>Escolha a semana:</AppText>
-        {editable.map((w) => (
+        {blocked ? (
+          <AppText color={colors.textMuted}>
+            O Planejador é um benefício do Clube. Assine para montar suas semanas com esta receita.
+          </AppText>
+        ) : (
+          <AppText color={colors.textMuted}>Escolha a semana:</AppText>
+        )}
+        {(blocked ? [] : editable).map((w) => (
           <Card key={w.id} onPress={() => add(w.id, w.title)} accessibilityLabel={`Adicionar em ${w.title}`}>
             <Row gap={spacing.md}>
               <Icon name="calendar-outline" color={colors.accent} />
@@ -70,7 +88,7 @@ export function AddToPlannerSheet({
             </Row>
           </Card>
         ))}
-        <Button label="Criar nova semana" icon="add" variant="secondary" onPress={addToNew} />
+        {blocked ? null : <Button label="Criar nova semana" icon="add" variant="secondary" onPress={addToNew} />}
         <Button label="Cancelar" variant="ghost" onPress={onClose} />
       </View>
     </Modal>

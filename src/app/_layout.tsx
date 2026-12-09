@@ -9,6 +9,7 @@ import { AppConfigProvider } from '@/state/app-config';
 import { AuthProvider, useAuth } from '@/state/auth';
 import { DemoStoreProvider } from '@/state/demo-store';
 import { LibraryProvider } from '@/state/library';
+import { PlannerProvider } from '@/state/planner';
 import { SubscriptionProvider } from '@/state/subscription';
 import { colors } from '@/theme/tokens';
 
@@ -35,8 +36,10 @@ export default function RootLayout() {
             <DemoStoreProvider>
               <LibraryProvider>
                 <SubscriptionProvider>
-                  <StatusBar style="dark" />
-                  <RootNavigator />
+                  <PlannerProvider>
+                    <StatusBar style="dark" />
+                    <RootNavigator />
+                  </PlannerProvider>
                 </SubscriptionProvider>
               </LibraryProvider>
             </DemoStoreProvider>
