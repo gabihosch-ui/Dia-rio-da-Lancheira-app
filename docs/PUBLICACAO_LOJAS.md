@@ -8,7 +8,7 @@ Checklist preliminar — nada disso foi feito ainda.
 - [ ] Projeto EAS (`npx eas-cli@latest init`) e perfis de build (development, preview, production).
 
 ## Materiais
-- [ ] Ícone e splash oficiais (a partir da logo oficial).
+- [x] Ícone e splash oficiais (a partir da logo oficial).
 - [ ] Capturas de tela iPhone/Android, descrição, palavras-chave.
 - [ ] Política de privacidade e Termos de uso publicados (URL).
 - [ ] Formulários de privacidade (App Privacy / Data safety).

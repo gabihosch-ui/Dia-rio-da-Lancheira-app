@@ -6,3 +6,7 @@
 - `logo-original-fundo-branco.png` — arquivo original enviado, guardado como referência.
 
 Cores: marinho `#0D3056` · turquesa `#4BE2F1` · rosa `#FA99B6` · amarelo `#F8AE14`.
+- `simbolo.svg` — símbolo para ícone (o "D" com o caderno), sem fundo.
+
+Ícone do app: símbolo sobre fundo turquesa (`assets/images/icon.png` e ícone adaptativo do Android).
+Tela de abertura: logo completa sobre o fundo creme `#FFFBF4`.
