@@ -193,8 +193,8 @@ describe('3. acesso autorizado por permissão de teste', () => {
     // A continua sem acesso (o direito é só de B).
     const a = await A.sb.from('receita_ingredientes').select('nome').eq('receita_id', ids.ex);
     expect(a.data).toEqual([]);
-    // A não vê o direito de B.
-    const seen = await A.sb.from('direitos_acesso').select('id');
+    // A não vê o direito de B (filtra por B: A pode ter acessos próprios de outros testes).
+    const seen = await A.sb.from('direitos_acesso').select('id').eq('usuario_id', B.id);
     expect(seen.data).toEqual([]);
 
     const rev = await ADMIN.sb.rpc('admin_revogar_acesso', { p_id: g.data });
@@ -360,12 +360,13 @@ describe('11–12. token de vídeo', () => {
     expect(pend.status).toBe(404);
   });
 
-  it('com direito e vídeo pronto: sem credenciais do Cloudflare, responde 503 (pendente de configuração)', async () => {
+  it('com direito e vídeo pronto: 503 sem Cloudflare, 502 se o Cloudflare não acha o vídeo fictício, 200 com vídeo real', async () => {
     const res = await videoToken(ADMIN.token, { receita_id: ids.ex });
-    // Quando o Cloudflare Stream for configurado, este teste passa a esperar 200 com url temporária.
-    expect([503, 200]).toContain(res.status);
+    // O teste usa um ID de vídeo inventado: com o Cloudflare configurado, ele não existe na conta (502).
+    expect([503, 502, 200]).toContain(res.status);
     const body = await res.json();
     if (res.status === 503) expect(body).toEqual({ error: 'video_provider_not_configured' });
+    else if (res.status === 502) expect(body).toEqual({ error: 'video_provider_error' });
     else expect(body.url).toMatch(/^https:\/\/customer-.+\/manifest\/video\.m3u8$/);
   });
 });
