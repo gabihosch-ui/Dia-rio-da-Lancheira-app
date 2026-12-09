@@ -74,7 +74,37 @@ async function readLimited(req: Request, max: number): Promise<Uint8Array | 'too
   return out;
 }
 
+/**
+ * Lê e descarta o que ainda não foi lido do envio (até `limite`). Sem isso, uma
+ * recusa logo de cara (sem login, sem Clube, arquivo grande demais pelo tamanho
+ * declarado) deixava envios acima de ~1 MB esperando a resposta para sempre.
+ */
+async function discardBody(req: Request, limite = 8 * 1024 * 1024): Promise<void> {
+  if (!req.body || req.bodyUsed || req.body.locked) return;
+  const reader = req.body.getReader();
+  let total = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.length;
+      if (total > limite) {
+        await reader.cancel();
+        break;
+      }
+    }
+  } catch {
+    // Conexão encerrada pelo aparelho: nada a fazer.
+  }
+}
+
 Deno.serve(async (req) => {
+  const res = await handle(req);
+  await discardBody(req);
+  return res;
+});
+
+async function handle(req: Request): Promise<Response> {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   if (req.method !== 'POST') return json(405, { error: 'method_not_allowed' });
 
@@ -140,4 +170,4 @@ Deno.serve(async (req) => {
   }
 
   return json(200, { path, width: clean.width, height: clean.height });
-});
+}
