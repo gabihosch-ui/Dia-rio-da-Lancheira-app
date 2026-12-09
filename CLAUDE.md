@@ -35,18 +35,19 @@ App de assinatura (iOS e Android) para pais e mães que preparam lancheiras esco
 src/app/         Rotas (Expo Router). (tabs)/ = Início, Receitas, Planejador, Comunidade, Perfil
 src/components/  Componentes reutilizáveis (ui/, recipes/, community/, planner/)
 src/domain/      Modelos de domínio (contratos)
-src/services/    Interface Services + implementações: supabase-recipes.ts (real), demo.ts (fictício)
+src/services/    Interface Services + implementações reais (supabase-recipes/planner/community) e de demonstração (demo.ts, demo-community.ts)
 src/lib/         Regras puras testadas (planner, recipes, sessão segura, supabase client)
-src/state/       auth.tsx (sessão), library.tsx (favoritos/acesso), demo-store.tsx (protótipo)
-src/theme/       tokens.ts — toda cor/tamanho vem daqui (valores provisórios)
+src/state/       auth, app-config, library (favoritos/acesso), subscription (RevenueCat), planner, demo-store (simuladores)
+src/theme/       tokens.ts — toda cor/tamanho vem daqui (cores oficiais da marca)
 admin/           Painel web (Vite + React + Vitest), porta 5180
-supabase/        config.toml, migrations/ (3), functions/ (excluir-conta, video-token)
+supabase/        config.toml, migrations/ (8), functions/ (excluir-conta, video-token, video-admin, comunidade-foto,
+                 enviar-push, revenuecat-webhook, assinatura-sincronizar), tests/ (validação local PGlite)
 tests/integration/  Testes contra o Supabase de DESENVOLVIMENTO (npm run test:rls)
-docs/            ARQUITETURA, BANCO_DE_DADOS, SEGURANCA, FASES, DECISOES_TECNICAS, PLANEJADOR, ASSINATURAS, PUBLICACAO_LOJAS
+docs/            ARQUITETURA, BANCO_DE_DADOS, SEGURANCA, FASES, DECISOES_TECNICAS, PLANEJADOR, COMUNIDADE, VIDEOS, ASSINATURAS, PUBLICACAO_LOJAS
 ```
 
-- Sem `.env` o app abre em **modo demonstração** (sem login, dados fictícios). Com `.env`, exige login e as receitas vêm do Supabase.
-- Comunidade, Planejador, notificações e assinatura ainda usam dados demonstrativos.
+- Sem `.env` o app abre em **modo demonstração** (sem login, dados fictícios). Com `.env`, exige login e receitas, Planejador, Comunidade, notificações e assinatura vêm do Supabase.
+- Migrações novas: validar localmente com os scripts `supabase/tests/validar-*-pglite.mjs` (aplicam todas as migrações em ordem) antes de pedir autorização para aplicar no dev.
 - Trocar demonstração por real = nova implementação da interface em `src/services/` e ajuste em `services/index.ts`; as telas não mudam.
 
 ## Ambiente
