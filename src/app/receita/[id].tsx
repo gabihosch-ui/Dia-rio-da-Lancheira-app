@@ -24,10 +24,11 @@ import type { RecipeContent, RecipeDetail, Unit } from '@/domain/models';
 import { useAsync } from '@/hooks/use-async';
 import { formatRelative } from '@/lib/format';
 import { notify } from '@/lib/notify';
-import { formatIngredient, formatMinutes } from '@/lib/recipes';
+import { difficultyLabel, formatIngredient, formatMinutes } from '@/lib/recipes';
 import { services, USING_REAL_RECIPES } from '@/services';
 import { useLibrary } from '@/state/library';
 import { colors, layout, radius, spacing } from '@/theme/tokens';
+import { useAppConfig } from '@/state/app-config';
 
 export default function RecipeDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -84,7 +85,7 @@ export default function RecipeDetailScreen() {
           headerRight: () => (
             <IconButton
               icon={fav ? 'heart' : 'heart-outline'}
-              color={fav ? colors.accent : colors.textTitle}
+              color={fav ? colors.highlight : colors.textTitle}
               label={fav ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
               onPress={() => toggleFavorite(r.id)}
             />
@@ -111,9 +112,9 @@ export default function RecipeDetailScreen() {
         </View>
 
         <Row gap={spacing.sm} style={{ alignItems: 'stretch' }}>
-          <MetaBox icon="time-outline" label="Tempo" value={formatMinutes(r.prepMinutes)} />
+          <MetaBox icon="time-outline" label="Preparo" value={formatMinutes(r.prepMinutes)} />
+          <MetaBox icon="speedometer-outline" label="Dificuldade" value={difficultyLabel(r.difficulty)} />
           <MetaBox icon="restaurant-outline" label="Rendimento" value={r.yieldLabel || '—'} />
-          <MetaBox icon="snow-outline" label="Congela" value={r.freezable ? 'Sim' : 'Não'} />
         </Row>
 
         <Row gap={spacing.sm} wrap>
@@ -148,7 +149,7 @@ function MetaBox({
   label,
   value,
 }: {
-  icon: 'time-outline' | 'restaurant-outline' | 'snow-outline';
+  icon: 'time-outline' | 'restaurant-outline' | 'speedometer-outline';
   label: string;
   value: string;
 }) {
@@ -167,6 +168,7 @@ function MetaBox({
 
 function Content({ recipe: r, content, units }: { recipe: RecipeDetail; content: RecipeContent; units: Unit[] }) {
   // Marcação local, só para acompanhar o preparo (não é salva).
+  const { features } = useAppConfig();
   const [checked, setChecked] = useState<Set<string>>(new Set());
   const toggle = (key: string) =>
     setChecked((prev) => {
@@ -178,9 +180,9 @@ function Content({ recipe: r, content, units }: { recipe: RecipeDetail; content:
 
   return (
     <>
-      {content.video ? (
+      {content.video && features.videos ? (
         <Section title="Vídeo">
-          <RecipeVideo recipeId={r.id} video={content.video} />
+          <RecipeVideo recipeId={r.id} video={content.video} coverUri={r.coverUri} />
         </Section>
       ) : null}
 

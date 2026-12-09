@@ -4,6 +4,7 @@
  */
 import type {
   AppNotification,
+  CommunityComment,
   CommunityPost,
   Plan,
   PlannerRules,
@@ -44,7 +45,7 @@ export const demoPlan: Plan = {
 };
 
 /** Regra herdada do Planejador atual: de 2 a 5 receitas por semana (futuramente configurável). */
-export const demoPlannerRules: PlannerRules = { minRecipes: 2, maxRecipes: 5 };
+export const demoPlannerRules: PlannerRules = { minRecipes: 2, maxRecipes: 5, maxCustomPerDay: 5 };
 
 export const demoSideItems: SideItem[] = [
   { id: 'f-morango', kind: 'fruta', name: 'Morango', emoji: '🍓' },
@@ -61,11 +62,11 @@ export const demoSideItems: SideItem[] = [
 ];
 
 const emptyDays = (): PlannerWeek['days'] => ({
-  seg: { recipeIds: [], sideItemIds: [] },
-  ter: { recipeIds: [], sideItemIds: [] },
-  qua: { recipeIds: [], sideItemIds: [] },
-  qui: { recipeIds: [], sideItemIds: [] },
-  sex: { recipeIds: [], sideItemIds: [] },
+  seg: { recipeIds: [], sideItemIds: [], customItems: [] },
+  ter: { recipeIds: [], sideItemIds: [], customItems: [] },
+  qua: { recipeIds: [], sideItemIds: [], customItems: [] },
+  qui: { recipeIds: [], sideItemIds: [], customItems: [] },
+  sex: { recipeIds: [], sideItemIds: [], customItems: [] },
 });
 
 export function createEmptyWeek(id: string, weekStart: string, title: string): PlannerWeek {
@@ -93,11 +94,11 @@ export const demoPlannerWeeks: PlannerWeek[] = [
     recipeIds: ['r-pao-queijo', 'r-muffin-banana', 'r-wrap-frango'],
     prepStatus: { 'r-pao-queijo': 'pronta', 'r-muffin-banana': 'preparar', 'r-wrap-frango': 'preparar' },
     days: {
-      seg: { recipeIds: ['r-pao-queijo'], sideItemIds: ['f-morango', 'p-queijo'] },
-      ter: { recipeIds: ['r-muffin-banana'], sideItemIds: ['f-uva', 'a-cenoura'] },
-      qua: { recipeIds: ['r-wrap-frango'], sideItemIds: ['f-maca'] },
-      qui: { recipeIds: ['r-pao-queijo'], sideItemIds: ['f-mexerica', 'p-iogurte'] },
-      sex: { recipeIds: ['r-muffin-banana'], sideItemIds: ['f-banana', 'a-pepino'] },
+      seg: { recipeIds: ['r-pao-queijo'], sideItemIds: ['f-morango', 'p-queijo'], customItems: [] },
+      ter: { recipeIds: ['r-muffin-banana'], sideItemIds: ['f-uva', 'a-cenoura'], customItems: [] },
+      qua: { recipeIds: ['r-wrap-frango'], sideItemIds: ['f-maca'], customItems: [] },
+      qui: { recipeIds: ['r-pao-queijo'], sideItemIds: ['f-mexerica', 'p-iogurte'], customItems: [] },
+      sex: { recipeIds: ['r-muffin-banana'], sideItemIds: ['f-banana', 'a-pepino'], customItems: [] },
     },
     pantryIngredientIds: ['ovo', 'oleo', 'sal'],
     updatedAt: '2026-11-15T20:10:00.000Z',
@@ -123,73 +124,102 @@ export const demoPlannerWeeks: PlannerWeek[] = [
     recipeIds: ['r-panquequinha', 'r-cookie-cacau'],
     prepStatus: { 'r-panquequinha': 'preparar', 'r-cookie-cacau': 'pronta' },
     days: {
-      seg: { recipeIds: ['r-panquequinha'], sideItemIds: ['f-uva'] },
-      ter: { recipeIds: ['r-cookie-cacau'], sideItemIds: ['f-maca'] },
-      qua: { recipeIds: ['r-panquequinha'], sideItemIds: ['f-banana'] },
-      qui: { recipeIds: ['r-cookie-cacau'], sideItemIds: ['f-morango'] },
-      sex: { recipeIds: ['r-panquequinha'], sideItemIds: ['f-mexerica'] },
+      seg: { recipeIds: ['r-panquequinha'], sideItemIds: ['f-uva'], customItems: [] },
+      ter: { recipeIds: ['r-cookie-cacau'], sideItemIds: ['f-maca'], customItems: [] },
+      qua: { recipeIds: ['r-panquequinha'], sideItemIds: ['f-banana'], customItems: [] },
+      qui: { recipeIds: ['r-cookie-cacau'], sideItemIds: ['f-morango'], customItems: [] },
+      sex: { recipeIds: ['r-panquequinha'], sideItemIds: ['f-mexerica'], customItems: [] },
     },
     pantryIngredientIds: ['ovo'],
     updatedAt: '2026-11-08T18:00:00.000Z',
   },
 ];
 
+/** Publicações fictícias. Os comentários ficam em `demoComments`. */
 export const demoPosts: CommunityPost[] = [
   {
     id: 'p1',
     author: julia,
     kind: 'minha-receita',
     text: 'Fiz o pão de queijo de liquidificador no domingo e congelei tudo. A semana inteira resolvida! 🧀',
-    imageEmojis: ['🧀', '🍱'],
+    photos: [
+      { url: null, width: null, height: null, emoji: '🧀' },
+      { url: null, width: null, height: null, emoji: '🍱' },
+    ],
     createdAt: '2026-11-16T09:15:00.000Z',
+    editedAt: null,
     likeCount: 24,
     likedByMe: false,
-    comments: [
-      { id: 'c1', author: carla, text: 'Ficou lindo! Quanto tempo no forno?', createdAt: '2026-11-16T10:00:00.000Z' },
-      { id: 'c2', author: julia, text: 'Uns 25 minutos no meu forno.', createdAt: '2026-11-16T10:20:00.000Z' },
-    ],
+    commentCount: 2,
+    moderation: 'visivel',
+    moderationReason: null,
+    isMine: false,
   },
   {
     id: 'p2',
     author: carla,
     kind: 'pergunta',
     text: 'Alguém já fez o muffin de banana trocando a farinha de trigo por farinha de arroz? Deu certo?',
-    imageEmojis: [],
+    photos: [],
     createdAt: '2026-11-15T19:40:00.000Z',
+    editedAt: null,
     likeCount: 6,
     likedByMe: true,
-    comments: [
-      {
-        id: 'c3',
-        author: equipe,
-        text: 'Funciona sim! Use a mesma quantidade e acrescente 1 colher de sopa de leite.',
-        createdAt: '2026-11-15T20:30:00.000Z',
-      },
-    ],
+    commentCount: 1,
+    moderation: 'visivel',
+    moderationReason: null,
+    isMine: false,
   },
   {
     id: 'p3',
     author: equipe,
     kind: 'dica',
     text: 'Dica da semana: etiquete os potes do congelador com nome e data. Assim fica fácil saber o que usar primeiro.',
-    imageEmojis: ['🏷️'],
+    photos: [{ url: null, width: null, height: null, emoji: '🏷️' }],
     createdAt: '2026-11-14T12:00:00.000Z',
+    editedAt: null,
     likeCount: 41,
     likedByMe: false,
-    comments: [],
+    commentCount: 0,
+    moderation: 'visivel',
+    moderationReason: null,
+    isMine: false,
   },
   {
     id: 'p4',
     author: mePublic,
     kind: 'relato',
     text: 'Primeira semana usando o Planejador. A lista de compras me salvou no mercado!',
-    imageEmojis: ['🛒'],
+    photos: [{ url: null, width: null, height: null, emoji: '🛒' }],
     createdAt: '2026-11-13T08:30:00.000Z',
+    editedAt: null,
     likeCount: 12,
     likedByMe: false,
-    comments: [],
+    commentCount: 0,
+    moderation: 'visivel',
+    moderationReason: null,
+    isMine: true,
   },
 ];
+
+export const demoComments: Record<string, CommunityComment[]> = {
+  p1: [
+    { id: 'c1', author: carla, text: 'Ficou lindo! Quanto tempo no forno?', createdAt: '2026-11-16T10:00:00.000Z', moderation: 'visivel', isMine: false },
+    { id: 'c2', author: julia, text: 'Uns 25 minutos no meu forno.', createdAt: '2026-11-16T10:20:00.000Z', moderation: 'visivel', isMine: false },
+  ],
+  p2: [
+    {
+      id: 'c3',
+      author: equipe,
+      text: 'Funciona sim! Use a mesma quantidade e acrescente 1 colher de sopa de leite.',
+      createdAt: '2026-11-15T20:30:00.000Z',
+      moderation: 'visivel',
+      isMine: false,
+    },
+  ],
+};
+
+export const demoProfiles: PublicProfile[] = [mePublic, julia, carla, equipe];
 
 export const demoQuestions: RecipeQuestion[] = [
   {
@@ -216,6 +246,7 @@ export const demoQuestions: RecipeQuestion[] = [
 export const demoNotifications: AppNotification[] = [
   {
     id: 'n1',
+    type: 'aviso_equipe',
     title: 'Nova receita no Clube',
     body: 'Pão de queijo de liquidificador já está disponível.',
     createdAt: '2026-11-12T09:00:00.000Z',
@@ -223,6 +254,7 @@ export const demoNotifications: AppNotification[] = [
   },
   {
     id: 'n2',
+    type: 'comunidade_comentario',
     title: 'Sua pergunta foi respondida',
     body: 'A Equipe Diário da Lancheira respondeu sobre o muffin de banana.',
     createdAt: '2026-11-11T18:00:00.000Z',
@@ -230,6 +262,7 @@ export const demoNotifications: AppNotification[] = [
   },
   {
     id: 'n3',
+    type: 'aviso_equipe',
     title: 'Planejamento em andamento',
     body: 'Você tem um rascunho para a semana de 23/11.',
     createdAt: '2026-11-10T08:00:00.000Z',

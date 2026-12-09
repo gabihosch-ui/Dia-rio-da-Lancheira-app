@@ -1,3 +1,15 @@
+export type Dificuldade = 'facil' | 'media' | 'dificil';
+
+export const DIFICULDADES: { value: Dificuldade; label: string }[] = [
+  { value: 'facil', label: 'Fácil' },
+  { value: 'media', label: 'Média' },
+  { value: 'dificil', label: 'Difícil' },
+];
+
+export function isDificuldade(v: unknown): v is Dificuldade {
+  return v === 'facil' || v === 'media' || v === 'dificil';
+}
+
 /**
  * Formulário de receita do painel: validação (espelha as restrições do banco)
  * e conversão para o formato aceito por admin_salvar_receita.
@@ -19,6 +31,7 @@ export interface RecipeForm {
   capa_path: string | null;
   tempo_preparo_min: string;
   tempo_cozimento_min: string;
+  dificuldade: Dificuldade;
   rendimento: string;
   pode_congelar: boolean;
   exclusiva: boolean;
@@ -53,6 +66,7 @@ export function emptyForm(): RecipeForm {
     capa_path: null,
     tempo_preparo_min: '',
     tempo_cozimento_min: '0',
+    dificuldade: 'facil',
     rendimento: '',
     pode_congelar: false,
     exclusiva: true,
@@ -158,7 +172,8 @@ export function toPayload(f: RecipeForm) {
     descricao: f.descricao.trim(),
     capa_path: f.capa_path,
     tempo_preparo_min: Number(f.tempo_preparo_min.trim()),
-    tempo_cozimento_min: Number((f.tempo_cozimento_min || '0').trim()),
+    // O cadastro mostra só o tempo total: ele vai inteiro em tempo_preparo_min.
+    tempo_cozimento_min: 0,
     rendimento: f.rendimento.trim(),
     pode_congelar: f.pode_congelar,
     exclusiva: f.exclusiva,
@@ -206,8 +221,10 @@ export function fromServer(r: Record<string, unknown>): RecipeForm {
     slug: g<string>('slug'),
     descricao: g<string>('descricao'),
     capa_path: g<string | null>('capa_path'),
-    tempo_preparo_min: String(g<number>('tempo_preparo_min')),
-    tempo_cozimento_min: String(g<number>('tempo_cozimento_min')),
+    // Receitas antigas tinham preparo + forno/fogo separados: o formulário mostra a soma.
+    tempo_preparo_min: String((g<number>('tempo_preparo_min') ?? 0) + (g<number>('tempo_cozimento_min') ?? 0)),
+    tempo_cozimento_min: '0',
+    dificuldade: isDificuldade(r.dificuldade) ? r.dificuldade : 'facil',
     rendimento: g<string>('rendimento'),
     pode_congelar: g<boolean>('pode_congelar'),
     exclusiva: g<boolean>('exclusiva'),
@@ -251,6 +268,10 @@ export function dbMessage(error: { message?: string; code?: string } | null): st
   if (m.startsWith('publicacao_invalida:')) return m.replace('publicacao_invalida: ', 'Não foi possível publicar: ') + '.';
   if (m.includes('receitas_slug_key') || (error?.code === '23505' && m.includes('slug'))) return 'Já existe uma receita com este endereço (slug).';
   if (m.includes('usuario_nao_encontrado')) return 'Nenhuma conta encontrada com este e-mail.';
+  if (m.includes('operacao_bloqueada:')) return m.slice(m.indexOf('operacao_bloqueada:') + 19).trim().replace(/^./, (c) => c.toUpperCase()) + '.';
+  if (m.includes('configuracao_nao_encontrada')) return 'Configuração não encontrada. Recarregue a página.';
+  if (m.includes('nao_encontrado')) return 'Item não encontrado. Ele pode ter sido apagado; recarregue a página.';
+  if (m.includes('dados_invalidos:')) return 'Dados inválidos: ' + m.slice(m.indexOf('dados_invalidos:') + 16).trim() + '.';
   if (m.includes('dados_invalidos')) return 'Dados inválidos. Revise os campos.';
   if (error?.code === '23514') return 'Algum campo está fora do formato permitido.';
   return 'Não foi possível concluir. Tente novamente.';

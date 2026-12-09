@@ -167,7 +167,8 @@ export function Card({
 
 // ---------- Botões ----------
 
-type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
+/** primary = amarelo · secondary = turquesa · dark = azul-marinho · outline = branco com borda. */
+type ButtonVariant = 'primary' | 'secondary' | 'dark' | 'outline' | 'ghost' | 'danger';
 
 interface ButtonProps {
   label: string;
@@ -225,7 +226,9 @@ export function Button({
 
 const buttonVariants: Record<ButtonVariant, { bg: string; fg: string; border: string }> = {
   primary: { bg: colors.primary, fg: colors.textOnPrimary, border: colors.primary },
-  secondary: { bg: colors.surface, fg: colors.textTitle, border: colors.borderStrong },
+  secondary: { bg: colors.secondary, fg: colors.textTitle, border: colors.secondary },
+  dark: { bg: colors.textTitle, fg: colors.textOnAccent, border: colors.textTitle },
+  outline: { bg: colors.surface, fg: colors.textTitle, border: colors.borderStrong },
   ghost: { bg: 'transparent', fg: colors.accent, border: 'transparent' },
   danger: { bg: colors.surface, fg: colors.danger, border: colors.danger },
 };
@@ -303,12 +306,13 @@ export function Badge({
   icon,
 }: {
   label: string;
-  tone?: 'primary' | 'accent' | 'info' | 'success' | 'warning' | 'danger' | 'neutral';
+  tone?: 'primary' | 'accent' | 'highlight' | 'info' | 'success' | 'warning' | 'danger' | 'neutral';
   icon?: IconName;
 }) {
   const map = {
     primary: [colors.primarySoft, colors.textTitle],
     accent: [colors.accentSoft, colors.accent],
+    highlight: [colors.highlightSoft, colors.textTitle],
     info: [colors.infoSoft, colors.textTitle],
     success: [colors.successSoft, '#2E6B47'],
     warning: [colors.warningSoft, '#8A4A12'],
@@ -392,7 +396,7 @@ const styles = StyleSheet.create({
     minWidth: 16,
     height: 16,
     borderRadius: 8,
-    backgroundColor: colors.accent,
+    backgroundColor: colors.highlight,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 3,

@@ -8,6 +8,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 
 import { authErrorMessage } from '@/lib/auth-errors';
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase';
+import { disablePushForThisDevice } from '@/lib/push';
 import { loadMyAccount, recordTermsAcceptance, type MyAccount } from '@/services/account';
 
 type Result = { ok: true } | { ok: false; message: string };
@@ -107,6 +108,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signOut = useCallback(async () => {
+    // Este aparelho deixa de receber avisos da conta que está saindo.
+    await disablePushForThisDevice();
     await getSupabase().auth.signOut();
     setAccount(null);
   }, []);

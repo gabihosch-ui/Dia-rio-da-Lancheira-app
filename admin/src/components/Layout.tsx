@@ -1,15 +1,16 @@
 import { useState, type FormEvent } from 'react';
 import { NavLink, Outlet } from 'react-router';
 
+import logoUrl from '../assets/logo.svg';
 import { useAuth } from '../auth';
 import { ENV_LABEL, supabase } from '../supabase';
 
 export function Layout() {
-  const { loading, session, canEditRecipes, isAdmin, roles, signOut } = useAuth();
+  const { loading, session, canEditRecipes, canModerate, isAdmin, roles, signOut } = useAuth();
 
   if (loading) return <div className="center muted">Carregando…</div>;
   if (!session) return <LoginForm />;
-  if (!canEditRecipes) {
+  if (!canEditRecipes && !canModerate) {
     return (
       <div className="center">
         <div className="card narrow">
@@ -30,14 +31,30 @@ export function Layout() {
     <div className="shell">
       <header className="topbar">
         <div className="brand">
-          <span className="logo-placeholder">Diário da Lancheira</span>
+          <img className="logo" src={logoUrl} alt="Diário da Lancheira" />
           <span className="muted">Painel</span>
           {ENV_LABEL ? <span className="env">{ENV_LABEL}</span> : null}
         </div>
         <nav>
-          <NavLink to="/receitas">Receitas</NavLink>
-          <NavLink to="/categorias">Categorias</NavLink>
-          {isAdmin ? <NavLink to="/acessos">Acessos de teste</NavLink> : null}
+          {canEditRecipes ? (
+            <>
+              <NavLink to="/inicio">Início</NavLink>
+              <NavLink to="/receitas">Receitas</NavLink>
+              <NavLink to="/categorias">Categorias</NavLink>
+              <NavLink to="/planejador">Planejador</NavLink>
+            </>
+          ) : null}
+          {canModerate ? <NavLink to="/moderacao">Moderação</NavLink> : null}
+          {isAdmin ? (
+            <>
+              <NavLink to="/equipe">Equipe</NavLink>
+              <NavLink to="/notificacoes">Notificações</NavLink>
+              <NavLink to="/configuracoes">Configurações</NavLink>
+              <NavLink to="/assinaturas">Assinaturas</NavLink>
+              <NavLink to="/acessos">Acessos de teste</NavLink>
+              <NavLink to="/auditoria">Auditoria</NavLink>
+            </>
+          ) : null}
         </nav>
         <div className="user">
           <span className="muted small">
@@ -73,7 +90,7 @@ function LoginForm() {
   return (
     <div className="center">
       <form className="card narrow" onSubmit={submit}>
-        <span className="logo-placeholder">Diário da Lancheira</span>
+        <img className="logo large" src={logoUrl} alt="Diário da Lancheira" />
         <h1>Painel da equipe</h1>
         {ENV_LABEL ? <p className="env">{ENV_LABEL}</p> : null}
         <label>

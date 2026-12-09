@@ -11,6 +11,8 @@ interface AuthValue {
   roles: Role[];
   isAdmin: boolean;
   canEditRecipes: boolean;
+  /** Admin ou moderador: fila de moderação da comunidade. */
+  canModerate: boolean;
   signOut: () => Promise<void>;
 }
 
@@ -58,6 +60,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     roles: session ? roles : [],
     isAdmin: !!session && roles.includes('admin'),
     canEditRecipes: !!session && (roles.includes('admin') || roles.includes('editor')),
+    canModerate: !!session && (roles.includes('admin') || roles.includes('moderador')),
     signOut: async () => {
       await supabase.auth.signOut();
       setRoles([]);

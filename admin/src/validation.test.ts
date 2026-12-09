@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { emptyForm, move, parseQuantity, slugify, toPayload, validateRecipe, type RecipeForm } from './validation';
+import { emptyForm, fromServer, isDificuldade, move, parseQuantity, slugify, toPayload, validateRecipe, type RecipeForm } from './validation';
 
 function valid(): RecipeForm {
   return {
@@ -71,5 +71,25 @@ describe('conversões', () => {
   it('move itens', () => {
     expect(move(['a', 'b', 'c'], 0, 1)).toEqual(['b', 'a', 'c']);
     expect(move(['a', 'b'], 0, -1)).toEqual(['a', 'b']);
+  });
+});
+
+describe('preparo (tempo total) e dificuldade', () => {
+  it('soma preparo + forno das receitas antigas e lê a dificuldade', () => {
+    const f = fromServer({
+      id: 'x', titulo: 'T', slug: 't', descricao: '', capa_path: null,
+      tempo_preparo_min: 20, tempo_cozimento_min: 25, rendimento: '10', pode_congelar: false,
+      exclusiva: true, destaque: false, categorias: [], ingredientes: [], passos: [],
+      congelamento: null, video: null, dificuldade: 'media',
+    });
+    expect(f.tempo_preparo_min).toBe('45');
+    expect(f.dificuldade).toBe('media');
+    const p = toPayload(f);
+    expect(p.tempo_preparo_min).toBe(45);
+    expect(p.tempo_cozimento_min).toBe(0);
+  });
+  it('dificuldade desconhecida vira fácil', () => {
+    expect(emptyForm().dificuldade).toBe('facil');
+    expect(isDificuldade('facilimo')).toBe(false);
   });
 });

@@ -4,34 +4,36 @@ import { ScrollView, TextInput, View } from 'react-native';
 
 import { PostCard } from '@/components/community/post-card';
 import { RecipeCard, RecipeCover } from '@/components/recipes/recipe-card';
-import { DemoNotice, LogoPlaceholder } from '@/components/ui/brand';
+import { DemoNotice, Logo } from '@/components/ui/brand';
 import { AppText, Badge, Button, Card, Icon, IconButton, Row, Screen, Section } from '@/components/ui/primitives';
 import { ErrorState, LoadingState } from '@/components/ui/states';
 import { useAsync } from '@/hooks/use-async';
 import { useMe } from '@/hooks/use-me';
+import { useAppConfig } from '@/state/app-config';
 import { greeting } from '@/lib/format';
 import { services } from '@/services';
-import { useDemoStore } from '@/state/demo-store';
+import { usePlanner } from '@/state/planner';
 import { useLibrary } from '@/state/library';
 import { colors, layout, radius, spacing } from '@/theme/tokens';
 
 export default function HomeScreen() {
-  const { weeks, localPosts } = useDemoStore();
+  const { weeks } = usePlanner();
   const { access, isFavorite } = useLibrary();
   const me = useMe();
+  const config = useAppConfig();
   const [query, setQuery] = useState('');
 
   const data = useAsync(async () => {
     const [featured, latest, posts, notifications] = await Promise.all([
       services.recipes.listFeatured(1),
       services.recipes.search({}, 0),
-      services.community.listPosts(),
-      services.catalog.listNotifications(),
+      services.community.listPosts({}).catch(() => ({ items: [], hasMore: false })),
+      services.notifications.list().catch(() => []),
     ]);
     // Destaque: escolhido pela equipe; sem destaque, a receita mais recente.
     const highlight = featured[0] ?? latest.items[0] ?? null;
     const recipes = latest.items.filter((r) => r.id !== highlight?.id).slice(0, 6);
-    return { highlight, recipes, posts, unread: notifications.filter((n) => !n.read).length };
+    return { highlight, recipes, posts: posts.items, unread: notifications.filter((n) => !n.read).length };
   }, []);
 
   const activeWeek = weeks.find((w) => w.status === 'ativo');
@@ -44,7 +46,7 @@ export default function HomeScreen() {
   return (
     <Screen>
       <Row style={{ justifyContent: 'space-between' }}>
-        <LogoPlaceholder />
+        <Logo width={150} />
         <IconButton
           icon="notifications-outline"
           label="Notificações"
@@ -58,8 +60,19 @@ export default function HomeScreen() {
           {greeting()}
           {me ? `, ${me.fullName.split(' ')[0]}` : ''}!
         </AppText>
-        <AppText color={colors.textMuted}>O que vai para a lancheira esta semana?</AppText>
+        {config.homeSubtitle ? <AppText color={colors.textMuted}>{config.homeSubtitle}</AppText> : null}
       </View>
+
+      {config.notice.active ? (
+        <Card tone="warning" accessibilityLabel={`Aviso: ${config.notice.message}`}>
+          <Row gap={spacing.md}>
+            <Icon name="megaphone-outline" size={24} color={colors.textTitle} />
+            <AppText style={{ flex: 1 }} color={colors.textTitle}>
+              {config.notice.message}
+            </AppText>
+          </Row>
+        </Card>
+      ) : null}
 
       <Row
         style={{
@@ -86,7 +99,7 @@ export default function HomeScreen() {
       {!access.hasAccess ? (
         <Card tone="primary" onPress={() => router.push('/assinatura')} accessibilityLabel="Conhecer o Clube">
           <Row gap={spacing.md}>
-            <Icon name="star" size={28} color={colors.accent} />
+            <Icon name="star" size={28} color={colors.primary} />
             <View style={{ flex: 1 }}>
               <AppText variant="bodyStrong" color={colors.textTitle}>
                 Clube Diário da Lancheira
@@ -113,7 +126,7 @@ export default function HomeScreen() {
                 style={{ padding: 0, overflow: 'hidden' }}>
                 <RecipeCover recipe={data.data.highlight} height={180} rounded={false} />
                 <View style={{ padding: spacing.lg, gap: spacing.xs }}>
-                  <Badge label="Nova no Clube" tone="accent" icon="sparkles" />
+                  <Badge label="Nova no Clube" tone="highlight" icon="sparkles" />
                   <AppText variant="title">{data.data.highlight.title}</AppText>
                   <AppText color={colors.textMuted}>{data.data.highlight.shortDescription}</AppText>
                 </View>
@@ -142,33 +155,35 @@ export default function HomeScreen() {
         </>
       ) : null}
 
-      <Section title="Planejador">
-        <Card tone="info" style={{ gap: spacing.md }}>
-          <Row gap={spacing.md}>
-            <Icon name="calendar" size={28} color={colors.textTitle} />
-            <View style={{ flex: 1 }}>
-              <AppText variant="bodyStrong" color={colors.textTitle}>
-                {activeWeek ? activeWeek.title : 'Nenhuma semana ativa'}
-              </AppText>
-              <AppText variant="caption" color={colors.textMuted}>
-                {draftWeek
-                  ? `Rascunho: ${draftWeek.title} (etapa ${draftWeek.currentStep} de 6)`
-                  : 'Monte o cardápio da semana em 6 etapas.'}
-              </AppText>
-            </View>
-          </Row>
-          <Row gap={spacing.sm} wrap>
-            {draftWeek ? (
-              <Button label="Continuar rascunho" small onPress={() => router.push(`/planejador/${draftWeek.id}`)} />
-            ) : null}
-            <Button label="Abrir Planejador" small variant="secondary" onPress={() => router.push('/planejador')} />
-          </Row>
-        </Card>
-      </Section>
+      {config.features.planner ? (
+        <Section title="Planejador">
+          <Card tone="info" style={{ gap: spacing.md }}>
+            <Row gap={spacing.md}>
+              <Icon name="calendar" size={28} color={colors.textTitle} />
+              <View style={{ flex: 1 }}>
+                <AppText variant="bodyStrong" color={colors.textTitle}>
+                  {activeWeek ? activeWeek.title : 'Nenhuma semana ativa'}
+                </AppText>
+                <AppText variant="caption" color={colors.textMuted}>
+                  {draftWeek
+                    ? `Rascunho: ${draftWeek.title} (etapa ${draftWeek.currentStep} de 6)`
+                    : 'Monte o cardápio da semana em 6 etapas.'}
+                </AppText>
+              </View>
+            </Row>
+            <Row gap={spacing.sm} wrap>
+              {draftWeek ? (
+                <Button label="Continuar rascunho" small onPress={() => router.push(`/planejador/${draftWeek.id}`)} />
+              ) : null}
+              <Button label="Abrir Planejador" small variant="secondary" onPress={() => router.push('/planejador')} />
+            </Row>
+          </Card>
+        </Section>
+      ) : null}
 
-      {data.status === 'success' ? (
+      {data.status === 'success' && config.features.community ? (
         <Section title="Na comunidade" action={{ label: 'Ver feed', onPress: () => router.push('/comunidade') }}>
-          {[...localPosts, ...data.data.posts].slice(0, 2).map((p) => (
+          {data.data.posts.slice(0, 2).map((p) => (
             <PostCard key={p.id} post={p} compact onPress={() => router.push(`/comunidade/${p.id}`)} />
           ))}
         </Section>

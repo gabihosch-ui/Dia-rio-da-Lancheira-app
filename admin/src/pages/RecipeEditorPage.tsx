@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 
+import { RecipeVideoCard } from '../components/RecipeVideoCard';
 import { useAuth } from '../auth';
 import { ACCEPTED_TYPES, prepareCover } from '../image';
 import { coverPublicUrl, supabase } from '../supabase';
+import { videoAdmin, type VideoInfo } from '../video';
 import {
   dbMessage,
   emptyForm,
@@ -14,8 +16,18 @@ import {
   validateRecipe,
   type FormErrors,
   type IngredientForm,
+  DIFICULDADES,
+  isDificuldade,
+  type Dificuldade,
   type RecipeForm,
 } from '../validation';
+
+function formVideo(f: RecipeForm): VideoInfo | null {
+  const id = f.video.provider_video_id.trim();
+  if (!id) return null;
+  const d = Number(f.video.duracao_segundos);
+  return { provider_video_id: id, status: f.video.status, duracao_segundos: Number.isFinite(d) && d > 0 ? d : null };
+}
 
 interface Category {
   id: string;
@@ -42,6 +54,7 @@ export function RecipeEditorPage() {
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const coverInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     supabase
@@ -63,10 +76,36 @@ export function RecipeEditorPage() {
         setLoadError(dbMessage(error));
         return;
       }
-      setForm(fromServer(data as Record<string, unknown>));
+      const loaded = fromServer(data as Record<string, unknown>);
+      setForm(loaded);
       setStatus((data as { status: Status }).status);
+      // Dificuldade: coluna da migração 6 (lida à parte para o painel funcionar mesmo antes dela).
+      supabase
+        .from('receitas')
+        .select('dificuldade')
+        .eq('id', id)
+        .maybeSingle()
+        .then(({ data: d }) => {
+          const value = (d as { dificuldade?: unknown } | null)?.dificuldade;
+          if (isDificuldade(value)) setForm((prev) => (prev ? { ...prev, dificuldade: value } : prev));
+        });
     });
   }, [id]);
+
+  // O vídeo é alterado pela função video-admin; o formulário só acompanha, para que
+  // "Salvar" grave a mesma situação (atualização funcional: não perde outras edições).
+  const setVideo = useCallback((v: VideoInfo | null) => {
+    setForm((prev) =>
+      prev
+        ? {
+            ...prev,
+            video: v
+              ? { provider_video_id: v.provider_video_id, status: v.status, duracao_segundos: v.duracao_segundos ? String(v.duracao_segundos) : '' }
+              : { provider_video_id: '', status: 'pendente', duracao_segundos: '' },
+          }
+        : prev,
+    );
+  }, []);
 
   if (loadError) return <p className="error">{loadError}</p>;
   if (!form) return <p className="muted">Carregando…</p>;
@@ -91,7 +130,15 @@ export function RecipeEditorPage() {
       return null;
     }
     const newId = data as string;
-    setMessage({ kind: 'ok', text: 'Receita salva.' });
+    const dif = await supabase.rpc('admin_definir_dificuldade', { p_id: newId, p_dificuldade: f.dificuldade });
+    if (dif.error) {
+      setMessage({
+        kind: 'error',
+        text: 'Receita salva, mas a dificuldade não foi gravada (a atualização do banco ainda não foi aplicada).',
+      });
+    } else {
+      setMessage({ kind: 'ok', text: 'Receita salva.' });
+    }
     if (!f.id) {
       setForm({ ...f, id: newId, slug: f.slug || slugify(f.titulo) });
       navigate(`/receitas/${newId}`, { replace: true });
@@ -123,6 +170,8 @@ export function RecipeEditorPage() {
   async function remove() {
     if (!f.id || !window.confirm('Excluir esta receita definitivamente? Favoritos ligados a ela também serão apagados.')) return;
     setBusy(true);
+    // Apaga antes o arquivo na Cloudflare (se foi enviado por este painel), para não pagar armazenamento à toa.
+    if (f.video.provider_video_id) await videoAdmin('remover', { receita_id: f.id }).catch(() => undefined);
     const { error } = await supabase.rpc('admin_excluir_receita', { p_id: f.id });
     setBusy(false);
     if (error) setMessage({ kind: 'error', text: dbMessage(error) });
@@ -140,7 +189,7 @@ export function RecipeEditorPage() {
       if (error) throw new Error('Não foi possível enviar a foto.');
       const old = f.capa_path;
       const next = { ...f, capa_path: path };
-      setForm(next);
+      setForm((prev) => (prev ? { ...prev, capa_path: path } : prev));
       const saved = await supabase.rpc('admin_salvar_receita', { p: toPayload(next) });
       if (saved.error) throw new Error(dbMessage(saved.error));
       if (old) await supabase.storage.from('receitas').remove([old]);
@@ -188,18 +237,19 @@ export function RecipeEditorPage() {
         </label>
         <div className="grid3">
           <label>
-            Preparo (min) *
+            Preparo — tempo total (min) *
             <input inputMode="numeric" value={f.tempo_preparo_min} onChange={(e) => set({ tempo_preparo_min: e.target.value })} />
             {err('tempo_preparo_min')}
           </label>
           <label>
-            Forno/fogo (min)
-            <input
-              inputMode="numeric"
-              value={f.tempo_cozimento_min}
-              onChange={(e) => set({ tempo_cozimento_min: e.target.value })}
-            />
-            {err('tempo_cozimento_min')}
+            Dificuldade
+            <select value={f.dificuldade} onChange={(e) => set({ dificuldade: e.target.value as Dificuldade })}>
+              {DIFICULDADES.map((d) => (
+                <option key={d.value} value={d.value}>
+                  {d.label}
+                </option>
+              ))}
+            </select>
           </label>
           <label>
             Rendimento
@@ -228,18 +278,25 @@ export function RecipeEditorPage() {
         <h2>Foto de capa</h2>
         {cover ? <img className="cover" src={cover} alt="Capa da receita" /> : <p className="muted">Sem foto.</p>}
         {f.id ? (
-          <input
-            type="file"
-            accept={ACCEPTED_TYPES.join(',')}
-            disabled={busy}
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              if (file) void uploadCover(file);
-              e.target.value = '';
-            }}
-          />
+          <div className="row" style={{ gap: 8 }}>
+            <button className="btn primary" disabled={busy} onClick={() => coverInput.current?.click()}>
+              {cover ? 'Trocar foto' : 'Enviar foto'}
+            </button>
+            <input
+              ref={coverInput}
+              type="file"
+              hidden
+              accept={ACCEPTED_TYPES.join(',')}
+              disabled={busy}
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) void uploadCover(file);
+                e.target.value = '';
+              }}
+            />
+          </div>
         ) : (
-          <p className="muted small">Salve a receita uma vez para poder enviar a foto.</p>
+          <p className="muted small">Salve a receita como rascunho uma vez para poder enviar a foto.</p>
         )}
         <p className="muted small">JPEG, PNG ou WebP. A imagem é reduzida e os metadados (como localização) são removidos.</p>
       </div>
@@ -378,41 +435,7 @@ export function RecipeEditorPage() {
         ) : null}
       </div>
 
-      <div className="card">
-        <h2>Vídeo (Cloudflare Stream)</h2>
-        <p className="muted small">
-          Cole o identificador do vídeo no Cloudflare Stream (configurado com “Require signed URLs”). O identificador nunca é
-          enviado ao app: o app recebe só um endereço temporário depois que o servidor confere o acesso.
-        </p>
-        <div className="grid3">
-          <label>
-            ID do vídeo
-            <input
-              value={f.video.provider_video_id}
-              onChange={(e) => set({ video: { ...f.video, provider_video_id: e.target.value } })}
-            />
-          </label>
-          <label>
-            Situação
-            <select
-              value={f.video.status}
-              onChange={(e) => set({ video: { ...f.video, status: e.target.value as RecipeForm['video']['status'] } })}>
-              <option value="pendente">Pendente</option>
-              <option value="pronto">Pronto para assistir</option>
-              <option value="erro">Com erro</option>
-            </select>
-          </label>
-          <label>
-            Duração (segundos)
-            <input
-              inputMode="numeric"
-              value={f.video.duracao_segundos}
-              onChange={(e) => set({ video: { ...f.video, duracao_segundos: e.target.value } })}
-            />
-          </label>
-        </div>
-        {err('video')}
-      </div>
+      <RecipeVideoCard recipeId={f.id ?? undefined} video={formVideo(f)} onChange={setVideo} />
 
       <div className="actions">
         <button className="btn" disabled={busy} onClick={() => void save()}>

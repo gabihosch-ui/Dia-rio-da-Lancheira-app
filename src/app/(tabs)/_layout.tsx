@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs } from 'expo-router';
 import type { ComponentProps } from 'react';
 
+import { useAppConfig } from '@/state/app-config';
 import { colors } from '@/theme/tokens';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -15,6 +16,9 @@ const TABS: { name: string; title: string; icon: IconName; iconActive: IconName 
 ];
 
 export default function TabsLayout() {
+  const { features } = useAppConfig();
+  // Recursos desligados no painel somem da barra de abas.
+  const hidden: Record<string, boolean> = { planejador: !features.planner, comunidade: !features.community };
   return (
     <Tabs
       screenOptions={{
@@ -30,6 +34,7 @@ export default function TabsLayout() {
           name={t.name}
           options={{
             title: t.title,
+            href: hidden[t.name] ? null : undefined,
             tabBarAccessibilityLabel: t.title,
             tabBarIcon: ({ color, focused, size }) => (
               <Ionicons name={focused ? t.iconActive : t.icon} color={String(color)} size={size} />

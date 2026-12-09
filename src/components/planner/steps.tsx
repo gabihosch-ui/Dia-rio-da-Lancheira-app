@@ -1,34 +1,44 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, TextInput, View } from 'react-native';
 
 import { RecipeCover } from '@/components/recipes/recipe-card';
-import { AppText, Badge, Card, Chip, Divider, Icon, Row, Section } from '@/components/ui/primitives';
-import { EmptyState } from '@/components/ui/states';
-import { demoUnits } from '@/data/demo/recipes';
+import { AppText, Badge, Button, Card, Chip, Divider, Icon, Row, Section } from '@/components/ui/primitives';
+import { EmptyState, ErrorState, LoadingState } from '@/components/ui/states';
 import {
   WEEK_DAYS,
   WEEK_DAY_LABELS,
+  type PlannerRecipeSource,
   type PlannerRules,
   type PlannerWeek,
-  type Recipe,
+  type RecipeSummary,
   type SideItem,
   type SideItemKind,
+  type Unit,
   type WeekDay,
 } from '@/domain/models';
-import {
-  aggregateIngredients,
-  buildShoppingList,
-  formatQuantity,
-  toggleRecipe,
-  type ShoppingItem,
-} from '@/lib/planner';
+import { notify } from '@/lib/notify';
+import { addCustomItem, aggregateIngredients, buildShoppingList, quantityLabel, toggleRecipe } from '@/lib/planner';
 import { colors, layout, radius, spacing } from '@/theme/tokens';
+
+/** Catálogo de receitas publicadas para a etapa 1 (busca + paginação). */
+export interface PlannerCatalog {
+  status: 'loading' | 'ready' | 'error';
+  items: RecipeSummary[];
+  hasMore: boolean;
+  query: string;
+  setQuery: (q: string) => void;
+  loadMore: () => void;
+  retry: () => void;
+}
 
 export interface StepProps {
   week: PlannerWeek;
   onChange: (week: PlannerWeek) => void;
-  recipes: Recipe[];
+  /** Dados das receitas escolhidas (título e ingredientes). */
+  recipes: PlannerRecipeSource[];
+  catalog: PlannerCatalog;
   sideItems: SideItem[];
+  units: Unit[];
   rules: PlannerRules;
 }
 
@@ -84,13 +94,53 @@ function CheckRow({
   );
 }
 
-const recipeTitle = (recipes: Recipe[], id: string) => recipes.find((r) => r.id === id)?.title ?? 'Receita';
+const recipeTitle = (recipes: PlannerRecipeSource[], id: string) =>
+  recipes.find((r) => r.id === id)?.title ?? 'Receita indisponível';
 
 // ---------- Etapa 1 ----------
 
-export function StepChooseRecipes({ week, onChange, recipes, rules }: StepProps) {
+export function StepChooseRecipes({ week, onChange, recipes, catalog, rules }: StepProps) {
   const count = week.recipeIds.length;
   const full = count >= rules.maxRecipes;
+  // Escolhidas primeiro (mesmo que não estejam na página atual da busca), depois o catálogo.
+  const chosen = week.recipeIds.map(
+    (id) =>
+      catalog.items.find((r) => r.id === id) ?? {
+        id,
+        title: recipeTitle(recipes, id),
+        coverEmoji: recipes.find((r) => r.id === id)?.coverEmoji ?? '🍽️',
+        coverUri: recipes.find((r) => r.id === id)?.coverUri,
+        prepMinutes: recipes.find((r) => r.id === id)?.prepMinutes,
+        yieldLabel: recipes.find((r) => r.id === id)?.yieldLabel ?? '',
+      },
+  );
+  const others = catalog.items.filter((r) => !week.recipeIds.includes(r.id));
+  const row = (r: (typeof chosen)[number]) => {
+    const checked = week.recipeIds.includes(r.id);
+    return (
+      <Card key={r.id} style={{ padding: spacing.sm }}>
+        <CheckRow
+          checked={checked}
+          disabled={!checked && full}
+          label={r.title}
+          onPress={() => onChange({ ...week, recipeIds: toggleRecipe(week.recipeIds, r.id, rules) })}>
+          <Row gap={spacing.md}>
+            <View style={{ width: 56 }}>
+              <RecipeCover recipe={{ id: r.id, title: r.title, coverEmoji: r.coverEmoji, coverUri: r.coverUri }} height={56} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <AppText variant="bodyStrong" color={colors.textTitle} numberOfLines={2}>
+                {r.title}
+              </AppText>
+              <AppText variant="small" color={colors.textSubtle}>
+                {[r.prepMinutes != null ? `${r.prepMinutes} min` : null, r.yieldLabel || null].filter(Boolean).join(' · ')}
+              </AppText>
+            </View>
+          </Row>
+        </CheckRow>
+      </Card>
+    );
+  };
   return (
     <>
       <Card tone={count >= rules.minRecipes ? 'success' : 'primary'}>
@@ -101,32 +151,39 @@ export function StepChooseRecipes({ week, onChange, recipes, rules }: StepProps)
           Escolha de {rules.minRecipes} a {rules.maxRecipes} receitas para a semana.
         </AppText>
       </Card>
-      {recipes.map((r) => {
-        const checked = week.recipeIds.includes(r.id);
-        return (
-          <Card key={r.id} style={{ padding: spacing.sm }}>
-            <CheckRow
-              checked={checked}
-              disabled={!checked && full}
-              label={r.title}
-              onPress={() => onChange({ ...week, recipeIds: toggleRecipe(week.recipeIds, r.id, rules) })}>
-              <Row gap={spacing.md}>
-                <View style={{ width: 56 }}>
-                  <RecipeCover recipe={r} height={56} />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <AppText variant="bodyStrong" color={colors.textTitle} numberOfLines={2}>
-                    {r.title}
-                  </AppText>
-                  <AppText variant="small" color={colors.textSubtle}>
-                    {r.prepMinutes} min · {r.yieldLabel}
-                  </AppText>
-                </View>
-              </Row>
-            </CheckRow>
-          </Card>
-        );
-      })}
+      {chosen.map(row)}
+      <Row
+        gap={spacing.sm}
+        style={{
+          backgroundColor: colors.surface,
+          borderRadius: radius.pill,
+          borderWidth: 1.5,
+          borderColor: colors.border,
+          paddingHorizontal: spacing.md,
+          minHeight: layout.minTouchTarget,
+        }}>
+        <Icon name="search" size={18} color={colors.textSubtle} />
+        <TextInput
+          value={catalog.query}
+          onChangeText={catalog.setQuery}
+          placeholder="Buscar receita"
+          placeholderTextColor={colors.textSubtle}
+          accessibilityLabel="Buscar receita"
+          returnKeyType="search"
+          style={{ flex: 1, color: colors.text, fontSize: 16, paddingVertical: spacing.sm }}
+        />
+      </Row>
+      {catalog.status === 'error' ? (
+        <ErrorState message="Não foi possível carregar as receitas." onRetry={catalog.retry} />
+      ) : null}
+      {others.map(row)}
+      {catalog.status === 'loading' ? <LoadingState /> : null}
+      {catalog.status === 'ready' && others.length === 0 ? (
+        <EmptyState icon="search" title="Nenhuma outra receita encontrada" />
+      ) : null}
+      {catalog.status === 'ready' && catalog.hasMore ? (
+        <Button label="Ver mais receitas" variant="secondary" onPress={catalog.loadMore} />
+      ) : null}
     </>
   );
 }
@@ -204,8 +261,20 @@ const KIND_TITLES: Record<SideItemKind, string> = {
   acompanhamento: 'Acompanhamentos',
 };
 
-export function StepSides({ week, onChange, sideItems }: StepProps) {
+export function StepSides({ week, onChange, sideItems, rules }: StepProps) {
   const [day, setDay] = useState<WeekDay>('seg');
+  const [custom, setCustom] = useState('');
+  function addCustom() {
+    const r = addCustomItem(week, day, custom, rules);
+    if (!r.ok) return notify('Item próprio', r.message);
+    onChange(r.week);
+    setCustom('');
+  }
+  function removeCustom(text: string) {
+    const next = week.days[day].customItems.filter((c) => c !== text);
+    onChange({ ...week, days: { ...week.days, [day]: { ...week.days[day], customItems: next } } });
+  }
+  const dayCount = (d: WeekDay) => week.days[d].sideItemIds.length + week.days[d].customItems.length;
   function toggle(itemId: string) {
     const current = week.days[day].sideItemIds;
     const next = current.includes(itemId) ? current.filter((x) => x !== itemId) : [...current, itemId];
@@ -224,7 +293,7 @@ export function StepSides({ week, onChange, sideItems }: StepProps) {
         {WEEK_DAYS.map((d) => (
           <Chip
             key={d}
-            label={`${WEEK_DAY_LABELS[d]}${week.days[d].sideItemIds.length ? ` (${week.days[d].sideItemIds.length})` : ''}`}
+            label={`${WEEK_DAY_LABELS[d]}${dayCount(d) ? ` (${dayCount(d)})` : ''}`}
             selected={d === day}
             onPress={() => setDay(d)}
           />
@@ -247,18 +316,47 @@ export function StepSides({ week, onChange, sideItems }: StepProps) {
           </Row>
         </Section>
       ))}
-      <Pressable accessibilityRole="button" disabled style={{ opacity: 0.5 }}>
-        <AppText variant="caption" color={colors.textMuted}>
-          + Itens personalizados (em breve)
-        </AppText>
-      </Pressable>
+      <Section title="Itens próprios">
+        {week.days[day].customItems.length > 0 ? (
+          <Row gap={spacing.sm} wrap>
+            {week.days[day].customItems.map((c) => (
+              <Chip key={c} label={`${c}  ✕`} selected onPress={() => removeCustom(c)} />
+            ))}
+          </Row>
+        ) : null}
+        {week.days[day].customItems.length < rules.maxCustomPerDay ? (
+          <Row gap={spacing.sm}>
+            <TextInput
+              value={custom}
+              onChangeText={setCustom}
+              onSubmitEditing={addCustom}
+              maxLength={60}
+              placeholder={`Ex.: água de coco (${WEEK_DAY_LABELS[day]})`}
+              placeholderTextColor={colors.textSubtle}
+              accessibilityLabel={`Item próprio para ${WEEK_DAY_LABELS[day]}`}
+              style={{
+                flex: 1,
+                backgroundColor: colors.surface,
+                borderRadius: radius.md,
+                borderWidth: 1.5,
+                borderColor: colors.border,
+                paddingHorizontal: spacing.md,
+                minHeight: layout.minTouchTarget,
+                color: colors.text,
+                fontSize: 16,
+              }}
+            />
+            <Button label="Incluir" small onPress={addCustom} disabled={!custom.trim()} />
+          </Row>
+        ) : null}
+      </Section>
     </>
   );
 }
 
 // ---------- Etapa 5 ----------
 
-export function StepPantry({ week, onChange, recipes }: StepProps) {
+export function StepPantry({ week, onChange, recipes, units }: StepProps) {
   const items = aggregateIngredients(week, recipes);
   const pantry = new Set(week.pantryIngredientIds);
   if (items.length === 0) {
@@ -290,7 +388,7 @@ export function StepPantry({ week, onChange, recipes }: StepProps) {
               }}>
               <AppText>{i.name}</AppText>
               <AppText variant="small" color={colors.textSubtle}>
-                {quantityLabel(i)}
+                {quantityLabel(i, units)}
               </AppText>
             </CheckRow>
           </View>
@@ -300,16 +398,9 @@ export function StepPantry({ week, onChange, recipes }: StepProps) {
   );
 }
 
-function quantityLabel(i: ShoppingItem) {
-  const parts = Object.entries(i.quantities).map(
-    ([unit, q]) => `${formatQuantity(q)} ${demoUnits.find((u) => u.id === unit)?.abbreviation ?? unit}`,
-  );
-  return parts.length ? parts.join(' + ') : 'a gosto';
-}
-
 // ---------- Etapa 6 ----------
 
-export function StepSummary({ week, recipes, sideItems }: StepProps) {
+export function StepSummary({ week, recipes, sideItems, units }: StepProps) {
   const shopping = buildShoppingList(week, recipes);
   const sideName = (id: string) => {
     const s = sideItems.find((x) => x.id === id);
@@ -323,7 +414,9 @@ export function StepSummary({ week, recipes, sideItems }: StepProps) {
             <AppText variant="bodyStrong" color={colors.accent}>
               {WEEK_DAY_LABELS[day]}
             </AppText>
-            {week.days[day].recipeIds.length === 0 && week.days[day].sideItemIds.length === 0 ? (
+            {week.days[day].recipeIds.length === 0 &&
+            week.days[day].sideItemIds.length === 0 &&
+            week.days[day].customItems.length === 0 ? (
               <AppText color={colors.textSubtle}>Nada planejado</AppText>
             ) : null}
             {week.days[day].recipeIds.map((id) => (
@@ -333,9 +426,9 @@ export function StepSummary({ week, recipes, sideItems }: StepProps) {
                 {week.prepStatus[id] === 'pronta' ? <Badge label="pronta" tone="info" /> : null}
               </Row>
             ))}
-            {week.days[day].sideItemIds.length > 0 ? (
+            {week.days[day].sideItemIds.length + week.days[day].customItems.length > 0 ? (
               <AppText variant="caption" color={colors.textMuted}>
-                {week.days[day].sideItemIds.map(sideName).join(' · ')}
+                {[...week.days[day].sideItemIds.map(sideName), ...week.days[day].customItems].join(' · ')}
               </AppText>
             ) : null}
           </Card>
@@ -354,7 +447,7 @@ export function StepSummary({ week, recipes, sideItems }: StepProps) {
                 <View style={{ width: 8, height: 8, borderRadius: radius.pill, backgroundColor: colors.primary }} />
                 <AppText style={{ flex: 1 }}>{i.name}</AppText>
                 <AppText variant="caption" color={colors.textMuted}>
-                  {quantityLabel(i)}
+                  {quantityLabel(i, units)}
                 </AppText>
               </Row>
             ))}

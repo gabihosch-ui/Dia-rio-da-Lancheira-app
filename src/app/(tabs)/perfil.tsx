@@ -1,9 +1,9 @@
+import * as Linking from 'expo-linking';
 import { router } from 'expo-router';
 import { Pressable, Switch, View } from 'react-native';
 
 import {
   AppText,
-  Avatar,
   Badge,
   Card,
   Divider,
@@ -13,21 +13,36 @@ import {
   Section,
   type IconName,
 } from '@/components/ui/primitives';
+import { UserAvatar } from '@/components/community/user-avatar';
 import { ErrorState, LoadingState } from '@/components/ui/states';
+import { useAsync } from '@/hooks/use-async';
 import { useMe } from '@/hooks/use-me';
 import { formatDate } from '@/lib/format';
-import { confirmAction, notify, notYet } from '@/lib/notify';
+import { confirmAction, notify } from '@/lib/notify';
 import { SUBSCRIPTION_LABEL } from '@/lib/subscription';
+import { services } from '@/services';
+import { useAppConfig } from '@/state/app-config';
 import { useAuth } from '@/state/auth';
 import { useDemoStore } from '@/state/demo-store';
+import { usePlanner } from '@/state/planner';
 import { useLibrary } from '@/state/library';
+import { useSubscription } from '@/state/subscription';
 import { colors, layout, spacing } from '@/theme/tokens';
 
 export default function ProfileScreen() {
-  const { subscription, weeks, localPosts, simulateErrors, setSimulateErrors } = useDemoStore();
+  const { simulateErrors, setSimulateErrors } = useDemoStore();
+  const { view: subscription } = useSubscription();
+  const { weeks } = usePlanner();
   const { favorites } = useLibrary();
   const { account, accountError, refreshAccount, signOut, isConfigured } = useAuth();
   const me = useMe();
+  const config = useAppConfig();
+  const myId = isConfigured ? (account?.id ?? null) : 'u-demo';
+  const publicProfile = useAsync(
+    () => (myId ? services.community.getProfile(myId) : Promise.resolve(null)),
+    [myId, account?.publicName],
+  );
+  const myPublic = publicProfile.status === 'success' ? publicProfile.data : null;
   const sub = SUBSCRIPTION_LABEL[subscription.state];
 
   async function handleSignOut() {
@@ -50,7 +65,7 @@ export default function ProfileScreen() {
       <AppText variant="display">Perfil</AppText>
 
       <Card style={{ alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xl }}>
-        <Avatar initials={me.initials} size={80} />
+        <UserAvatar profile={{ avatarInitials: me.initials, avatarUrl: myPublic?.avatarUrl }} size={80} />
         <AppText variant="title">{me.fullName}</AppText>
         <AppText color={colors.textMuted}>Nome público: {me.publicName}</AppText>
         <Row gap={6}>
@@ -68,7 +83,7 @@ export default function ProfileScreen() {
 
       <Card onPress={() => router.push('/assinatura')} accessibilityLabel="Meu plano e assinatura">
         <Row gap={spacing.md}>
-          <Icon name="star" size={26} color={colors.accent} />
+          <Icon name="star" size={26} color={colors.primary} />
           <View style={{ flex: 1, gap: 4 }}>
             <AppText variant="bodyStrong" color={colors.textTitle}>
               Meu plano e assinatura
@@ -85,8 +100,16 @@ export default function ProfileScreen() {
           value={favorites.size}
           onPress={() => router.push({ pathname: '/receitas', params: { favoritas: '1' } })}
         />
-        <Stat label="Planejamentos" value={weeks.length} onPress={() => router.push('/planejador')} />
-        <Stat label="Publicações" value={localPosts.length + 1} onPress={() => router.push('/comunidade')} />
+        {config.features.planner ? (
+          <Stat label="Planejamentos" value={weeks.length} onPress={() => router.push('/planejador')} />
+        ) : null}
+        {config.features.community ? (
+          <Stat
+            label="Publicações"
+            value={myPublic?.postCount ?? 0}
+            onPress={() => (myId ? router.push(`/comunidade/perfil/${myId}`) : router.push('/comunidade'))}
+          />
+        ) : null}
       </Row>
 
       <Section title="Conta">
@@ -104,19 +127,24 @@ export default function ProfileScreen() {
           <MenuItem
             icon="notifications-outline"
             label="Notificações"
-            onPress={() => notYet('Preferências de notificação', 'Fase 6 (comunidade e notificações)')}
+            onPress={() => router.push('/notificacoes')}
           />
           <Divider />
           <MenuItem
             icon="shield-checkmark-outline"
             label="Privacidade"
-            onPress={() => notYet('Configurações de privacidade', 'Fase 6 (comunidade)')}
+            onPress={() =>
+              notify(
+                'Sua privacidade',
+                'Na comunidade aparecem só o seu nome público, a foto de perfil e as suas publicações. Seu e-mail e nome completo ficam visíveis só para você.',
+              )
+            }
           />
           <Divider />
           <MenuItem
             icon="hand-left-outline"
             label="Denúncias e bloqueios"
-            onPress={() => notYet('Denúncias e bloqueios', 'Fase 6')}
+            onPress={() => router.push('/perfil/bloqueados')}
           />
           <Divider />
           <MenuItem
@@ -142,6 +170,45 @@ export default function ProfileScreen() {
         </Card>
       </Section>
 
+      {config.contact.supportEmail ||
+      config.contact.instagramUrl ||
+      config.legal.termsUrl ||
+      config.legal.privacyUrl ? (
+        <Section title="Ajuda e informações">
+          <Card style={{ padding: 0, gap: 0 }}>
+            {[
+              config.contact.supportEmail
+                ? {
+                    icon: 'mail-outline' as const,
+                    label: 'Fale com a gente',
+                    url: `mailto:${config.contact.supportEmail}`,
+                  }
+                : null,
+              config.contact.instagramUrl
+                ? { icon: 'logo-instagram' as const, label: 'Instagram', url: config.contact.instagramUrl }
+                : null,
+              config.legal.termsUrl
+                ? { icon: 'document-text-outline' as const, label: 'Termos de uso', url: config.legal.termsUrl }
+                : null,
+              config.legal.privacyUrl
+                ? {
+                    icon: 'lock-closed-outline' as const,
+                    label: 'Política de privacidade',
+                    url: config.legal.privacyUrl,
+                  }
+                : null,
+            ]
+              .filter((x) => x !== null)
+              .map((item, i) => (
+                <View key={item.label}>
+                  {i > 0 ? <Divider /> : null}
+                  <MenuItem icon={item.icon} label={item.label} onPress={() => void Linking.openURL(item.url)} />
+                </View>
+              ))}
+          </Card>
+        </Section>
+      ) : null}
+
       <Section title="Ferramentas de demonstração">
         <Card tone="warning" style={{ gap: spacing.md }}>
           <AppText variant="caption" color={colors.textMuted}>
@@ -153,7 +220,7 @@ export default function ProfileScreen() {
               value={simulateErrors}
               onValueChange={setSimulateErrors}
               accessibilityLabel="Simular erro ao carregar dados"
-              trackColor={{ true: colors.accent, false: colors.borderStrong }}
+              trackColor={{ true: colors.secondary, false: colors.borderStrong }}
             />
           </Row>
           <AppText variant="small" color={colors.textMuted}>

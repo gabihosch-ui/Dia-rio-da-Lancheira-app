@@ -433,3 +433,23 @@ verify_jwt = false
 # Token temporário de vídeo: o token do usuário é validado dentro da função.
 [functions.video-token]
 verify_jwt = false
+
+# Envio e gestão de vídeos pelo painel: papel conferido no banco dentro da função.
+[functions.video-admin]
+verify_jwt = false
+
+# Envio de fotos da comunidade: o token do usuário é validado dentro da função.
+[functions.comunidade-foto]
+verify_jwt = false
+
+# Chamada só pelo Database Webhook (segredo no cabeçalho x-webhook-secret).
+[functions.enviar-push]
+verify_jwt = false
+
+# Avisos da RevenueCat: conferidos pelo cabeçalho Authorization (segredo REVENUECAT_WEBHOOK_AUTH).
+[functions.revenuecat-webhook]
+verify_jwt = false
+
+# Sincronização da assinatura após compra/restauração: o token do usuário é validado dentro da função.
+[functions.assinatura-sincronizar]
+verify_jwt = false

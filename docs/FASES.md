@@ -8,7 +8,7 @@ Regra: uma fase só começa após aprovação da anterior. Antes de iniciar, rev
 |---|---|---|
 | Projeto Expo funcionando | ✅ | SDK 58, `npm start` |
 | Navegação com 5 abas | ✅ | `src/app/(tabs)/_layout.tsx` |
-| Sistema de identidade visual (tokens) | ✅ (valores provisórios) | `src/theme/tokens.ts` |
+| Sistema de identidade visual (tokens, logo e cores oficiais) | ✅ | `src/theme/tokens.ts`, `assets/brand/` |
 | Tela Início | ✅ | `src/app/(tabs)/index.tsx` |
 | Catálogo de Receitas (busca, categorias, filtros, favoritas) | ✅ | `src/app/(tabs)/receitas.tsx` |
 | Detalhe da receita (vídeo, ingredientes, preparo, congelamento, dicas, perguntas) | ✅ | `src/app/receita/[id].tsx` |
@@ -67,17 +67,81 @@ A integração de assinaturas com Apple/Google foi **adiada**. Nova ordem: Fase 
 | 3.4 Player de vídeo (expo-video) com endereço temporário | ✅ no app · ⚠️ **reprodução real pendente das credenciais do Cloudflare Stream** |
 | 3.5 Painel web (`admin/`): receitas, foto, ingredientes/etapas com ordem, congelamento, categorias, vídeo, rascunho/publicar/despublicar, acessos de teste | ✅ |
 | 3.6 Testes de integração da Fase 3 (`tests/integration/receitas.test.ts`) | ✅ escritos · ⏳ executar após publicar no dev |
-| "Adicionar ao Planejador" | Preparado (contrato `getForPlanner`); integração na próxima fase |
+| "Adicionar ao Planejador" | ✅ Fase 4 |
 | Compartilhar link | Não implementado: não há rota pública segura ainda |
 
-## Fase 4 — Planejador completo (próxima)
-Ligar o Planejador às receitas reais (`getForPlanner`), persistência por usuário, histórico, PDF/compartilhamento. Ver `docs/PLANEJADOR.md`.
+## Vídeos no Cloudflare Stream (dezembro/2026)
 
-## Fase posterior — Assinatura mensal (adiada)
-Compra, renovação, cancelamento, carência, expiração, reembolso, restauração, validação no servidor; gravará direitos `tipo = 'assinatura'` em `direitos_acesso`. Ver `docs/ASSINATURAS.md`.
+Detalhes em `docs/VIDEOS.md`. Mesma conta Cloudflare da área de membros, token exclusivo deste app.
 
-## Fase 6 — Comunidade
-Publicações com fotos (validação, remoção de metadados), comentários, curtidas, denúncias, bloqueios, moderação, limites contra abuso, notificações.
+| Entrega | Status |
+|---|---|
+| Função `video-admin` (envio TUS direto à Cloudflare, vincular, situação, remover, descartar) + módulo `_shared/cloudflare-stream.ts` com testes | ✅ escrita · ⏳ publicar no dev |
+| Painel: enviar/trocar/remover vídeo com progresso, situação automática, vincular vídeo existente por ID | ✅ |
+| Segredos `CLOUDFLARE_*` no Supabase dev | ⏳ dependem do token criado pela dona da conta |
+| Teste ponta a ponta (enviar no painel → assistir no app) | ⏳ após segredos e publicação das funções |
+
+## Ajustes da receita (dezembro/2026)
+
+| Entrega | Status |
+|---|---|
+| Migração 6 `20261210090000_receitas_dificuldade.sql` (não destrutiva): coluna `dificuldade` (facil/media/dificil, padrão facil) + `admin_definir_dificuldade` | ✅ escrita e validada localmente (PGlite, `supabase/tests/validar-dificuldade-pglite.mjs`, também junto com a migração 5) · ⏳ aplicar no dev |
+| Painel: três informações — Preparo (tempo total), Dificuldade e Rendimento. O tempo total vai em `tempo_preparo_min` (forno/fogo = 0); receitas antigas mostram a soma | ✅ |
+| App: abaixo do título, Preparo · Dificuldade · Rendimento (Congelamento segue na seção própria) | ✅ |
+| Vídeos curtos verticais (9:16) no player do app | ✅ |
+
+## Painel administrativo — ampliação (dezembro/2026)
+
+Formato escolhido: ampliar o painel web `admin/` (não há telas de administração dentro do app).
+
+| Entrega | Status |
+|---|---|
+| Migração 4 `20261208090000_painel_admin.sql`: `configuracoes_app`, `envios_notificacao`, funções `admin_resumo`, `admin_listar/salvar_configuracao(oes)`, `admin_listar_equipe`, `admin_definir_papel`, `admin_enviar_notificacao`, `admin_listar_envios`, `admin_listar_auditoria` | ✅ escrita e validada localmente (PGlite, 30 cenários em `supabase/tests/validar-painel-pglite.mjs`) · ⏳ aplicar no dev **depois** da migração 3 |
+| Painel: Início (números), Equipe e papéis, Notificações, Configurações do app, Auditoria | ✅ |
+| App lê `configuracoes_app`: aviso na tela inicial, frase da tela inicial, abas Planejador/Comunidade e vídeos liga/desliga, links de ajuda no Perfil | ✅ (modo demonstração usa os valores padrão) |
+| Moderação de denúncias no painel | ✅ Fase 6 (aba Moderação) |
+| Gestão de assinaturas no painel | ✅ Fase 5 (aba Assinaturas) |
+
+## Fase 4 — Planejador completo
+| Item | Situação |
+|---|---|
+| Tabelas, RLS por pessoa e funções de gravação (migração 5, `20261209090000_planejador.sql`) | ✅ validado localmente (PGlite, 48 verificações); ⬜ aplicar no Supabase dev |
+| App: semanas salvas na conta, receitas reais na etapa 1 (busca + "ver mais"), lista de compras somando ingredientes iguais | ✅ |
+| Rascunho / ativo / arquivado, reativar, apagar, reaproveitar semana | ✅ |
+| Itens próprios por dia (etapa 4) | ✅ |
+| Compartilhar cardápio + lista (texto) | ✅ |
+| Gerar PDF | ⬜ (precisa de `expo-print`, nova dependência nativa) |
+| Painel: aba Planejador (números agregados, regras, frutas/proteínas/acompanhamentos) | ✅ |
+| Testes de isolamento contra o Supabase dev (`tests/integration/planejador.test.ts`) | ⬜ rodar após aplicar a migração 5 |
+
+## Fase 5 — Assinatura mensal R$ 24,90 (em andamento, dezembro/2026)
+
+Detalhes em `docs/ASSINATURAS.md`. Decisão: RevenueCat (Victor, 09/12/2026).
+
+| Entrega | Status |
+|---|---|
+| Migração 8 `20261213090000_assinaturas.sql` (não destrutiva): `assinaturas`, `eventos_pagamento`, direito único por pessoa, sincronização só pelo servidor, avisos e auditoria, funções do painel | ✅ escrita e validada localmente (PGlite, 29 verificações, junto com todas as migrações anteriores) · ⏳ aplicar no dev (precisa da autorização escrita do Victor) |
+| Funções `revenuecat-webhook` (segredo no cabeçalho, idempotente, consulta a RevenueCat) e `assinatura-sincronizar` (após compra/restauração; admin pode conferir outra conta) + `_shared/revenuecat.ts` com 17 testes | ✅ escritas · ⏳ publicar no dev e criar os segredos |
+| App: compra pela RevenueCat (`react-native-purchases`), preço vindo da loja, restaurar compras, gerenciar na loja, estados ativa/problema no pagamento/cancelada/expirada vindos do servidor, avisos que abrem a tela de assinatura | ✅ · ⚠️ compra real só no app de desenvolvimento (não no Expo Go) e depois das chaves |
+| Painel: aba **Assinaturas** (números, receita estimada, filtros, compras de teste separadas, "Conferir na loja", últimos avisos) | ✅ |
+| Testes de integração `tests/integration/assinaturas.test.ts` | ✅ escritos · ⏳ executar após aplicar no dev |
+| Produtos nas lojas e chaves `appl_`/`goog_` | ⛔ dependem das contas Apple Developer e Google Play |
+| Testar a compra de ponta a ponta com a loja de testes da RevenueCat (sem contas Apple/Google) | ⏳ depende da conta RevenueCat e do app de desenvolvimento |
+
+## Fase 6 — Comunidade e moderação (em andamento, dezembro/2026)
+
+Detalhes em `docs/COMUNIDADE.md`. Decisão: ler o feed é livre para quem está logado; publicar, comentar e curtir só com Clube (Victor, 09/12/2026).
+
+| Entrega | Status |
+|---|---|
+| Migração 7 `20261212090000_comunidade.sql` (não destrutiva): publicações, fotos, comentários, curtidas, denúncias, bloqueios, aparelhos de push, limites, moderação, bucket privado | ✅ escrita e validada localmente (PGlite, 72 verificações, também junto com a migração do Planejador) · ⏳ aplicar no dev |
+| Função `comunidade-foto` (tipo real, tamanho, metadados, nome gerado no servidor) + `_shared/image-sanitize.ts` com testes | ✅ escrita · ⏳ publicar no dev |
+| Função `enviar-push` (Database Webhook → Expo) + `_shared/expo-push.ts` com testes | ✅ escrita · ⏳ publicar e criar o webhook |
+| `excluir-conta` apaga as fotos da comunidade | ✅ escrita · ⏳ publicar no dev |
+| App: feed real com filtros e paginação, nova publicação com até 3 fotos, editar/excluir, comentários, curtidas, denúncia com motivo, bloqueio, perfil público, foto de perfil, lista de bloqueados | ✅ (modo demonstração continua funcionando sem .env) |
+| App: notificações reais (abrir publicação, marcar como lidas) e registro de push | ✅ · ⚠️ push real só no app de teste instalado (não no Expo Go Android) e após `eas init` |
+| Painel: Moderação (fila agrupada, ocultar/restaurar, procedente/improcedente, pausar pessoa), acesso para o papel `moderador` | ✅ |
+| Testes de integração `tests/integration/comunidade.test.ts` | ✅ escritos · ⏳ executar após aplicar no dev |
 
 ## Fase 7 — Auditoria, testes e publicação
 Ver `docs/PUBLICACAO_LOJAS.md`.

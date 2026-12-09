@@ -38,12 +38,17 @@ export interface RecipeStep {
 
 export type FreezingInfo = { freezable: false } | { freezable: true; maxDays: number; howTo: string };
 
+export type RecipeDifficulty = 'facil' | 'media' | 'dificil';
+
 export interface RecipeSummary {
   id: ID;
   title: string;
   shortDescription: string;
   categoryIds: ID[];
+  /** Tempo total de preparo (minutos). */
   prepMinutes: number;
+  /** Dificuldade informada pela equipe; ausente enquanto não houver no servidor. */
+  difficulty?: RecipeDifficulty;
   yieldLabel: string;
   freezable: boolean;
   isOfficial: boolean;
@@ -116,7 +121,14 @@ export interface PlannerRecipeSource {
   title: string;
   yieldLabel: string;
   categoryIds: ID[];
+  /**
+   * Ingredientes com `ingredientId` = chave de compras (nome normalizado no
+   * banco real), para somar o mesmo ingrediente de receitas diferentes.
+   */
   ingredients: RecipeIngredient[];
+  prepMinutes?: number;
+  coverEmoji?: string;
+  coverUri?: string;
 }
 
 export interface RecipeQuestion {
@@ -152,6 +164,13 @@ export interface SideItem {
   emoji: string;
 }
 
+export interface PlannerDay {
+  recipeIds: ID[];
+  sideItemIds: ID[];
+  /** Itens escritos pela própria pessoa (ex.: "Água de coco"). */
+  customItems: string[];
+}
+
 export type PlannerStatus = 'rascunho' | 'ativo' | 'arquivado';
 
 export interface PlannerWeek {
@@ -164,7 +183,7 @@ export interface PlannerWeek {
   currentStep: number;
   recipeIds: ID[];
   prepStatus: Record<ID, PrepStatus>;
-  days: Record<WeekDay, { recipeIds: ID[]; sideItemIds: ID[] }>;
+  days: Record<WeekDay, PlannerDay>;
   /** IDs de ingredientes que a família já tem em casa. */
   pantryIngredientIds: ID[];
   updatedAt: string;
@@ -173,16 +192,32 @@ export interface PlannerWeek {
 export interface PlannerRules {
   minRecipes: number;
   maxRecipes: number;
+  /** Itens personalizados por dia (etapa 4). */
+  maxCustomPerDay: number;
 }
 
 // ---------- Comunidade ----------
 
 export type PostKind = 'relato' | 'pergunta' | 'dica' | 'minha-receita';
 
+/** visivel: todos veem · em_revisao: recebeu denúncias, aguarda a moderação · oculta: retirada pela moderação. */
+export type ModerationState = 'visivel' | 'em_revisao' | 'oculta';
+
 export interface PublicProfile {
   id: ID;
   publicName: string;
   avatarInitials: string;
+  /** URL temporária (assinada) da foto de perfil, quando existe. */
+  avatarUrl?: string | null;
+}
+
+export interface PostPhoto {
+  /** URL temporária (assinada). null quando ainda não carregou ou expirou. */
+  url: string | null;
+  width: number | null;
+  height: number | null;
+  /** Só no modo demonstração: ilustração no lugar da foto. */
+  emoji?: string;
 }
 
 export interface CommunityComment {
@@ -190,6 +225,8 @@ export interface CommunityComment {
   author: PublicProfile;
   text: string;
   createdAt: string;
+  moderation: ModerationState;
+  isMine: boolean;
 }
 
 export interface CommunityPost {
@@ -197,13 +234,33 @@ export interface CommunityPost {
   author: PublicProfile;
   kind: PostKind;
   text: string;
-  imageEmojis: string[];
+  photos: PostPhoto[];
   createdAt: string;
+  editedAt: string | null;
   likeCount: number;
   likedByMe: boolean;
-  comments: CommunityComment[];
-  /** Publicações criadas no protótipo nunca saem do aparelho. */
-  isLocalDemo?: boolean;
+  commentCount: number;
+  moderation: ModerationState;
+  /** Só aparece para o autor (e para a equipe). */
+  moderationReason: string | null;
+  isMine: boolean;
+}
+
+export type ReportReason = 'spam' | 'ofensivo' | 'inadequado' | 'perigoso' | 'outro';
+export type ReportTarget = { type: 'publicacao' | 'comentario' | 'perfil'; id: ID };
+
+/** O que a pessoa pode fazer na comunidade (informado pelo servidor; só para a interface). */
+export interface CommunityStatus {
+  canParticipate: boolean;
+  suspendedUntil: string | null;
+  canModerate: boolean;
+}
+
+export interface PublicProfileDetail extends PublicProfile {
+  memberSince: string;
+  postCount: number;
+  blockedByMe: boolean;
+  isMe: boolean;
 }
 
 // ---------- Perfil e assinatura ----------
@@ -215,7 +272,8 @@ export type SubscriptionState =
   | 'cancelada_ate_fim' // cancelada, mas com acesso até o fim do período
   | 'expirada';
 
-export type StorePlatform = 'apple' | 'google';
+/** 'teste' = loja de testes da RevenueCat (sem cobrança; só em desenvolvimento). */
+export type StorePlatform = 'apple' | 'google' | 'teste';
 
 /**
  * Visão de assinatura apresentada na interface. No app real ela será obtida
@@ -225,6 +283,12 @@ export interface SubscriptionView {
   state: SubscriptionState;
   platform: StorePlatform | null;
   currentPeriodEnd: string | null;
+  /** Link da loja para gerenciar/cancelar (informado pelo servidor). */
+  managementUrl?: string | null;
+  /** Compra de teste (sandbox/loja de testes): não é cobrança real. */
+  sandbox?: boolean;
+  /** A loja vai cobrar a próxima mensalidade automaticamente. */
+  autoRenew?: boolean;
 }
 
 export interface Plan {
@@ -247,8 +311,12 @@ export interface PrivateProfile {
 
 export interface AppNotification {
   id: ID;
+  /** Ex.: aviso_equipe, comunidade_curtida, comunidade_comentario, comunidade_moderacao. */
+  type: string;
   title: string;
   body: string;
   createdAt: string;
   read: boolean;
+  /** Publicação relacionada, quando houver (abre ao tocar). */
+  postId?: ID | null;
 }

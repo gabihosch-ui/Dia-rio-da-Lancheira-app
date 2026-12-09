@@ -1,54 +1,138 @@
-import { router } from 'expo-router';
-import { useState } from 'react';
-import { TextInput, View } from 'react-native';
+import { Image } from 'expo-image';
+import { router, useLocalSearchParams, useNavigation } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { Pressable, TextInput, View } from 'react-native';
 
 import { POST_KIND_META } from '@/components/community/post-card';
 import { DemoNotice } from '@/components/ui/brand';
+import { FormMessage } from '@/components/ui/form';
 import { AppText, Button, Chip, Icon, Row, Screen } from '@/components/ui/primitives';
+import { LoadingState } from '@/components/ui/states';
 import type { PostKind } from '@/domain/models';
-import { notify, notYet } from '@/lib/notify';
-import { useDemoStore } from '@/state/demo-store';
+import { useCommunityStatus } from '@/hooks/use-community-status';
+import { COMMUNITY_LIMITS, POST_KINDS, validatePostText } from '@/lib/community';
+import { notify } from '@/lib/notify';
+import { pickPhotos } from '@/lib/photos';
+import { services, type PreparedPhoto } from '@/services';
 import { colors, radius, spacing } from '@/theme/tokens';
 
-const MAX_LENGTH = 1000;
-const KINDS: PostKind[] = ['relato', 'pergunta', 'dica', 'minha-receita'];
-
 export default function NewPostScreen() {
-  const { addLocalPost, demoHasClubAccess } = useDemoStore();
+  const { editar } = useLocalSearchParams<{ editar?: string }>();
+  const navigation = useNavigation();
+  const status = useCommunityStatus();
   const [kind, setKind] = useState<PostKind>('relato');
   const [text, setText] = useState('');
-  const trimmed = text.trim();
-  const tooShort = trimmed.length < 3;
+  const [photos, setPhotos] = useState<PreparedPhoto[]>([]);
+  const [picking, setPicking] = useState(false);
+  const [sending, setSending] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [loadingEdit, setLoadingEdit] = useState(!!editar);
 
-  function publish() {
-    if (!demoHasClubAccess) {
-      notify('Benefício do Clube', 'Publicar na comunidade é exclusivo para assinantes.');
+  useEffect(() => {
+    if (!editar) return;
+    navigation.setOptions({ title: 'Editar publicação' });
+    services.community
+      .getPost(editar)
+      .then((p) => {
+        if (p?.isMine) {
+          setKind(p.kind);
+          setText(p.text);
+        } else {
+          setError('Não foi possível abrir esta publicação para edição.');
+        }
+      })
+      .catch(() => setError('Não foi possível abrir esta publicação para edição.'))
+      .finally(() => setLoadingEdit(false));
+  }, [editar, navigation]);
+
+  async function addPhotos() {
+    setPicking(true);
+    try {
+      const picked = await pickPhotos(COMMUNITY_LIMITS.photosMax - photos.length);
+      setPhotos((prev) => [...prev, ...picked].slice(0, COMMUNITY_LIMITS.photosMax));
+    } catch {
+      notify('Não foi possível', 'Não conseguimos abrir esta foto. Tente outra.');
+    } finally {
+      setPicking(false);
+    }
+  }
+
+  async function publish() {
+    const problem = validatePostText(text, editar ? 1 : COMMUNITY_LIMITS.postMin);
+    if (problem) {
+      setError(problem);
       return;
     }
-    addLocalPost(kind, trimmed);
-    router.back();
-    notify(
-      'Publicação criada (demonstração)',
-      'Ela aparece apenas neste aparelho. Na versão final, passará pelas regras de moderação antes de ser exibida.',
+    setError(null);
+    try {
+      if (editar) {
+        setSending('Salvando…');
+        await services.community.editPost(editar, text.trim());
+        router.back();
+        return;
+      }
+      setSending(photos.length ? `Enviando fotos (0 de ${photos.length})…` : 'Publicando…');
+      await services.community.createPost({ kind, text: text.trim(), photos }, (n) =>
+        setSending(n < photos.length ? `Enviando fotos (${n} de ${photos.length})…` : 'Publicando…'),
+      );
+      router.back();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Não foi possível publicar.');
+    } finally {
+      setSending(null);
+    }
+  }
+
+  if (loadingEdit) {
+    return (
+      <Screen hasHeader>
+        <LoadingState />
+      </Screen>
     );
   }
 
+  const blocked = status.loaded && !status.canParticipate;
+
   return (
-    <Screen hasHeader footer={<Button label="Publicar" icon="send" fullWidth disabled={tooShort} onPress={publish} />}>
-      <View style={{ gap: spacing.sm }}>
-        <AppText variant="subtitle">Tipo de publicação</AppText>
-        <Row gap={spacing.sm} wrap>
-          {KINDS.map((k) => (
-            <Chip key={k} label={POST_KIND_META[k].label} selected={kind === k} onPress={() => setKind(k)} />
-          ))}
-        </Row>
-      </View>
+    <Screen
+      hasHeader
+      footer={
+        <Button
+          label={sending ?? (editar ? 'Salvar' : 'Publicar')}
+          icon={editar ? 'checkmark' : 'send'}
+          fullWidth
+          loading={!!sending}
+          disabled={blocked || text.trim().length === 0}
+          onPress={publish}
+        />
+      }>
+      {blocked ? (
+        <FormMessage
+          tone="error"
+          text={
+            status.suspendedUntil
+              ? 'Sua participação na comunidade está pausada pela moderação.'
+              : 'Publicar na comunidade é um benefício do Clube.'
+          }
+        />
+      ) : null}
+
+      {!editar ? (
+        <View style={{ gap: spacing.sm }}>
+          <AppText variant="subtitle">Tipo de publicação</AppText>
+          <Row gap={spacing.sm} wrap>
+            {POST_KINDS.map((k) => (
+              <Chip key={k} label={POST_KIND_META[k].label} selected={kind === k} onPress={() => setKind(k)} />
+            ))}
+          </Row>
+        </View>
+      ) : null}
 
       <View style={{ gap: spacing.sm }}>
         <AppText variant="subtitle">Texto</AppText>
         <TextInput
           value={text}
-          onChangeText={(t) => setText(t.slice(0, MAX_LENGTH))}
+          onChangeText={(t) => setText(t.slice(0, COMMUNITY_LIMITS.postMax))}
           multiline
           placeholder={kind === 'pergunta' ? 'Escreva sua dúvida…' : 'Conte como foi…'}
           placeholderTextColor={colors.textSubtle}
@@ -66,40 +150,74 @@ export default function NewPostScreen() {
           }}
         />
         <AppText variant="small" color={colors.textSubtle} align="right">
-          {text.length}/{MAX_LENGTH}
+          {text.length}/{COMMUNITY_LIMITS.postMax}
         </AppText>
       </View>
 
-      <View style={{ gap: spacing.sm }}>
-        <AppText variant="subtitle">Fotos</AppText>
-        <Row gap={spacing.sm}>
-          {[0, 1, 2].map((i) => (
-            <View
-              key={i}
-              style={{
-                flex: 1,
-                aspectRatio: 1,
-                borderRadius: radius.md,
-                borderWidth: 1.5,
-                borderStyle: 'dashed',
-                borderColor: colors.borderStrong,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}>
-              <Icon name="image-outline" color={colors.textSubtle} />
-            </View>
-          ))}
-        </Row>
-        <Button
-          label="Adicionar fotos"
-          icon="camera-outline"
-          variant="secondary"
-          small
-          onPress={() => notYet('Envio de fotos', 'Fase 6, com validação de formato e tamanho e remoção de metadados')}
-        />
-      </View>
+      {!editar ? (
+        <View style={{ gap: spacing.sm }}>
+          <AppText variant="subtitle">Fotos (até {COMMUNITY_LIMITS.photosMax})</AppText>
+          <Row gap={spacing.sm}>
+            {[0, 1, 2].map((i) => {
+              const p = photos[i];
+              return (
+                <View
+                  key={i}
+                  style={{
+                    flex: 1,
+                    aspectRatio: 1,
+                    borderRadius: radius.md,
+                    borderWidth: p ? 0 : 1.5,
+                    borderStyle: 'dashed',
+                    borderColor: colors.borderStrong,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    overflow: 'hidden',
+                  }}>
+                  {p ? (
+                    <>
+                      <Image source={{ uri: p.uri }} style={{ width: '100%', height: '100%' }} contentFit="cover" />
+                      <Pressable
+                        onPress={() => setPhotos((prev) => prev.filter((_, j) => j !== i))}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Remover foto ${i + 1}`}
+                        hitSlop={8}
+                        style={{
+                          position: 'absolute',
+                          top: 6,
+                          right: 6,
+                          backgroundColor: colors.surface,
+                          borderRadius: 999,
+                          padding: 2,
+                        }}>
+                        <Icon name="close" size={18} />
+                      </Pressable>
+                    </>
+                  ) : (
+                    <Icon name="image-outline" color={colors.textSubtle} />
+                  )}
+                </View>
+              );
+            })}
+          </Row>
+          <Button
+            label={picking ? 'Preparando fotos…' : 'Adicionar fotos'}
+            icon="camera-outline"
+            variant="secondary"
+            small
+            loading={picking}
+            disabled={photos.length >= COMMUNITY_LIMITS.photosMax || blocked}
+            onPress={addPhotos}
+          />
+          <AppText variant="small" color={colors.textSubtle}>
+            As fotos são reduzidas e a localização e outros dados escondidos da foto são apagados antes do envio.
+          </AppText>
+        </View>
+      ) : null}
 
-      <DemoNotice text="Lembre-se das regras de convivência: respeito, nada de dados pessoais de crianças e nenhum conteúdo comercial." />
+      {error ? <FormMessage tone="error" text={error} /> : null}
+
+      <DemoNotice text="Regras de convivência: respeito, nada de rosto ou dados pessoais de crianças (nome da escola, uniforme) e nenhum conteúdo comercial." />
     </Screen>
   );
 }

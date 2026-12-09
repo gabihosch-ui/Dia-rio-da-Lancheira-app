@@ -1,0 +1,60 @@
+# Situação do projeto — Diário da Lancheira
+
+Atualizado em 09/12/2026 (integração dos PRs 1 a 7 numa só branch e revisão geral).
+Histórico anterior: `RECOVERY_REPORT.md` (recuperação de 26/11/2026).
+
+## Resumo
+
+- **Fase 1** (protótipo navegável): concluída e aprovada (16/11/2026).
+- **Fase 2** (backend, autenticação e segurança): concluída, exceto login com Apple/Google (adiado).
+- **Fase 3** (biblioteca de receitas) + painel administrativo ampliado + vídeos no Cloudflare Stream + dificuldade da receita: código pronto.
+- **Marca**: logo vetorizada, cores oficiais, ícone e splash no app e no painel.
+- **Fase 4** (Planejador salvo na conta), **Fase 6** (Comunidade e moderação) e **Fase 5** (assinatura R$ 24,90 pela RevenueCat): código pronto e validado localmente.
+- Nada disso está na `master` ainda: está tudo na branch de integração `claude/project-thread-kmp6ld`, aguardando aprovação.
+
+## Verificações (09/12/2026, branch de integração)
+
+| Verificação | Resultado |
+|---|---|
+| TypeScript do app (`npm run typecheck`) | ✅ sem erros |
+| Lint do app (`npm run lint`) | ✅ sem erros nem avisos |
+| Testes unitários do app (`npm test`) | ✅ 86 de 86 (13 arquivos, inclui os módulos `_shared` das Edge Functions) |
+| Painel: TypeScript, testes e build (`cd admin && npm test && npm run build`) | ✅ 34 de 34, build ok |
+| Bundle Android (`npx expo export --platform android`) | ✅ gerado |
+| Validação local de TODAS as migrações em ordem (PGlite) | ✅ painel 30 · planejador 48 · dificuldade 10 · comunidade 72 · assinaturas 29 |
+| Testes de integração contra o Supabase dev (`npm run test:rls`) | 🔌 não executados: precisam de `.env` e `.env.test` |
+| `expo-doctor` | 18/20 (as 2 restantes precisam de internet para a API da Expo) |
+
+## Classificação das funcionalidades
+
+Legenda: ✅ Concluída e validada · 🟦 Implementada, não validada no servidor · 🟨 Parcial · ⬜ Não implementada · 🔌 Depende de configuração externa
+
+| Área | Funcionalidade | Estado | Observação |
+|---|---|---|---|
+| Arquitetura | Expo SDK 58, Expo Router, TS strict, camada de serviços (Supabase ou demonstração) | ✅ | |
+| Interface | Marca oficial (logo, cores, ícone, splash) | ✅ | |
+| Autenticação | E-mail, sessão segura, recuperação de senha, exclusão de conta | ✅ | testado no celular (Fase 2) |
+| Autenticação | Login com Apple e Google | ⬜🔌 | depende das contas Apple Developer e Google |
+| Autenticação | MFA para administradores | ⬜ | obrigatório antes de produção |
+| Receitas | Catálogo, busca, filtros, favoritos, página da receita, dificuldade | 🟦 | |
+| Vídeos | Envio pelo painel e player com token temporário (Cloudflare Stream) | 🟦🔌 | segredos `CLOUDFLARE_*` e publicação das funções |
+| Planejador | 6 etapas, semanas salvas na conta, lista de compras, compartilhar texto, aba no painel | 🟦 | PDF não implementado |
+| Comunidade | Feed, fotos, comentários, curtidas, denúncias, bloqueios, perfil público, foto de perfil | 🟦 | |
+| Moderação | Fila no painel, ocultar/restaurar, pausar autor | 🟦 | |
+| Notificações | Lista real, marcar como lidas, push | 🟦🔌 | push só em app instalado, após `eas init` e webhook |
+| Assinatura | Compra/restauração pela RevenueCat, estados vindos do servidor, aba no painel | 🟦🔌 | chaves RevenueCat e produtos nas lojas |
+| Administração | Início, receitas, categorias, planejador, acessos, equipe, notificações, configurações, auditoria, moderação, assinaturas | 🟦 | |
+| Publicação | EAS, lojas, políticas | ⬜ | `docs/PUBLICACAO_LOJAS.md` |
+
+## Problemas conhecidos
+
+- **O que já está aplicado no Supabase dev não está claro.** `docs/FASES.md` marca as migrações 3 a 8 como "aplicar no dev", mas uma mensagem de commit diz que a do Planejador (5) já foi aplicada. Confirmar com `npx.cmd supabase migration list` (só leitura) antes de aplicar qualquer coisa.
+- Testes de integração (receitas, planejador, comunidade, assinaturas) escritos, mas nunca executados contra o dev.
+- Identificadores `br.com.diariodalancheira.app` provisórios: confirmar antes do primeiro build.
+- PDF do Planejador e link público de receita não implementados.
+
+## Próxima etapa
+
+1. Victor aprova a branch de integração e ela entra na `master` (os PRs 1 a 7 ficam cobertos por ela).
+2. Com autorização escrita: conferir e aplicar as migrações pendentes no Supabase dev, publicar as Edge Functions e rodar `npm run test:rls`.
+3. Depois: login com Apple/Google e preparação para as lojas (`ROADMAP.md`).

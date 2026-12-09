@@ -4,13 +4,15 @@ Aplicativo de assinatura do Diário da Lancheira (iOS e Android): receitas em v�
 
 > **Projeto independente.** Este repositório não tem nenhuma ligação com a área de membros existente (Lovable + Supabase de produção). Não há credenciais, conexões ou dados reais aqui. Veja `docs/SEGURANCA.md`, seção "Isolamento".
 
-## Situação atual: Fase 1 — protótipo navegável
+## Situação atual: Fases 2 a 6 com código pronto (falta aplicar as migrações novas no Supabase dev)
 
 - Expo SDK 58, React Native 0.88, TypeScript strict, Expo Router.
-- Todos os dados são **demonstrativos** (`src/data/demo/`) e ficam só em memória.
-- Sem banco de dados, sem pagamentos, sem uploads, sem login.
+- Login por e-mail, sessão segura, perfis, papéis, auditoria e exclusão de conta no Supabase próprio (Fase 2).
+- Receitas, favoritos, vídeo protegido (Cloudflare Stream) e painel administrativo (Fase 3).
+- Planejador salvo na conta (Fase 4), Comunidade e moderação (Fase 6) e assinatura pela RevenueCat (Fase 5): código escrito e validado localmente, aguardando publicação no Supabase de desenvolvimento.
+- Sem `.env`, o app abre no modo demonstração com dados fictícios.
 
-Checklist e próximos passos: `docs/FASES.md`.
+Situação detalhada: `PROJECT_STATUS.md`. Fases: `docs/FASES.md` e `ROADMAP.md`. Configuração: `SETUP.md`.
 
 ## Como rodar
 
@@ -78,7 +80,8 @@ docs/                    Documentação técnica
 
 ## Pendências que dependem da marca
 
-- **Logo oficial:** enviar o arquivo (SVG ou PNG em alta). Hoje há um espaço reservado (`src/components/ui/brand.tsx`). Não criamos nem modificamos logo.
-- **Cores e fonte oficiais:** os valores em `src/theme/tokens.ts` são provisórios.
-- **Ícone do app e splash:** ainda são os padrões do Expo.
+- **Logo oficial:** ✅ vetorizada em `assets/brand/logo.svg` (fundo transparente) e usada no app (`Logo` em `src/components/ui/brand.tsx`) e no painel. Não redesenhar a logo.
+- **Cores oficiais:** ✅ tiradas da logo — marinho `#0D3056`, turquesa `#4BE2F1`, rosa `#FA99B6`, amarelo `#F8AE14` (`src/theme/tokens.ts` e `admin/src/styles.css`).
+- **Fonte oficial:** ainda a do sistema.
+- **Ícone do app e splash:** ✅ símbolo ("D" com caderno) em fundo amarelo claro e logo completa na abertura (`assets/images/`).
 - **Fotos das receitas:** hoje são espaços reservados ilustrativos.

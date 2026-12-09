@@ -71,6 +71,18 @@ Deno.serve(async (req) => {
     return json(500, { error: 'internal_error' });
   }
 
+  // Fotos da comunidade (publicações e perfil) ficam na pasta da pessoa no bucket privado.
+  // Os registros no banco somem em cascata; os arquivos são apagados aqui.
+  for (let round = 0; round < 20; round++) {
+    const listed = await admin.storage.from('comunidade').list(user.id, { limit: 100 });
+    if (listed.error || !listed.data?.length) break;
+    const removed = await admin.storage.from('comunidade').remove(listed.data.map((f) => `${user.id}/${f.name}`));
+    if (removed.error) {
+      console.error('fotos da comunidade: falha ao apagar', removed.error.message);
+      break;
+    }
+  }
+
   const del = await admin.auth.admin.deleteUser(user.id);
   if (del.error) {
     console.error('exclusão falhou', del.error.status);
