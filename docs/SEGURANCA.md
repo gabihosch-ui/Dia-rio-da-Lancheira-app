@@ -34,7 +34,7 @@ Na Fase 1 o app não faz nenhuma chamada de rede de dados.
 5. Função administrativa chamada por usuário comum.
 6. Manipulação de IDs de receitas/planejamentos.
 7. Notificação de pagamento duplicada (idempotência).
-8. Upload de arquivo inválido.
+8. Upload de arquivo inválido. (Fase 6: `image-sanitize.test.ts` e `comunidade.test.ts`)
 9. Revogação após reembolso.
 10. Exclusão de conta e dados associados.
 
@@ -76,3 +76,16 @@ As contas de teste (`.env.test`) existem apenas no projeto de desenvolvimento.
 ### Testes de integração (executados contra o projeto dev)
 `tests/integration/receitas.test.ts` cobre: listagem de publicadas; bloqueio de conteúdo exclusivo; acesso por permissão de teste e revogação; bloqueio de rascunhos; favoritar, remover e isolamento; bloqueio de edição por usuário comum (funções, tabelas e storage); cadastro/edição/publicação pelo admin; validação de entradas; token de vídeo negado sem direito; vídeo indisponível.
 Exige a conta `TEST_ADMIN_EMAIL` (em `.env.test`) com papel admin concedido manualmente.
+
+## Comunidade (Fase 6)
+
+Regras completas em `docs/COMUNIDADE.md`.
+
+- **Participação** decidida no banco por `private.pode_participar()` (Clube e sem suspensão). Esconder o botão no app não é proteção.
+- **Escrita só por funções** (`criar_publicacao`, `comentar`, `curtir`, `denunciar`, `bloquear`, `definir_avatar`, `mod_*`), com validação de texto, limites contra abuso e identidade sempre por `auth.uid()`. Insert/update/delete diretos estão revogados; `avatar_path` deixou de ser editável direto.
+- **Visibilidade** pela RLS: conteúdo `em_revisao`/`oculta` só para a pessoa autora e a moderação; bloqueio nos dois sentidos vale para feed, comentários, fotos (storage) e perfil.
+- **Moderação**: só `admin`/`moderador`; toda decisão na `auditoria`; o painel nunca mostra quem denunciou. Colunas internas (`moderado_por`, detalhes de denúncias) não são legíveis pelo app.
+- **Uploads (cenário 8)**: bucket privado; só a Edge Function grava; tipo pelo conteúdo, 5 MB, remoção de EXIF/GPS no aparelho e no servidor, nome gerado no servidor, URLs assinadas de 1 hora.
+- **Push**: o token do aparelho é da própria pessoa; a função `enviar-push` só aceita chamadas com o segredo do webhook (`PUSH_WEBHOOK_SECRET`) e não registra conteúdo nos logs.
+- Testes: `supabase/tests/validar-comunidade-pglite.mjs` (local) e `tests/integration/comunidade.test.ts` (dev) cobrem os cenários 1, 4, 5, 6, 8 e 10 na comunidade.
+

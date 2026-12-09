@@ -63,12 +63,15 @@ Funções expostas (todas exigem login; as `admin_*` verificam o papel por dentr
 - `regras_planejador` (min_receitas=2, max_receitas=5) — configurável.
 - RLS: tudo filtrado por `usuario_id = auth.uid()`.
 
-## Comunidade
-- `publicacoes` (autor_id, tipo [relato|pergunta|dica|minha-receita], texto, status_moderacao, removida_em).
-- `publicacao_imagens` (path em bucket privado, largura, altura).
-- `comentarios` (oculto bool), `curtidas` (PK composta), `denuncias` (motivo, status), `bloqueios` (bloqueador, bloqueado).
-- `acoes_moderacao` (moderador, alvo, acao, motivo) — trilha de auditoria.
-- `notificacoes` (usuario_id, tipo, payload, lida).
+## Comunidade (implementado — migração 7, `20261212090000_comunidade.sql`)
+Detalhes, regras e passo a passo em `docs/COMUNIDADE.md`.
+- `publicacoes` (autor_id, tipo [relato|pergunta|dica|minha_receita], texto 1–2000, receita_id?, moderacao [visivel|em_revisao|oculta], motivo_moderacao, contadores de curtidas e comentários mantidos pelo servidor).
+- `publicacao_fotos` (até 3 por publicação; path no bucket **privado** `comunidade`, largura, altura) e `envios_foto` (registro do servidor de cada arquivo enviado pela função `comunidade-foto`).
+- `comentarios` (texto 1–1000, moderacao), `curtidas` (PK composta), `denuncias` (alvo publicação/comentário/perfil, motivo, detalhes, status [aberta|procedente|improcedente]), `bloqueios` (bloqueador, bloqueado).
+- `dispositivos_push` (token do Expo, usuário, plataforma).
+- Notificações usam a tabela `notificacoes` da migração 1 (tipos `comunidade_curtida`, `comunidade_comentario`, `comunidade_moderacao`).
+- Moderação usa `perfis_publicos.suspenso_ate` (migração 1) e registra tudo em `auditoria`.
+- RLS em todas; escrita só por funções (`criar_publicacao`, `comentar`, `curtir`, `denunciar`, `bloquear`, `mod_*`...).
 
 ## Assinaturas
 - `planos` (id, nome, preco_referencia, periodo).

@@ -99,7 +99,8 @@ Formato escolhido: ampliar o painel web `admin/` (não há telas de administraç
 | Migração 4 `20261208090000_painel_admin.sql`: `configuracoes_app`, `envios_notificacao`, funções `admin_resumo`, `admin_listar/salvar_configuracao(oes)`, `admin_listar_equipe`, `admin_definir_papel`, `admin_enviar_notificacao`, `admin_listar_envios`, `admin_listar_auditoria` | ✅ escrita e validada localmente (PGlite, 30 cenários em `supabase/tests/validar-painel-pglite.mjs`) · ⏳ aplicar no dev **depois** da migração 3 |
 | Painel: Início (números), Equipe e papéis, Notificações, Configurações do app, Auditoria | ✅ |
 | App lê `configuracoes_app`: aviso na tela inicial, frase da tela inicial, abas Planejador/Comunidade e vídeos liga/desliga, links de ajuda no Perfil | ✅ (modo demonstração usa os valores padrão) |
-| Moderação de denúncias e gestão de assinaturas no painel | ⬜ dependem das fases da Comunidade e da Assinatura |
+| Moderação de denúncias no painel | ✅ Fase 6 (aba Moderação) |
+| Gestão de assinaturas no painel | ⬜ depende da fase da Assinatura |
 
 ## Fase 4 — Planejador completo (próxima)
 Ligar o Planejador às receitas reais (`getForPlanner`), persistência por usuário, histórico, PDF/compartilhamento. Ver `docs/PLANEJADOR.md`.
@@ -107,8 +108,20 @@ Ligar o Planejador às receitas reais (`getForPlanner`), persistência por usuá
 ## Fase posterior — Assinatura mensal (adiada)
 Compra, renovação, cancelamento, carência, expiração, reembolso, restauração, validação no servidor; gravará direitos `tipo = 'assinatura'` em `direitos_acesso`. Ver `docs/ASSINATURAS.md`.
 
-## Fase 6 — Comunidade
-Publicações com fotos (validação, remoção de metadados), comentários, curtidas, denúncias, bloqueios, moderação, limites contra abuso, notificações.
+## Fase 6 — Comunidade e moderação (em andamento, dezembro/2026)
+
+Detalhes em `docs/COMUNIDADE.md`. Decisão: ler o feed é livre para quem está logado; publicar, comentar e curtir só com Clube (Victor, 09/12/2026).
+
+| Entrega | Status |
+|---|---|
+| Migração 7 `20261212090000_comunidade.sql` (não destrutiva): publicações, fotos, comentários, curtidas, denúncias, bloqueios, aparelhos de push, limites, moderação, bucket privado | ✅ escrita e validada localmente (PGlite, 72 verificações, também junto com a migração do Planejador) · ⏳ aplicar no dev |
+| Função `comunidade-foto` (tipo real, tamanho, metadados, nome gerado no servidor) + `_shared/image-sanitize.ts` com testes | ✅ escrita · ⏳ publicar no dev |
+| Função `enviar-push` (Database Webhook → Expo) + `_shared/expo-push.ts` com testes | ✅ escrita · ⏳ publicar e criar o webhook |
+| `excluir-conta` apaga as fotos da comunidade | ✅ escrita · ⏳ publicar no dev |
+| App: feed real com filtros e paginação, nova publicação com até 3 fotos, editar/excluir, comentários, curtidas, denúncia com motivo, bloqueio, perfil público, foto de perfil, lista de bloqueados | ✅ (modo demonstração continua funcionando sem .env) |
+| App: notificações reais (abrir publicação, marcar como lidas) e registro de push | ✅ · ⚠️ push real só no app de teste instalado (não no Expo Go Android) e após `eas init` |
+| Painel: Moderação (fila agrupada, ocultar/restaurar, procedente/improcedente, pausar pessoa), acesso para o papel `moderador` | ✅ |
+| Testes de integração `tests/integration/comunidade.test.ts` | ✅ escritos · ⏳ executar após aplicar no dev |
 
 ## Fase 7 — Auditoria, testes e publicação
 Ver `docs/PUBLICACAO_LOJAS.md`.
