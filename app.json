@@ -2,6 +2,7 @@
   "expo": {
     "name": "Diário da Lancheira",
     "slug": "diario-da-lancheira",
+    "owner": "diario-da-lancheira",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -55,6 +56,11 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "8727a9c0-6178-4bab-85b8-3959bcf71738"
+      }
     }
   }
 }
