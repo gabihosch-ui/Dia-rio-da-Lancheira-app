@@ -81,5 +81,5 @@ docs/                    Documentação técnica
 - **Logo oficial:** ✅ vetorizada em `assets/brand/logo.svg` (fundo transparente) e usada no app (`Logo` em `src/components/ui/brand.tsx`) e no painel. Não redesenhar a logo.
 - **Cores oficiais:** ✅ tiradas da logo — marinho `#0D3056`, turquesa `#4BE2F1`, rosa `#FA99B6`, amarelo `#F8AE14` (`src/theme/tokens.ts` e `admin/src/styles.css`).
 - **Fonte oficial:** ainda a do sistema.
-- **Ícone do app e splash:** ✅ símbolo ("D" com caderno) em fundo turquesa e logo completa na abertura (`assets/images/`).
+- **Ícone do app e splash:** ✅ símbolo ("D" com caderno) em fundo amarelo claro e logo completa na abertura (`assets/images/`).
 - **Fotos das receitas:** hoje são espaços reservados ilustrativos.
