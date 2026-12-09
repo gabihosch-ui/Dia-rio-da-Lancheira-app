@@ -256,7 +256,8 @@ export type SubscriptionState =
   | 'cancelada_ate_fim' // cancelada, mas com acesso até o fim do período
   | 'expirada';
 
-export type StorePlatform = 'apple' | 'google';
+/** 'teste' = loja de testes da RevenueCat (sem cobrança; só em desenvolvimento). */
+export type StorePlatform = 'apple' | 'google' | 'teste';
 
 /**
  * Visão de assinatura apresentada na interface. No app real ela será obtida
@@ -266,6 +267,12 @@ export interface SubscriptionView {
   state: SubscriptionState;
   platform: StorePlatform | null;
   currentPeriodEnd: string | null;
+  /** Link da loja para gerenciar/cancelar (informado pelo servidor). */
+  managementUrl?: string | null;
+  /** Compra de teste (sandbox/loja de testes): não é cobrança real. */
+  sandbox?: boolean;
+  /** A loja vai cobrar a próxima mensalidade automaticamente. */
+  autoRenew?: boolean;
 }
 
 export interface Plan {

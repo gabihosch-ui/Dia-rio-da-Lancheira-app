@@ -9,6 +9,7 @@ import { AppConfigProvider } from '@/state/app-config';
 import { AuthProvider, useAuth } from '@/state/auth';
 import { DemoStoreProvider } from '@/state/demo-store';
 import { LibraryProvider } from '@/state/library';
+import { SubscriptionProvider } from '@/state/subscription';
 import { colors } from '@/theme/tokens';
 
 SplashScreen.preventAutoHideAsync();
@@ -33,8 +34,10 @@ export default function RootLayout() {
           <AppConfigProvider>
             <DemoStoreProvider>
               <LibraryProvider>
-                <StatusBar style="dark" />
-                <RootNavigator />
+                <SubscriptionProvider>
+                  <StatusBar style="dark" />
+                  <RootNavigator />
+                </SubscriptionProvider>
               </LibraryProvider>
             </DemoStoreProvider>
           </AppConfigProvider>
@@ -60,7 +63,10 @@ function RootNavigator() {
     configurePushPresentation()
       .then(() => enablePush(false))
       .catch(() => undefined);
-    listenToTaps((postId) => router.push(`/comunidade/${postId}`))
+    listenToTaps(
+      (postId) => router.push(`/comunidade/${postId}`),
+      () => router.push('/assinatura'),
+    )
       .then((s) => (stop = s))
       .catch(() => undefined);
     return () => stop?.();

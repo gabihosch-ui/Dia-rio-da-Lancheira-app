@@ -25,10 +25,12 @@ import { useAppConfig } from '@/state/app-config';
 import { useAuth } from '@/state/auth';
 import { useDemoStore } from '@/state/demo-store';
 import { useLibrary } from '@/state/library';
+import { useSubscription } from '@/state/subscription';
 import { colors, layout, spacing } from '@/theme/tokens';
 
 export default function ProfileScreen() {
-  const { subscription, weeks, simulateErrors, setSimulateErrors } = useDemoStore();
+  const { weeks, simulateErrors, setSimulateErrors } = useDemoStore();
+  const { view: subscription } = useSubscription();
   const { favorites } = useLibrary();
   const { account, accountError, refreshAccount, signOut, isConfigured } = useAuth();
   const me = useMe();

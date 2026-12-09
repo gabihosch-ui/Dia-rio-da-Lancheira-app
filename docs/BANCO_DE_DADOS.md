@@ -73,12 +73,12 @@ Detalhes, regras e passo a passo em `docs/COMUNIDADE.md`.
 - Moderação usa `perfis_publicos.suspenso_ate` (migração 1) e registra tudo em `auditoria`.
 - RLS em todas; escrita só por funções (`criar_publicacao`, `comentar`, `curtir`, `denunciar`, `bloquear`, `mod_*`...).
 
-## Assinaturas
-- `planos` (id, nome, preco_referencia, periodo).
-- `assinaturas` (usuario_id, plataforma [apple|google], produto_id, transacao_original_id UNIQUE, status, periodo_fim, renovacao_automatica).
-- `eventos_pagamento` (plataforma, evento_id UNIQUE p/ idempotência, payload, processado_em).
-- `direitos_acesso` (usuario_id, direito, valido_ate, origem) — fonte única consultada pela RLS.
-- Escrita apenas por Edge Functions (service role no servidor).
+## Assinaturas (migração 8 `20261213090000_assinaturas.sql`, escrita · ⏳ aplicar no dev)
+Detalhes em `docs/ASSINATURAS.md`. Compras pela RevenueCat; plano único, então não há tabela de planos.
+- `assinaturas` (PK usuario_id; status [ativa|em_recuperacao|cancelada_ate_fim|expirada], loja [apple|google|teste|outra], produto_id, sandbox, periodo_inicio, expira_em, carencia_ate, acesso_ate, renovacao_automatica, problema_pagamento_em, cancelada_em, reembolsada_em, gerenciar_url, primeira_compra_em, sincronizado_em). RLS: a pessoa lê a sua; admin lê todas; ninguém escreve pelo app.
+- `eventos_pagamento` (provedor+evento_id UNIQUE p/ idempotência, tipo, usuario_id, produto_id, sandbox, ocorrido_em, resultado, detalhe — sem payload bruto). Só admin lê.
+- `direitos_acesso`: índice único parcial garante **um** direito `tipo='assinatura'` por pessoa; o servidor o mantém com a validade de `acesso_ate`. Continua a fonte única da RLS.
+- Escrita só por `servico_sincronizar_assinatura` (permitida apenas à service_role, usada pelas Edge Functions). Painel: `admin_resumo_assinaturas`, `admin_listar_assinaturas`, `admin_listar_eventos_pagamento`.
 
 ## Administração
 - `auditoria` (ator, acao, entidade, entidade_id, dados jsonb sem PII, criado_em).

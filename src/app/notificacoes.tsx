@@ -16,6 +16,9 @@ const ICON: Record<string, IconName> = {
   comunidade_comentario: 'chatbubble',
   comunidade_moderacao: 'shield-checkmark',
   aviso_equipe: 'megaphone',
+  assinatura_ativa: 'star',
+  assinatura_pagamento: 'card',
+  assinatura_expirada: 'star-outline',
 };
 
 export default function NotificationsScreen() {
@@ -82,7 +85,13 @@ export default function NotificationsScreen() {
             <Card
               key={n.id}
               tone={n.read ? 'surface' : 'accent'}
-              onPress={n.postId ? () => router.push(`/comunidade/${n.postId}`) : undefined}
+              onPress={
+                n.postId
+                  ? () => router.push(`/comunidade/${n.postId}`)
+                  : n.type.startsWith('assinatura_')
+                    ? () => router.push('/assinatura')
+                    : undefined
+              }
               accessibilityLabel={n.title}>
               <Row gap={spacing.md} style={{ alignItems: 'flex-start' }}>
                 <Icon name={ICON[n.type] ?? (n.read ? 'notifications-outline' : 'notifications')} color={colors.accent} />

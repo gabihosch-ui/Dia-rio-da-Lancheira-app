@@ -445,3 +445,11 @@ verify_jwt = false
 # Chamada só pelo Database Webhook (segredo no cabeçalho x-webhook-secret).
 [functions.enviar-push]
 verify_jwt = false
+
+# Avisos da RevenueCat: conferidos pelo cabeçalho Authorization (segredo REVENUECAT_WEBHOOK_AUTH).
+[functions.revenuecat-webhook]
+verify_jwt = false
+
+# Sincronização da assinatura após compra/restauração: o token do usuário é validado dentro da função.
+[functions.assinatura-sincronizar]
+verify_jwt = false

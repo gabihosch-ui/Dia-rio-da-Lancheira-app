@@ -99,12 +99,16 @@ export async function disablePushForThisDevice() {
 }
 
 /** Ao tocar num aviso: devolve a publicação relacionada, se houver. */
-export async function listenToTaps(onPost: (postId: string) => void): Promise<() => void> {
+export async function listenToTaps(
+  onPost: (postId: string) => void,
+  onSubscription?: () => void,
+): Promise<() => void> {
   if (pushSupport() !== 'ok') return () => {};
   const Notifications = await loadModule();
   const handle = (data: Record<string, unknown> | undefined) => {
     const id = data?.publicacao_id;
     if (typeof id === 'string') onPost(id);
+    else if (typeof data?.tipo === 'string' && data.tipo.startsWith('assinatura_')) onSubscription?.();
   };
   const last = await Notifications.getLastNotificationResponseAsync();
   if (last) handle(last.notification.request.content.data);

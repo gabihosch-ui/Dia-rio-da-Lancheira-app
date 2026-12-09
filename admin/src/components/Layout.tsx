@@ -49,6 +49,7 @@ export function Layout() {
               <NavLink to="/equipe">Equipe</NavLink>
               <NavLink to="/notificacoes">Notificações</NavLink>
               <NavLink to="/configuracoes">Configurações</NavLink>
+              <NavLink to="/assinaturas">Assinaturas</NavLink>
               <NavLink to="/acessos">Acessos de teste</NavLink>
               <NavLink to="/auditoria">Auditoria</NavLink>
             </>

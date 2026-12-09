@@ -100,13 +100,24 @@ Formato escolhido: ampliar o painel web `admin/` (não há telas de administraç
 | Painel: Início (números), Equipe e papéis, Notificações, Configurações do app, Auditoria | ✅ |
 | App lê `configuracoes_app`: aviso na tela inicial, frase da tela inicial, abas Planejador/Comunidade e vídeos liga/desliga, links de ajuda no Perfil | ✅ (modo demonstração usa os valores padrão) |
 | Moderação de denúncias no painel | ✅ Fase 6 (aba Moderação) |
-| Gestão de assinaturas no painel | ⬜ depende da fase da Assinatura |
+| Gestão de assinaturas no painel | ✅ Fase 5 (aba Assinaturas) |
 
 ## Fase 4 — Planejador completo (próxima)
 Ligar o Planejador às receitas reais (`getForPlanner`), persistência por usuário, histórico, PDF/compartilhamento. Ver `docs/PLANEJADOR.md`.
 
-## Fase posterior — Assinatura mensal (adiada)
-Compra, renovação, cancelamento, carência, expiração, reembolso, restauração, validação no servidor; gravará direitos `tipo = 'assinatura'` em `direitos_acesso`. Ver `docs/ASSINATURAS.md`.
+## Fase 5 — Assinatura mensal R$ 24,90 (em andamento, dezembro/2026)
+
+Detalhes em `docs/ASSINATURAS.md`. Decisão: RevenueCat (Victor, 09/12/2026).
+
+| Entrega | Status |
+|---|---|
+| Migração 8 `20261213090000_assinaturas.sql` (não destrutiva): `assinaturas`, `eventos_pagamento`, direito único por pessoa, sincronização só pelo servidor, avisos e auditoria, funções do painel | ✅ escrita e validada localmente (PGlite, 29 verificações, junto com todas as migrações anteriores) · ⏳ aplicar no dev (precisa da autorização escrita do Victor) |
+| Funções `revenuecat-webhook` (segredo no cabeçalho, idempotente, consulta a RevenueCat) e `assinatura-sincronizar` (após compra/restauração; admin pode conferir outra conta) + `_shared/revenuecat.ts` com 17 testes | ✅ escritas · ⏳ publicar no dev e criar os segredos |
+| App: compra pela RevenueCat (`react-native-purchases`), preço vindo da loja, restaurar compras, gerenciar na loja, estados ativa/problema no pagamento/cancelada/expirada vindos do servidor, avisos que abrem a tela de assinatura | ✅ · ⚠️ compra real só no app de desenvolvimento (não no Expo Go) e depois das chaves |
+| Painel: aba **Assinaturas** (números, receita estimada, filtros, compras de teste separadas, "Conferir na loja", últimos avisos) | ✅ |
+| Testes de integração `tests/integration/assinaturas.test.ts` | ✅ escritos · ⏳ executar após aplicar no dev |
+| Produtos nas lojas e chaves `appl_`/`goog_` | ⛔ dependem das contas Apple Developer e Google Play |
+| Testar a compra de ponta a ponta com a loja de testes da RevenueCat (sem contas Apple/Google) | ⏳ depende da conta RevenueCat e do app de desenvolvimento |
 
 ## Fase 6 — Comunidade e moderação (em andamento, dezembro/2026)
 

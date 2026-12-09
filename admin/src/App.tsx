@@ -11,6 +11,7 @@ import { NotificationsPage } from './pages/NotificationsPage';
 import { RecipeEditorPage } from './pages/RecipeEditorPage';
 import { RecipesPage } from './pages/RecipesPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { SubscriptionsPage } from './pages/SubscriptionsPage';
 import { TeamPage } from './pages/TeamPage';
 
 const router = createBrowserRouter([
@@ -24,6 +25,7 @@ const router = createBrowserRouter([
       { path: 'receitas/:id', element: <RecipeEditorPage /> },
       { path: 'categorias', element: <CategoriesPage /> },
       { path: 'acessos', element: <AccessPage /> },
+      { path: 'assinaturas', element: <SubscriptionsPage /> },
       { path: 'equipe', element: <TeamPage /> },
       { path: 'notificacoes', element: <NotificationsPage /> },
       { path: 'configuracoes', element: <SettingsPage /> },
