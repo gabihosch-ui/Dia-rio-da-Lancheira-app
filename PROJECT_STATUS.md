@@ -6,7 +6,7 @@ Histórico anterior: `RECOVERY_REPORT.md` (recuperação de 26/11/2026).
 ## Resumo
 
 - **Fase 1** (protótipo navegável): concluída e aprovada (16/11/2026).
-- **Fase 2** (backend, autenticação e segurança): concluída, exceto login com Apple/Google (adiado).
+- **Fase 2** (backend, autenticação e segurança): concluída. Login com Google e Apple: código pronto em 09/12/2026, aguardando configuração externa (`docs/LOGIN_SOCIAL.md`).
 - **Fase 3** (biblioteca de receitas) + painel administrativo ampliado + vídeos no Cloudflare Stream + dificuldade da receita: código pronto.
 - **Marca**: logo vetorizada, cores oficiais, ícone e splash no app e no painel.
 - **Fase 4** (Planejador salvo na conta), **Fase 6** (Comunidade e moderação) e **Fase 5** (assinatura R$ 24,90 pela RevenueCat): código pronto e validado localmente.
@@ -18,7 +18,7 @@ Histórico anterior: `RECOVERY_REPORT.md` (recuperação de 26/11/2026).
 |---|---|
 | TypeScript do app (`npm run typecheck`) | ✅ sem erros |
 | Lint do app (`npm run lint`) | ✅ sem erros nem avisos |
-| Testes unitários do app (`npm test`) | ✅ 86 de 86 (13 arquivos, inclui os módulos `_shared` das Edge Functions) |
+| Testes unitários do app (`npm test`) | ✅ 95 de 95 (14 arquivos, inclui os módulos `_shared` das Edge Functions; +9 do login social em 09/12) |
 | Painel: TypeScript, testes e build (`cd admin && npm test && npm run build`) | ✅ 34 de 34, build ok |
 | Bundle Android (`npx expo export --platform android`) | ✅ gerado |
 | Validação local de TODAS as migrações em ordem (PGlite) | ✅ painel 30 · planejador 48 · dificuldade 10 · comunidade 72 · assinaturas 29 |
@@ -34,7 +34,8 @@ Legenda: ✅ Concluída e validada · 🟦 Implementada, não validada no servid
 | Arquitetura | Expo SDK 58, Expo Router, TS strict, camada de serviços (Supabase ou demonstração) | ✅ | |
 | Interface | Marca oficial (logo, cores, ícone, splash) | ✅ | |
 | Autenticação | E-mail, sessão segura, recuperação de senha, exclusão de conta | ✅ | testado no celular (Fase 2) |
-| Autenticação | Login com Apple e Google | ⬜🔌 | depende das contas Apple Developer e Google |
+| Autenticação | Login com Google | 🟦🔌 | código pronto; falta o cliente OAuth no Google Cloud e ligar no Supabase (`docs/LOGIN_SOCIAL.md`) |
+| Autenticação | Login com Apple (iPhone) | 🟦🔌 | código pronto; depende da conta Apple Developer e de build iOS |
 | Autenticação | MFA para administradores | ⬜ | obrigatório antes de produção |
 | Receitas | Catálogo, busca, filtros, favoritos, página da receita, dificuldade | 🟦 | |
 | Vídeos | Envio pelo painel e player com token temporário (Cloudflare Stream) | 🟦🔌 | segredos `CLOUDFLARE_*` e publicação das funções |

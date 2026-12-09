@@ -5,6 +5,7 @@
  */
 import type { AuthError, PostgrestError, Session } from '@supabase/supabase-js';
 
+import { fullNameFromMetadata, isPlaceholderPublicName, publicNameFromFullName } from '@/lib/social-auth';
 import { getSupabase } from '@/lib/supabase';
 
 export interface MyAccount {
@@ -92,6 +93,15 @@ export async function deleteMyAccount(
         reauth.error.code === 'invalid_credentials' ? 'Senha incorreta.' : 'Não foi possível confirmar sua senha.',
     };
   }
+  return invokeAccountDeletion();
+}
+
+/**
+ * Chama a Edge Function "excluir-conta". Só funciona logo depois de confirmar a
+ * identidade (senha, Google ou Apple): o servidor recusa logins com mais de 10 minutos.
+ */
+export async function invokeAccountDeletion(): Promise<{ ok: true } | { ok: false; message: string }> {
+  const sb = getSupabase();
   const { error } = await sb.functions.invoke('excluir-conta', { method: 'POST' });
   if (error) {
     if (__DEV__) console.warn('[conta] exclusão', error.message);
@@ -100,4 +110,34 @@ export async function deleteMyAccount(
   // A conta não existe mais: limpa a sessão local.
   await sb.auth.signOut({ scope: 'local' });
   return { ok: true };
+}
+
+/**
+ * Depois do login com Google ou Apple: o cadastro chega sem nome e sem o aceite dos
+ * termos (o aviso "Ao continuar, você aceita..." fica na tela de entrada). Preenche o
+ * que estiver faltando, sem nunca sobrescrever o que a pessoa já escolheu.
+ */
+export async function completeProfileAfterSocialLogin(session: Session, suggestedFullName: string) {
+  const sb = getSupabase();
+  const uid = session.user.id;
+  const [priv, pub] = await Promise.all([
+    sb.from('perfis_privados').select('nome_completo, aceitou_termos_em').eq('id', uid).single(),
+    sb.from('perfis_publicos').select('nome_publico').eq('id', uid).single(),
+  ]);
+  if (priv.error || pub.error) return;
+
+  const name = suggestedFullName.trim().slice(0, NAME_LIMITS.fullMax) || fullNameFromMetadata(session.user.user_metadata);
+  const tasks: PromiseLike<unknown>[] = [];
+  if (!priv.data.aceitou_termos_em || (!priv.data.nome_completo.trim() && name)) {
+    const changes: Record<string, string> = {};
+    if (!priv.data.aceitou_termos_em) changes.aceitou_termos_em = new Date().toISOString();
+    if (!priv.data.nome_completo.trim() && name) changes.nome_completo = name;
+    tasks.push(sb.from('perfis_privados').update(changes).eq('id', uid));
+  }
+  const publicName = name ? publicNameFromFullName(name) : null;
+  if (publicName && isPlaceholderPublicName(pub.data.nome_publico)) {
+    tasks.push(sb.from('perfis_publicos').update({ nome_publico: publicName }).eq('id', uid));
+  }
+  // Se algo falhar agora, a pessoa ainda pode ajustar o nome em Perfil › Editar perfil.
+  await Promise.all(tasks);
 }

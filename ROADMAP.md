@@ -7,7 +7,7 @@ Regra: cada fase começa só após a aprovação da anterior. Detalhes por fase 
 | 1 | Fundação e protótipo navegável | ✅ Aprovada (16/11/2026) |
 | 2 | Backend, autenticação e segurança | ✅ Concluída (login Apple/Google adiado) |
 | 3 | Biblioteca de receitas | 🟦 Código pronto, falta publicar e validar no dev |
-| 3b | Login com Apple e Google | ⬜ Aguarda contas de desenvolvedor |
+| 3b | Login com Apple e Google | 🟦 Código pronto; Google aguarda configuração, Apple aguarda conta de desenvolvedor |
 | 4 | Planejador completo | ⬜ Próxima |
 | 5 | Assinatura mensal (R$ 24,90) | ⬜ Adiada |
 | 6 | Comunidade e moderação | ⬜ |
@@ -22,8 +22,9 @@ Regra: cada fase começa só após a aprovação da anterior. Detalhes por fase 
 6. Aprovação da Fase 3.
 
 ## Fase 3b — Login com Apple e Google
-- Conta Apple Developer (organização) e projeto no Google Cloud (OAuth).
-- Habilitar provedores no Supabase Auth; `expo-apple-authentication` e login Google nativo (development build, fora do Expo Go).
+- ✅ Código (09/12/2026): Google pelo navegador seguro + Supabase OAuth; Apple nativo no iPhone (`expo-apple-authentication`). Ver `docs/LOGIN_SOCIAL.md`.
+- ⏳ Projeto no Google Cloud (cliente OAuth) e Google ligado no Supabase.
+- ⏳ Conta Apple Developer (organização), Apple ligado no Supabase e build de iOS.
 - Vincular identidades a contas existentes por e-mail; testes de ponta a ponta.
 - Obrigatório pela Apple se houver login social no iOS.
 

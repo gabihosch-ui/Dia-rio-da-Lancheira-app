@@ -1,15 +1,26 @@
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 
 import { CheckboxField, Field, FormMessage } from '@/components/ui/form';
 import { AppText, Button, Card, Icon, Row, Screen } from '@/components/ui/primitives';
 import { notify } from '@/lib/notify';
-import { deleteMyAccount } from '@/services/account';
+import { accountProviders, type SocialProvider } from '@/lib/social-auth';
+import { deleteMyAccount, invokeAccountDeletion } from '@/services/account';
+import { reauthenticateWithProvider } from '@/services/social-login';
 import { useAuth } from '@/state/auth';
 import { colors, spacing } from '@/theme/tokens';
 
 export default function DeleteAccountScreen() {
-  const { account } = useAuth();
+  const { account, session } = useAuth();
+  // Quem entrou só com Google ou Apple não tem senha: confirma pelo próprio provedor.
+  const providers = accountProviders(session?.user.app_metadata);
+  const socialOnly: SocialProvider | null = providers.includes('email')
+    ? null
+    : providers.includes('apple') && Platform.OS === 'ios'
+      ? 'apple'
+      : providers.includes('google')
+        ? 'google'
+        : null;
   const [password, setPassword] = useState('');
   const [understood, setUnderstood] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -17,6 +28,19 @@ export default function DeleteAccountScreen() {
 
   async function submit() {
     if (!account) return;
+    if (socialOnly) {
+      setLoading(true);
+      setError(null);
+      const re = await reauthenticateWithProvider(socialOnly, account.id);
+      const r = re.ok ? await invokeAccountDeletion() : re;
+      setLoading(false);
+      if (!r.ok) {
+        if (!('cancelled' in r && r.cancelled)) setError(r.message);
+        return;
+      }
+      notify('Conta excluída', 'Sua conta e seus dados foram excluídos.');
+      return;
+    }
     if (!password) {
       setError('Digite sua senha para confirmar.');
       return;
@@ -38,12 +62,14 @@ export default function DeleteAccountScreen() {
       hasHeader
       footer={
         <Button
-          label="Excluir minha conta"
+          label={
+            socialOnly ? `Confirmar com ${socialOnly === 'google' ? 'Google' : 'Apple'} e excluir` : 'Excluir minha conta'
+          }
           variant="danger"
           icon="trash-outline"
           fullWidth
           loading={loading}
-          disabled={!understood || !password}
+          disabled={!understood || (!socialOnly && !password)}
           onPress={submit}
         />
       }>
@@ -66,15 +92,22 @@ export default function DeleteAccountScreen() {
         </AppText>
       </Card>
 
-      <Field
-        label="Sua senha"
-        hint="Por segurança, confirme sua senha."
-        value={password}
-        onChangeText={setPassword}
-        secure
-        autoComplete="current-password"
-        textContentType="password"
-      />
+      {socialOnly ? (
+        <AppText color={colors.textMuted}>
+          Por segurança, vamos pedir que você entre de novo com {socialOnly === 'google' ? 'o Google' : 'a Apple'} antes
+          de excluir.
+        </AppText>
+      ) : (
+        <Field
+          label="Sua senha"
+          hint="Por segurança, confirme sua senha."
+          value={password}
+          onChangeText={setPassword}
+          secure
+          autoComplete="current-password"
+          textContentType="password"
+        />
+      )}
 
       <CheckboxField checked={understood} onChange={setUnderstood} label="Entendo que a exclusão é definitiva">
         <AppText>Entendo que a exclusão é definitiva e não pode ser desfeita.</AppText>
