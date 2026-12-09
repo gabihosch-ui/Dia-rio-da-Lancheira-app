@@ -182,7 +182,7 @@ function Content({ recipe: r, content, units }: { recipe: RecipeDetail; content:
     <>
       {content.video && features.videos ? (
         <Section title="Vídeo">
-          <RecipeVideo recipeId={r.id} video={content.video} />
+          <RecipeVideo recipeId={r.id} video={content.video} coverUri={r.coverUri} />
         </Section>
       ) : null}
 
