@@ -20,7 +20,8 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "br.com.diariodalancheira.app"
+      "package": "br.com.diariodalancheira.app",
+      "googleServicesFile": "./google-services.json"
     },
     "web": {
       "output": "single",

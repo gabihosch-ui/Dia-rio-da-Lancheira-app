@@ -141,7 +141,8 @@ Detalhes em `docs/COMUNIDADE.md`. Decisão: ler o feed é livre para quem está 
 | Função `enviar-push` (Database Webhook → Expo) + `_shared/expo-push.ts` com testes | ✅ escrita · ⏳ publicar e criar o webhook |
 | `excluir-conta` apaga as fotos da comunidade | ✅ escrita · ⏳ publicar no dev |
 | App: feed real com filtros e paginação, nova publicação com até 3 fotos, editar/excluir, comentários, curtidas, denúncia com motivo, bloqueio, perfil público, foto de perfil, lista de bloqueados | ✅ (modo demonstração continua funcionando sem .env) |
-| App: notificações reais (abrir publicação, marcar como lidas) e registro de push | ✅ · ⚠️ push real só no app de teste instalado (não no Expo Go Android) e após `eas init` |
+| App: notificações reais (abrir publicação, marcar como lidas) e registro de push | ✅ · ⚠️ push real só no app de teste instalado (não no Expo Go Android) |
+| Push no Android: Firebase `diario-da-lancheira`, `google-services.json` no app, chave FCM V1 enviada à Expo | ✅ 09/12/2026 · ⏳ gerar novo app de desenvolvimento |
 | Painel: Moderação (fila agrupada, ocultar/restaurar, procedente/improcedente, pausar pessoa), acesso para o papel `moderador` | ✅ |
 | Testes de integração `tests/integration/comunidade.test.ts` | ✅ escritos · ⏳ executar após aplicar no dev |
 
