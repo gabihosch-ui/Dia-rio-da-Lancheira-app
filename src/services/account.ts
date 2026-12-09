@@ -126,7 +126,8 @@ export async function completeProfileAfterSocialLogin(session: Session, suggeste
   ]);
   if (priv.error || pub.error) return;
 
-  const name = suggestedFullName.trim().slice(0, NAME_LIMITS.fullMax) || fullNameFromMetadata(session.user.user_metadata);
+  const name =
+    suggestedFullName.trim().slice(0, NAME_LIMITS.fullMax) || fullNameFromMetadata(session.user.user_metadata);
   const tasks: PromiseLike<unknown>[] = [];
   if (!priv.data.aceitou_termos_em || (!priv.data.nome_completo.trim() && name)) {
     const changes: Record<string, string> = {};

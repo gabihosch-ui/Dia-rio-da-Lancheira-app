@@ -63,7 +63,9 @@ export default function DeleteAccountScreen() {
       footer={
         <Button
           label={
-            socialOnly ? `Confirmar com ${socialOnly === 'google' ? 'Google' : 'Apple'} e excluir` : 'Excluir minha conta'
+            socialOnly
+              ? `Confirmar com ${socialOnly === 'google' ? 'Google' : 'Apple'} e excluir`
+              : 'Excluir minha conta'
           }
           variant="danger"
           icon="trash-outline"
