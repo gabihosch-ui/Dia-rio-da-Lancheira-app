@@ -1,11 +1,12 @@
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router';
 
-import { AuthProvider } from './auth';
+import { AuthProvider, useAuth } from './auth';
 import { Layout } from './components/Layout';
 import { AccessPage } from './pages/AccessPage';
 import { AuditPage } from './pages/AuditPage';
 import { CategoriesPage } from './pages/CategoriesPage';
 import { HomePage } from './pages/HomePage';
+import { ModerationPage } from './pages/ModerationPage';
 import { NotificationsPage } from './pages/NotificationsPage';
 import { RecipeEditorPage } from './pages/RecipeEditorPage';
 import { RecipesPage } from './pages/RecipesPage';
@@ -16,7 +17,7 @@ const router = createBrowserRouter([
   {
     element: <Layout />,
     children: [
-      { index: true, element: <Navigate to="/inicio" replace /> },
+      { index: true, element: <StartPage /> },
       { path: 'inicio', element: <HomePage /> },
       { path: 'receitas', element: <RecipesPage /> },
       { path: 'receitas/nova', element: <RecipeEditorPage /> },
@@ -27,10 +28,17 @@ const router = createBrowserRouter([
       { path: 'notificacoes', element: <NotificationsPage /> },
       { path: 'configuracoes', element: <SettingsPage /> },
       { path: 'auditoria', element: <AuditPage /> },
-      { path: '*', element: <Navigate to="/inicio" replace /> },
+      { path: 'moderacao', element: <ModerationPage /> },
+      { path: '*', element: <StartPage /> },
     ],
   },
 ]);
+
+/** Moderador(a) sem papel de conteúdo entra direto na fila de moderação. */
+function StartPage() {
+  const { canEditRecipes } = useAuth();
+  return <Navigate to={canEditRecipes ? '/inicio' : '/moderacao'} replace />;
+}
 
 export function App() {
   return (

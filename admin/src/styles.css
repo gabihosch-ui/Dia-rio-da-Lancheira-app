@@ -104,3 +104,5 @@ a.stat:hover { text-decoration: none; outline: 2px solid var(--turquoise); }
 .chip-radio { flex-direction: row; align-items: center; gap: 6px; font-weight: 600; }
 .nowrap { white-space: nowrap; }
 .card.tight { gap: 6px; } .card.tight p { margin: 0; }
+.quote { margin: 0; padding: 10px 14px; border-left: 4px solid var(--turquoise); background: #f4f5f8; border-radius: 8px; white-space: pre-wrap; }
+.mod-photo { width: 140px; height: 140px; object-fit: cover; border-radius: 10px; }

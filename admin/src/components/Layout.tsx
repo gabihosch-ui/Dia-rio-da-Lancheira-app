@@ -6,11 +6,11 @@ import { useAuth } from '../auth';
 import { ENV_LABEL, supabase } from '../supabase';
 
 export function Layout() {
-  const { loading, session, canEditRecipes, isAdmin, roles, signOut } = useAuth();
+  const { loading, session, canEditRecipes, canModerate, isAdmin, roles, signOut } = useAuth();
 
   if (loading) return <div className="center muted">Carregando…</div>;
   if (!session) return <LoginForm />;
-  if (!canEditRecipes) {
+  if (!canEditRecipes && !canModerate) {
     return (
       <div className="center">
         <div className="card narrow">
@@ -36,9 +36,14 @@ export function Layout() {
           {ENV_LABEL ? <span className="env">{ENV_LABEL}</span> : null}
         </div>
         <nav>
-          <NavLink to="/inicio">Início</NavLink>
-          <NavLink to="/receitas">Receitas</NavLink>
-          <NavLink to="/categorias">Categorias</NavLink>
+          {canEditRecipes ? (
+            <>
+              <NavLink to="/inicio">Início</NavLink>
+              <NavLink to="/receitas">Receitas</NavLink>
+              <NavLink to="/categorias">Categorias</NavLink>
+            </>
+          ) : null}
+          {canModerate ? <NavLink to="/moderacao">Moderação</NavLink> : null}
           {isAdmin ? (
             <>
               <NavLink to="/equipe">Equipe</NavLink>

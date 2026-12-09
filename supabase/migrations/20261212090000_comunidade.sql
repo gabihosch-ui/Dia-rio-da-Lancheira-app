@@ -1109,11 +1109,11 @@ begin
     raise exception 'dados_invalidos: informe o motivo' using errcode = '22023';
   end if;
   if p_usuario = (select auth.uid()) then
-    raise exception 'operacao_bloqueada' using errcode = '42501';
+    raise exception 'operacao_bloqueada: não é possível suspender a própria conta' using errcode = 'P0001';
   end if;
-  -- Equipe não é suspensa por moderador (só admin remove papéis no painel).
+  -- Equipe não é suspensa por moderador (só admin).
   if exists (select 1 from public.usuario_papeis where usuario_id = p_usuario) and not private.tem_papel('admin') then
-    raise exception 'operacao_bloqueada' using errcode = '42501';
+    raise exception 'operacao_bloqueada: só um administrador pode suspender alguém da equipe' using errcode = 'P0001';
   end if;
 
   update public.perfis_publicos
