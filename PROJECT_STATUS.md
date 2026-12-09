@@ -42,7 +42,7 @@ Legenda: ✅ Concluída e validada · 🟦 Implementada, não validada no servid
 | Comunidade | Feed, fotos, comentários, curtidas, denúncias, bloqueios, perfil público, foto de perfil | 🟦 | |
 | Moderação | Fila no painel, ocultar/restaurar, pausar autor | 🟦 | |
 | Notificações | Lista real, marcar como lidas, push | 🟦🔌 | push só em app instalado, após `eas init` e webhook |
-| Assinatura | Compra/restauração pela RevenueCat, estados vindos do servidor, aba no painel | 🟦🔌 | chaves RevenueCat e produtos nas lojas |
+| Assinatura | Compra/restauração pela RevenueCat, estados vindos do servidor, aba no painel | ✅🔌 | testada de ponta a ponta com a loja de testes da RevenueCat (09/12/2026); faltam os produtos reais nas lojas (contas Apple/Google) |
 | Administração | Início, receitas, categorias, planejador, acessos, equipe, notificações, configurações, auditoria, moderação, assinaturas | 🟦 | |
 | Publicação | EAS, lojas, políticas | ⬜ | `docs/PUBLICACAO_LOJAS.md` |
 

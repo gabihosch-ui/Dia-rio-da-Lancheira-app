@@ -41,6 +41,12 @@ App (react-native-purchases)            RevenueCat                    Supabase
 
 Tabelas: `assinaturas` (estado atual, uma por pessoa; a pessoa lê só a sua, admin lê todas, ninguém escreve pelo app) e `eventos_pagamento` (avisos recebidos, para não processar duas vezes e para diagnóstico; só admin lê; sem preço, país ou atributos pessoais). Excluir a conta apaga a assinatura.
 
+## Situação em 09/12/2026
+
+Testado de ponta a ponta com a **loja de testes da RevenueCat** no celular Android do Victor: compra → aviso no servidor → Clube liberado. Já feitos: migração 8 aplicada no dev, funções publicadas, segredos criados, webhook cadastrado, conta RevenueCat configurada, app de desenvolvimento (EAS) instalado. Falta só o que depende das contas Apple e Google.
+
+**Lição do teste:** o produto precisa estar **ligado (Attach)** ao entitlement `clube`. Sem isso a RevenueCat confirma a compra, mas o servidor recebe "nenhuma" (sem direito) e o Clube não é liberado. O mesmo vale para os produtos reais da App Store e do Google Play quando forem criados.
+
 ## O que depende de configuração externa
 
 | Passo | Depende de | Quem |
@@ -59,7 +65,8 @@ Tabelas: `assinaturas` (estado atual, uma por pessoa; a pessoa lê só a sua, ad
 
 1. Criar a conta RevenueCat, o entitlement `clube`, um produto mensal na **Test Store** e a oferta padrão com o pacote mensal.
 2. Colocar a chave `test_...` no `.env` (`EXPO_PUBLIC_REVENUECAT_TEST_KEY`).
-3. Gerar o app de desenvolvimento (`npx eas-cli@latest build --profile development --platform android`) e instalar no celular.
+3. Gerar o app de desenvolvimento (`npx.cmd eas-cli@latest build --profile development --platform android`; projeto na organização Expo `diario-da-lancheira`) e instalar no celular pelo link da página do build. Na conta grátis a fila pode passar de 1 hora.
+   Para usar: deixar `npx.cmd expo start --dev-client --lan` rodando no computador (o app busca o código nele; sem o servidor a tela fica branca) e abrir o app no mesmo Wi-Fi. Se não achar o servidor, "Enter URL manually" com o endereço `http://<ip-do-computador>:8081`.
 4. Assinar na tela "Meu plano e assinatura". Na loja de testes a mensalidade renova a cada 5 minutos, até 5 vezes, e depois expira (bom para ver os estados mudando).
 5. Conferir no painel › Assinaturas (marque "Mostrar compras de teste").
 

@@ -114,19 +114,21 @@ Formato escolhido: ampliar o painel web `admin/` (não há telas de administraç
 | Painel: aba Planejador (números agregados, regras, frutas/proteínas/acompanhamentos) | ✅ |
 | Testes de isolamento contra o Supabase dev (`tests/integration/planejador.test.ts`) | ⬜ rodar após aplicar a migração 5 |
 
-## Fase 5 — Assinatura mensal R$ 24,90 (em andamento, dezembro/2026)
+## Fase 5 — Assinatura mensal R$ 24,90 (testada com a loja de testes em 09/12/2026; falta só o que depende das contas Apple/Google)
 
 Detalhes em `docs/ASSINATURAS.md`. Decisão: RevenueCat (Victor, 09/12/2026).
 
 | Entrega | Status |
 |---|---|
-| Migração 8 `20261213090000_assinaturas.sql` (não destrutiva): `assinaturas`, `eventos_pagamento`, direito único por pessoa, sincronização só pelo servidor, avisos e auditoria, funções do painel | ✅ escrita e validada localmente (PGlite, 29 verificações, junto com todas as migrações anteriores) · ⏳ aplicar no dev (precisa da autorização escrita do Victor) |
-| Funções `revenuecat-webhook` (segredo no cabeçalho, idempotente, consulta a RevenueCat) e `assinatura-sincronizar` (após compra/restauração; admin pode conferir outra conta) + `_shared/revenuecat.ts` com 17 testes | ✅ escritas · ⏳ publicar no dev e criar os segredos |
+| Migração 8 `20261213090000_assinaturas.sql` (não destrutiva): `assinaturas`, `eventos_pagamento`, direito único por pessoa, sincronização só pelo servidor, avisos e auditoria, funções do painel | ✅ validada localmente (PGlite, 29 verificações) · ✅ aplicada no dev |
+| Funções `revenuecat-webhook` (segredo no cabeçalho, idempotente, consulta a RevenueCat) e `assinatura-sincronizar` (após compra/restauração; admin pode conferir outra conta) + `_shared/revenuecat.ts` com 17 testes | ✅ publicadas no dev · ✅ segredos `REVENUECAT_SECRET_API_KEY` e `REVENUECAT_WEBHOOK_AUTH` criados · ✅ webhook cadastrado na RevenueCat |
 | App: compra pela RevenueCat (`react-native-purchases`), preço vindo da loja, restaurar compras, gerenciar na loja, estados ativa/problema no pagamento/cancelada/expirada vindos do servidor, avisos que abrem a tela de assinatura | ✅ · ⚠️ compra real só no app de desenvolvimento (não no Expo Go) e depois das chaves |
 | Painel: aba **Assinaturas** (números, receita estimada, filtros, compras de teste separadas, "Conferir na loja", últimos avisos) | ✅ |
 | Testes de integração `tests/integration/assinaturas.test.ts` | ✅ escritos · ⏳ executar após aplicar no dev |
 | Produtos nas lojas e chaves `appl_`/`goog_` | ⛔ dependem das contas Apple Developer e Google Play |
-| Testar a compra de ponta a ponta com a loja de testes da RevenueCat (sem contas Apple/Google) | ⏳ depende da conta RevenueCat e do app de desenvolvimento |
+| Conta RevenueCat (projeto, Test Store, produto `clube_mensal`, entitlement `clube`, oferta `default` mensal) | ✅ 09/12/2026 |
+| App de desenvolvimento Android (EAS, organização `diario-da-lancheira`, projeto `8727a9c0-…`) | ✅ 09/12/2026 |
+| Compra de ponta a ponta com a loja de testes: comprar → aviso no servidor → Clube liberado no app | ✅ 09/12/2026 (no celular Android do Victor) |
 
 ## Fase 6 — Comunidade e moderação (em andamento, dezembro/2026)
 
