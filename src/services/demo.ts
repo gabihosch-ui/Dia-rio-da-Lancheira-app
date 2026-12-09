@@ -3,7 +3,7 @@
  * com uma pequena espera para exibir os estados de carregamento.
  * Não faz chamadas de rede e não grava nada fora do aparelho.
  */
-import { demoNotifications, demoPlan, demoPosts, demoQuestions, demoSideItems } from '@/data/demo/misc';
+import { demoPlan, demoQuestions, demoSideItems } from '@/data/demo/misc';
 import { demoCategories, demoRecipes, demoUnits } from '@/data/demo/recipes';
 import type { Recipe, RecipeDetail, RecipeSummary } from '@/domain/models';
 
@@ -66,7 +66,8 @@ function toDetail(r: Recipe): RecipeDetail {
   };
 }
 
-export const demoServices: Services = {
+/** Comunidade e notificações de demonstração ficam em `demo-community.ts`. */
+export const demoServices: Pick<Services, 'recipes' | 'catalog'> = {
   recipes: {
     listCategories: () => respond([...demoCategories].sort((a, b) => a.sortOrder - b.sortOrder)),
     listUnits: () => respond(demoUnits),
@@ -117,13 +118,8 @@ export const demoServices: Services = {
           })),
       ),
   },
-  community: {
-    listPosts: () => respond(demoPosts),
-    getPost: (id) => respond(demoPosts.find((p) => p.id === id) ?? null),
-  },
   catalog: {
     getPlan: () => respond(demoPlan),
     listSideItems: () => respond(demoSideItems),
-    listNotifications: () => respond(demoNotifications),
   },
 };

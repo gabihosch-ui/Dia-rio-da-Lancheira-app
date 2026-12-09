@@ -1,9 +1,10 @@
-import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DefaultTheme, router, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { configurePushPresentation, enablePush, listenToTaps } from '@/lib/push';
 import { AppConfigProvider } from '@/state/app-config';
 import { AuthProvider, useAuth } from '@/state/auth';
 import { DemoStoreProvider } from '@/state/demo-store';
@@ -45,10 +46,25 @@ export default function RootLayout() {
 
 function RootNavigator() {
   const { isConfigured, isLoading, session } = useAuth();
+  const userId = isConfigured ? (session?.user.id ?? null) : null;
 
   useEffect(() => {
     if (!isLoading) SplashScreen.hideAsync();
   }, [isLoading]);
+
+  // Avisos no celular: registra o aparelho só se a permissão já foi dada
+  // (a pergunta aparece quando a pessoa toca em "Ligar avisos" em Notificações).
+  useEffect(() => {
+    if (!userId) return;
+    let stop: (() => void) | undefined;
+    configurePushPresentation()
+      .then(() => enablePush(false))
+      .catch(() => undefined);
+    listenToTaps((postId) => router.push(`/comunidade/${postId}`))
+      .then((s) => (stop = s))
+      .catch(() => undefined);
+    return () => stop?.();
+  }, [userId]);
 
   if (isLoading) return null;
 
@@ -71,6 +87,8 @@ function RootNavigator() {
         <Stack.Screen name="planejador/[id]" options={{ title: 'Planejador' }} />
         <Stack.Screen name="comunidade/[id]" options={{ title: 'Publicação' }} />
         <Stack.Screen name="comunidade/nova" options={{ title: 'Nova publicação', presentation: 'modal' }} />
+        <Stack.Screen name="comunidade/perfil/[id]" options={{ title: 'Perfil' }} />
+        <Stack.Screen name="perfil/bloqueados" options={{ title: 'Pessoas bloqueadas' }} />
         <Stack.Screen name="assinatura" options={{ title: 'Meu plano e assinatura' }} />
         <Stack.Screen name="notificacoes" options={{ title: 'Notificações' }} />
         <Stack.Screen name="perfil/editar" options={{ title: 'Editar perfil' }} />

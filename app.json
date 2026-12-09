@@ -36,7 +36,21 @@
         }
       ],
       "expo-secure-store",
-      "expo-video"
+      "expo-video",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "O Diário da Lancheira usa suas fotos para você publicar na comunidade e escolher a foto de perfil.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#F8AE14"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

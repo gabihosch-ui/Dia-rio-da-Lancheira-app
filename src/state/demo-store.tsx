@@ -8,10 +8,8 @@ import { createContext, useCallback, useContext, useMemo, useState, type ReactNo
 
 import { createEmptyWeek, demoMe, demoPlannerRules, demoPlannerWeeks } from '@/data/demo/misc';
 import type {
-  CommunityPost,
   PlannerRules,
   PlannerWeek,
-  PostKind,
   PrivateProfile,
   SubscriptionView,
 } from '@/domain/models';
@@ -44,12 +42,6 @@ interface DemoStore {
   saveWeek: (week: PlannerWeek) => void;
   setWeekStatus: (id: string, status: PlannerWeek['status']) => void;
   addRecipeToWeek: (weekId: string, recipeId: string) => 'adicionada' | 'ja-existe' | 'limite';
-
-  localPosts: CommunityPost[];
-  likes: Record<string, boolean>;
-  toggleLike: (post: CommunityPost) => void;
-  isLiked: (post: CommunityPost) => boolean;
-  addLocalPost: (kind: PostKind, text: string) => void;
 }
 
 const Ctx = createContext<DemoStore | null>(null);
@@ -65,8 +57,6 @@ export function DemoStoreProvider({ children }: { children: ReactNode }) {
   const [subState, setSubState] = useState<DemoSubscription>('nenhuma');
   const [simulateErrors, setSimErr] = useState(false);
   const [weeks, setWeeks] = useState<PlannerWeek[]>(demoPlannerWeeks);
-  const [localPosts, setLocalPosts] = useState<CommunityPost[]>([]);
-  const [likes, setLikes] = useState<Record<string, boolean>>({});
 
   const setSimulateErrors = useCallback((v: boolean) => {
     demoRuntime.simulateErrors = v;
@@ -104,27 +94,6 @@ export function DemoStoreProvider({ children }: { children: ReactNode }) {
     [weeks, saveWeek],
   );
 
-  const isLiked = useCallback((post: CommunityPost) => likes[post.id] ?? post.likedByMe, [likes]);
-  const toggleLike = useCallback((post: CommunityPost) => {
-    setLikes((prev) => ({ ...prev, [post.id]: !(prev[post.id] ?? post.likedByMe) }));
-  }, []);
-
-  const addLocalPost = useCallback((kind: PostKind, text: string) => {
-    const post: CommunityPost = {
-      id: `local-${Date.now()}`,
-      author: { id: demoMe.id, publicName: demoMe.publicName, avatarInitials: demoMe.avatarInitials },
-      kind,
-      text,
-      imageEmojis: [],
-      createdAt: new Date().toISOString(),
-      likeCount: 0,
-      likedByMe: false,
-      comments: [],
-      isLocalDemo: true,
-    };
-    setLocalPosts((prev) => [post, ...prev]);
-  }, []);
-
   const subscription = SUBSCRIPTION_VIEWS[subState];
   const demoHasClubAccess = subState === 'ativa' || subState === 'em_recuperacao' || subState === 'cancelada_ate_fim';
 
@@ -143,11 +112,6 @@ export function DemoStoreProvider({ children }: { children: ReactNode }) {
       saveWeek,
       setWeekStatus,
       addRecipeToWeek,
-      localPosts,
-      likes,
-      toggleLike,
-      isLiked,
-      addLocalPost,
     }),
     [
       subscription,
@@ -160,11 +124,6 @@ export function DemoStoreProvider({ children }: { children: ReactNode }) {
       saveWeek,
       setWeekStatus,
       addRecipeToWeek,
-      localPosts,
-      likes,
-      toggleLike,
-      isLiked,
-      addLocalPost,
     ],
   );
 

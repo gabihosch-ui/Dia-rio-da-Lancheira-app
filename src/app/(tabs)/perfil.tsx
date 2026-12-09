@@ -4,7 +4,6 @@ import { Pressable, Switch, View } from 'react-native';
 
 import {
   AppText,
-  Avatar,
   Badge,
   Card,
   Divider,
@@ -14,11 +13,14 @@ import {
   Section,
   type IconName,
 } from '@/components/ui/primitives';
+import { UserAvatar } from '@/components/community/user-avatar';
 import { ErrorState, LoadingState } from '@/components/ui/states';
+import { useAsync } from '@/hooks/use-async';
 import { useMe } from '@/hooks/use-me';
 import { formatDate } from '@/lib/format';
-import { confirmAction, notify, notYet } from '@/lib/notify';
+import { confirmAction, notify } from '@/lib/notify';
 import { SUBSCRIPTION_LABEL } from '@/lib/subscription';
+import { services } from '@/services';
 import { useAppConfig } from '@/state/app-config';
 import { useAuth } from '@/state/auth';
 import { useDemoStore } from '@/state/demo-store';
@@ -26,11 +28,17 @@ import { useLibrary } from '@/state/library';
 import { colors, layout, spacing } from '@/theme/tokens';
 
 export default function ProfileScreen() {
-  const { subscription, weeks, localPosts, simulateErrors, setSimulateErrors } = useDemoStore();
+  const { subscription, weeks, simulateErrors, setSimulateErrors } = useDemoStore();
   const { favorites } = useLibrary();
   const { account, accountError, refreshAccount, signOut, isConfigured } = useAuth();
   const me = useMe();
   const config = useAppConfig();
+  const myId = isConfigured ? (account?.id ?? null) : 'u-demo';
+  const publicProfile = useAsync(
+    () => (myId ? services.community.getProfile(myId) : Promise.resolve(null)),
+    [myId, account?.publicName],
+  );
+  const myPublic = publicProfile.status === 'success' ? publicProfile.data : null;
   const sub = SUBSCRIPTION_LABEL[subscription.state];
 
   async function handleSignOut() {
@@ -53,7 +61,7 @@ export default function ProfileScreen() {
       <AppText variant="display">Perfil</AppText>
 
       <Card style={{ alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xl }}>
-        <Avatar initials={me.initials} size={80} />
+        <UserAvatar profile={{ avatarInitials: me.initials, avatarUrl: myPublic?.avatarUrl }} size={80} />
         <AppText variant="title">{me.fullName}</AppText>
         <AppText color={colors.textMuted}>Nome público: {me.publicName}</AppText>
         <Row gap={6}>
@@ -92,7 +100,11 @@ export default function ProfileScreen() {
           <Stat label="Planejamentos" value={weeks.length} onPress={() => router.push('/planejador')} />
         ) : null}
         {config.features.community ? (
-          <Stat label="Publicações" value={localPosts.length + 1} onPress={() => router.push('/comunidade')} />
+          <Stat
+            label="Publicações"
+            value={myPublic?.postCount ?? 0}
+            onPress={() => (myId ? router.push(`/comunidade/perfil/${myId}`) : router.push('/comunidade'))}
+          />
         ) : null}
       </Row>
 
@@ -111,19 +123,24 @@ export default function ProfileScreen() {
           <MenuItem
             icon="notifications-outline"
             label="Notificações"
-            onPress={() => notYet('Preferências de notificação', 'Fase 6 (comunidade e notificações)')}
+            onPress={() => router.push('/notificacoes')}
           />
           <Divider />
           <MenuItem
             icon="shield-checkmark-outline"
             label="Privacidade"
-            onPress={() => notYet('Configurações de privacidade', 'Fase 6 (comunidade)')}
+            onPress={() =>
+              notify(
+                'Sua privacidade',
+                'Na comunidade aparecem só o seu nome público, a foto de perfil e as suas publicações. Seu e-mail e nome completo ficam visíveis só para você.',
+              )
+            }
           />
           <Divider />
           <MenuItem
             icon="hand-left-outline"
             label="Denúncias e bloqueios"
-            onPress={() => notYet('Denúncias e bloqueios', 'Fase 6')}
+            onPress={() => router.push('/perfil/bloqueados')}
           />
           <Divider />
           <MenuItem

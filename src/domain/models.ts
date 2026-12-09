@@ -184,10 +184,24 @@ export interface PlannerRules {
 
 export type PostKind = 'relato' | 'pergunta' | 'dica' | 'minha-receita';
 
+/** visivel: todos veem · em_revisao: recebeu denúncias, aguarda a moderação · oculta: retirada pela moderação. */
+export type ModerationState = 'visivel' | 'em_revisao' | 'oculta';
+
 export interface PublicProfile {
   id: ID;
   publicName: string;
   avatarInitials: string;
+  /** URL temporária (assinada) da foto de perfil, quando existe. */
+  avatarUrl?: string | null;
+}
+
+export interface PostPhoto {
+  /** URL temporária (assinada). null quando ainda não carregou ou expirou. */
+  url: string | null;
+  width: number | null;
+  height: number | null;
+  /** Só no modo demonstração: ilustração no lugar da foto. */
+  emoji?: string;
 }
 
 export interface CommunityComment {
@@ -195,6 +209,8 @@ export interface CommunityComment {
   author: PublicProfile;
   text: string;
   createdAt: string;
+  moderation: ModerationState;
+  isMine: boolean;
 }
 
 export interface CommunityPost {
@@ -202,13 +218,33 @@ export interface CommunityPost {
   author: PublicProfile;
   kind: PostKind;
   text: string;
-  imageEmojis: string[];
+  photos: PostPhoto[];
   createdAt: string;
+  editedAt: string | null;
   likeCount: number;
   likedByMe: boolean;
-  comments: CommunityComment[];
-  /** Publicações criadas no protótipo nunca saem do aparelho. */
-  isLocalDemo?: boolean;
+  commentCount: number;
+  moderation: ModerationState;
+  /** Só aparece para o autor (e para a equipe). */
+  moderationReason: string | null;
+  isMine: boolean;
+}
+
+export type ReportReason = 'spam' | 'ofensivo' | 'inadequado' | 'perigoso' | 'outro';
+export type ReportTarget = { type: 'publicacao' | 'comentario' | 'perfil'; id: ID };
+
+/** O que a pessoa pode fazer na comunidade (informado pelo servidor; só para a interface). */
+export interface CommunityStatus {
+  canParticipate: boolean;
+  suspendedUntil: string | null;
+  canModerate: boolean;
+}
+
+export interface PublicProfileDetail extends PublicProfile {
+  memberSince: string;
+  postCount: number;
+  blockedByMe: boolean;
+  isMe: boolean;
 }
 
 // ---------- Perfil e assinatura ----------
@@ -252,8 +288,12 @@ export interface PrivateProfile {
 
 export interface AppNotification {
   id: ID;
+  /** Ex.: aviso_equipe, comunidade_curtida, comunidade_comentario, comunidade_moderacao. */
+  type: string;
   title: string;
   body: string;
   createdAt: string;
   read: boolean;
+  /** Publicação relacionada, quando houver (abre ao tocar). */
+  postId?: ID | null;
 }

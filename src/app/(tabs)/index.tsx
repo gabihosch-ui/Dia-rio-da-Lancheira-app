@@ -17,7 +17,7 @@ import { useLibrary } from '@/state/library';
 import { colors, layout, radius, spacing } from '@/theme/tokens';
 
 export default function HomeScreen() {
-  const { weeks, localPosts } = useDemoStore();
+  const { weeks } = useDemoStore();
   const { access, isFavorite } = useLibrary();
   const me = useMe();
   const config = useAppConfig();
@@ -27,13 +27,13 @@ export default function HomeScreen() {
     const [featured, latest, posts, notifications] = await Promise.all([
       services.recipes.listFeatured(1),
       services.recipes.search({}, 0),
-      services.community.listPosts(),
-      services.catalog.listNotifications(),
+      services.community.listPosts({}).catch(() => ({ items: [], hasMore: false })),
+      services.notifications.list().catch(() => []),
     ]);
     // Destaque: escolhido pela equipe; sem destaque, a receita mais recente.
     const highlight = featured[0] ?? latest.items[0] ?? null;
     const recipes = latest.items.filter((r) => r.id !== highlight?.id).slice(0, 6);
-    return { highlight, recipes, posts, unread: notifications.filter((n) => !n.read).length };
+    return { highlight, recipes, posts: posts.items, unread: notifications.filter((n) => !n.read).length };
   }, []);
 
   const activeWeek = weeks.find((w) => w.status === 'ativo');
@@ -183,7 +183,7 @@ export default function HomeScreen() {
 
       {data.status === 'success' && config.features.community ? (
         <Section title="Na comunidade" action={{ label: 'Ver feed', onPress: () => router.push('/comunidade') }}>
-          {[...localPosts, ...data.data.posts].slice(0, 2).map((p) => (
+          {data.data.posts.slice(0, 2).map((p) => (
             <PostCard key={p.id} post={p} compact onPress={() => router.push(`/comunidade/${p.id}`)} />
           ))}
         </Section>
