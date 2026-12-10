@@ -18,10 +18,10 @@ Histórico anterior: `RECOVERY_REPORT.md` (recuperação de 26/11/2026).
 |---|---|
 | TypeScript do app (`npm run typecheck`) | ✅ sem erros |
 | Lint do app (`npm run lint`) | ✅ sem erros nem avisos |
-| Testes unitários do app (`npm test`) | ✅ 86 de 86 (13 arquivos, inclui os módulos `_shared` das Edge Functions) |
-| Painel: TypeScript, testes e build (`cd admin && npm test && npm run build`) | ✅ 34 de 34, build ok |
+| Testes unitários do app (`npm test`) | ✅ 90 de 90 (14 arquivos, inclui os módulos `_shared` das Edge Functions) — 10/12/2026 |
+| Painel: TypeScript, testes e build (`cd admin && npm test && npm run build`) | ✅ 37 de 37, build ok — 10/12/2026 |
 | Bundle Android (`npx expo export --platform android`) | ✅ gerado |
-| Validação local de TODAS as migrações em ordem (PGlite) | ✅ painel 30 · planejador 48 · dificuldade 10 · comunidade 72 · assinaturas 29 |
+| Validação local de TODAS as migrações em ordem (PGlite) | ✅ painel 30 · planejador 48 · dificuldade 10 · comunidade 72 · assinaturas 29 · dicas 17 |
 | Testes de integração contra o Supabase dev (`npm run test:rls`) | 🔌 não executados: precisam de `.env` e `.env.test` |
 | `expo-doctor` | 18/20 (as 2 restantes precisam de internet para a API da Expo) |
 
@@ -37,6 +37,7 @@ Legenda: ✅ Concluída e validada · 🟦 Implementada, não validada no servid
 | Autenticação | Login com Apple e Google | ⬜🔌 | depende das contas Apple Developer e Google |
 | Autenticação | MFA para administradores | ⬜ | obrigatório antes de produção |
 | Receitas | Catálogo, busca, filtros, favoritos, página da receita, dificuldade | 🟦 | |
+| Receitas | Dicas no fim da receita (balão amarelo), editáveis no painel | 🟦 | migração 9 escrita e validada localmente; ⏳ aplicar no dev |
 | Vídeos | Envio pelo painel e player com token temporário (Cloudflare Stream) | 🟦🔌 | segredos `CLOUDFLARE_*` e publicação das funções |
 | Planejador | 6 etapas, semanas salvas na conta, lista de compras, compartilhar texto, aba no painel | 🟦 | PDF não implementado |
 | Comunidade | Feed, fotos, comentários, curtidas, denúncias, bloqueios, perfil público, foto de perfil | 🟦 | |

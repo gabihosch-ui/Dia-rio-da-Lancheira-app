@@ -18,6 +18,7 @@ import {
   type IngredientForm,
   DIFICULDADES,
   isDificuldade,
+  LIMITS,
   type Dificuldade,
   type RecipeForm,
 } from '../validation';
@@ -89,6 +90,16 @@ export function RecipeEditorPage() {
           const value = (d as { dificuldade?: unknown } | null)?.dificuldade;
           if (isDificuldade(value)) setForm((prev) => (prev ? { ...prev, dificuldade: value } : prev));
         });
+      // Dicas: tabela da migração 9 (também lida à parte; sem ela, o campo só aparece vazio).
+      supabase
+        .from('receita_dicas')
+        .select('texto')
+        .eq('receita_id', id)
+        .maybeSingle()
+        .then(({ data: d }) => {
+          const texto = (d as { texto?: unknown } | null)?.texto;
+          if (typeof texto === 'string') setForm((prev) => (prev ? { ...prev, dicas: texto } : prev));
+        });
     });
   }, [id]);
 
@@ -130,11 +141,15 @@ export function RecipeEditorPage() {
       return null;
     }
     const newId = data as string;
-    const dif = await supabase.rpc('admin_definir_dificuldade', { p_id: newId, p_dificuldade: f.dificuldade });
-    if (dif.error) {
+    const [dif, dicas] = await Promise.all([
+      supabase.rpc('admin_definir_dificuldade', { p_id: newId, p_dificuldade: f.dificuldade }),
+      supabase.rpc('admin_definir_dicas', { p_id: newId, p_texto: f.dicas }),
+    ]);
+    const pendentes = [dif.error ? 'a dificuldade' : null, dicas.error ? 'as dicas' : null].filter(Boolean);
+    if (pendentes.length) {
       setMessage({
         kind: 'error',
-        text: 'Receita salva, mas a dificuldade não foi gravada (a atualização do banco ainda não foi aplicada).',
+        text: `Receita salva, mas não foi possível gravar ${pendentes.join(' e ')} (a atualização do banco ainda não foi aplicada).`,
       });
     } else {
       setMessage({ kind: 'ok', text: 'Receita salva.' });
@@ -433,6 +448,24 @@ export function RecipeEditorPage() {
             {err('congelamento')}
           </>
         ) : null}
+      </div>
+
+      <div className="card">
+        <h2>Dicas</h2>
+        <p className="muted small">
+          Aparecem no fim da receita, num balão amarelo. Escreva uma dica por linha. Deixe em branco para não mostrar o balão.
+        </p>
+        <label>
+          Dicas da equipe
+          <textarea
+            rows={4}
+            maxLength={LIMITS.dicas}
+            placeholder={'Ex.: Use forminhas de silicone para desenformar com facilidade.\nQuanto mais madura a banana, mais doce fica.'}
+            value={f.dicas}
+            onChange={(e) => set({ dicas: e.target.value })}
+          />
+        </label>
+        {err('dicas')}
       </div>
 
       <RecipeVideoCard recipeId={f.id ?? undefined} video={formVideo(f)} onChange={setVideo} />

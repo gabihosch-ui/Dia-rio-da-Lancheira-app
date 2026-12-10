@@ -56,3 +56,16 @@ export function difficultyLabel(d: RecipeDifficulty | null | undefined): string 
 export function isDifficulty(v: unknown): v is RecipeDifficulty {
   return v === 'facil' || v === 'media' || v === 'dificil';
 }
+
+/**
+ * Dicas da receita: a equipe escreve uma dica por linha no painel.
+ * Linhas vazias são ignoradas e um marcador digitado no início ("•", "-", "*") é retirado,
+ * porque o app já mostra cada dica com "•".
+ */
+export function parseTips(text: string | null | undefined): string[] {
+  if (!text) return [];
+  return text
+    .split(/\r?\n/)
+    .map((line) => line.trim().replace(/^[•\-*]\s*/, '').trim())
+    .filter(Boolean);
+}
