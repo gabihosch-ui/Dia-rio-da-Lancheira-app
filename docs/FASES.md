@@ -90,6 +90,9 @@ Detalhes em `docs/VIDEOS.md`. Mesma conta Cloudflare da área de membros, token 
 | Painel: três informações — Preparo (tempo total), Dificuldade e Rendimento. O tempo total vai em `tempo_preparo_min` (forno/fogo = 0); receitas antigas mostram a soma | ✅ |
 | App: abaixo do título, Preparo · Dificuldade · Rendimento (Congelamento segue na seção própria) | ✅ |
 | Vídeos curtos verticais (9:16) no player do app | ✅ |
+| Migração 9 `20261214090000_receitas_dicas.sql` (não destrutiva): tabela `receita_dicas` (conteúdo protegido, como o congelamento) + `admin_definir_dicas` | ✅ escrita e validada localmente (PGlite, `supabase/tests/validar-dicas-pglite.mjs`, 17 verificações) · ✅ aplicada no dev em 10/12/2026 |
+| Painel: campo "Dicas" (uma por linha) no cadastro da receita | ✅ |
+| App: balão amarelo "Dicas" no fim da receita, só quando a equipe escreveu alguma | ✅ |
 
 ## Painel administrativo — ampliação (dezembro/2026)
 

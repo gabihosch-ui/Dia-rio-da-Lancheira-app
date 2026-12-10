@@ -21,7 +21,7 @@ Histórico anterior: `RECOVERY_REPORT.md` (recuperação de 26/11/2026).
 | Testes unitários do app (`npm test`) | ✅ 95 de 95 (14 arquivos, inclui os módulos `_shared` das Edge Functions; +9 do login social em 09/12) |
 | Painel: TypeScript, testes e build (`cd admin && npm test && npm run build`) | ✅ 34 de 34, build ok |
 | Bundle Android (`npx expo export --platform android`) | ✅ gerado |
-| Validação local de TODAS as migrações em ordem (PGlite) | ✅ painel 30 · planejador 48 · dificuldade 10 · comunidade 72 · assinaturas 29 |
+| Validação local de TODAS as migrações em ordem (PGlite) | ✅ painel 30 · planejador 48 · dificuldade 10 · comunidade 72 · assinaturas 29 · dicas 17 |
 | Testes de integração contra o Supabase dev (`npm run test:rls`) | 🔌 não executados: precisam de `.env` e `.env.test` |
 | `expo-doctor` | 18/20 (as 2 restantes precisam de internet para a API da Expo) |
 
@@ -39,6 +39,7 @@ Legenda: ✅ Concluída e validada · 🟦 Implementada, não validada no servid
 | Autenticação | Login com Apple (iPhone) | 🟦🔌 | código pronto; depende da conta Apple Developer e de build iOS |
 | Autenticação | MFA para administradores | ⬜ | obrigatório antes de produção |
 | Receitas | Catálogo, busca, filtros, favoritos, página da receita, dificuldade | 🟦 | |
+| Receitas | Dicas no fim da receita (balão amarelo), editáveis no painel | 🟦 | migração 9 validada localmente e aplicada no dev (10/12/2026) |
 | Vídeos | Envio pelo painel e player com token temporário (Cloudflare Stream) | 🟦🔌 | segredos `CLOUDFLARE_*` e publicação das funções |
 | Planejador | 6 etapas, semanas salvas na conta, lista de compras, compartilhar texto, aba no painel | 🟦 | PDF não implementado |
 | Comunidade | Feed, fotos, comentários, curtidas, denúncias, bloqueios, perfil público, foto de perfil | 🟦 | |
