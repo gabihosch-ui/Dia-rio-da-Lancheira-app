@@ -18,7 +18,7 @@ Histórico anterior: `RECOVERY_REPORT.md` (recuperação de 26/11/2026).
 |---|---|
 | TypeScript do app (`npm run typecheck`) | ✅ sem erros |
 | Lint do app (`npm run lint`) | ✅ sem erros nem avisos |
-| Testes unitários do app (`npm test`) | ✅ 86 de 86 (13 arquivos, inclui os módulos `_shared` das Edge Functions) |
+| Testes unitários do app (`npm test`) | ✅ 90 de 90 em 10/12/2026 (13 arquivos, inclui os módulos `_shared` das Edge Functions) |
 | Painel: TypeScript, testes e build (`cd admin && npm test && npm run build`) | ✅ 34 de 34, build ok |
 | Bundle Android (`npx expo export --platform android`) | ✅ gerado |
 | Validação local de TODAS as migrações em ordem (PGlite) | ✅ painel 30 · planejador 48 · dificuldade 10 · comunidade 72 · assinaturas 29 |

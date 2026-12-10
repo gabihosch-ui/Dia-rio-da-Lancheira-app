@@ -35,6 +35,12 @@ export interface RecipeQuery {
   freezableOnly?: boolean;
   quickOnly?: boolean;
   favoritesOnly?: boolean;
+  /**
+   * Quando informado, a lista vem embaralhada em vez de "mais recentes primeiro".
+   * A mesma semente dá sempre a mesma ordem, então as páginas seguintes continuam
+   * a sequência sem repetir nem pular receitas.
+   */
+  shuffleSeed?: number;
 }
 
 export interface Page<T> {
@@ -51,7 +57,7 @@ export type VideoTokenResult =
 export interface RecipesService {
   listCategories(): Promise<RecipeCategory[]>;
   listUnits(): Promise<Unit[]>;
-  /** Receitas publicadas, mais recentes primeiro, paginadas (página começa em 0). */
+  /** Receitas publicadas, mais recentes primeiro (ou embaralhadas com `shuffleSeed`), paginadas (página começa em 0). */
   search(query: RecipeQuery, page: number): Promise<Page<RecipeSummary>>;
   listFeatured(limit: number): Promise<RecipeSummary[]>;
   /** Metadados + conteúdo; `content` vem null quando o servidor bloqueia. */
