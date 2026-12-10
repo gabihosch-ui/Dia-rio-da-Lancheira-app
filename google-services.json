@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "92550573684",
+    "project_id": "diario-da-lancheira",
+    "storage_bucket": "diario-da-lancheira.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:92550573684:android:92051feb5dd617d61e6b21",
+        "android_client_info": {
+          "package_name": "br.com.diariodalancheira.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBl0UI_np-mopwHSICTyJDjWKsdwd8ShDM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
