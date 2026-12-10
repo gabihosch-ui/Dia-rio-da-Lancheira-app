@@ -8,5 +8,9 @@
 Cores: marinho `#0D3056` · turquesa `#4BE2F1` · rosa `#FA99B6` · amarelo `#F8AE14`.
 - `simbolo.svg` — símbolo para ícone (o "D" com o caderno), sem fundo.
 
-Ícone do app: símbolo sobre fundo amarelo claro (`#FEF0CC`) (`assets/images/icon.png` e ícone adaptativo do Android).
-Tela de abertura: logo completa sobre o fundo creme `#FFFBF4`.
+**Desde 10/12/2026 (decisão do Victor): a lancheira colorida é o símbolo do app.**
+- `lancheira-original.png` — arte enviada; `lancheira.png` — recorte com fundo transparente.
+- Ícone do app: lancheira sobre o amarelo da arte (`#FCDF97`) (`assets/images/icon.png` e ícone adaptativo do Android; o monocromático é a silhueta).
+- Ícone dos avisos no Android: silhueta branca da lancheira (`assets/images/notification-icon.png`).
+- Tela de abertura: lancheira sobre o fundo creme `#FFFBF4`.
+- A logo escrita (`logo.svg`/`logo.png`) continua dentro das telas do app.
