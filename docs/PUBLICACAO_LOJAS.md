@@ -10,7 +10,7 @@ Checklist preliminar — nada disso foi feito ainda.
 ## Materiais
 - [x] Ícone e splash oficiais (a partir da logo oficial).
 - [ ] Capturas de tela iPhone/Android, descrição, palavras-chave.
-- [ ] Política de privacidade e Termos de uso publicados (URL). Rascunhos prontos em `docs/legal/` e páginas em `site-legal/` (10/12/2026); faltam revisão jurídica, dados `[PREENCHER]` e publicar. Ver `docs/LGPD.md`.
+- [ ] Política de privacidade e Termos de uso publicados (URL). Rascunhos prontos em `docs/legal/` e páginas em `site-legal/` (10/12/2026); publicados em https://app2.diariodalancheira.com.br (10/12/2026); falta a revisão jurídica. Ver `docs/LGPD.md`.
 - [ ] Formulários de privacidade (App Privacy / Data safety). Respostas sugeridas em `docs/LGPD.md`.
 
 ## Requisitos de revisão relevantes
