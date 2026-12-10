@@ -41,7 +41,7 @@ Legenda: ✅ Concluída e validada · 🟦 Implementada, não validada no servid
 | Planejador | 6 etapas, semanas salvas na conta, lista de compras, compartilhar texto, aba no painel | 🟦 | PDF não implementado |
 | Comunidade | Feed, fotos, comentários, curtidas, denúncias, bloqueios, perfil público, foto de perfil | 🟦 | |
 | Moderação | Fila no painel, ocultar/restaurar, pausar autor | 🟦 | |
-| Notificações | Lista real, marcar como lidas, push | 🟦🔌 | push só em app instalado; Firebase e EAS prontos (09/12/2026), falta novo app de teste e o webhook `enviar-push` no dev |
+| Notificações | Lista real, marcar como lidas, push | ✅ | push testado no Android em 10/12/2026 (Firebase, EAS, webhook `enviar-push` no dev); iOS depende da conta Apple |
 | Assinatura | Compra/restauração pela RevenueCat, estados vindos do servidor, aba no painel | ✅🔌 | testada de ponta a ponta com a loja de testes da RevenueCat (09/12/2026); faltam os produtos reais nas lojas (contas Apple/Google) |
 | Administração | Início, receitas, categorias, planejador, acessos, equipe, notificações, configurações, auditoria, moderação, assinaturas | 🟦 | |
 | Publicação | EAS, lojas, políticas | ⬜ | `docs/PUBLICACAO_LOJAS.md` |

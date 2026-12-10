@@ -138,11 +138,12 @@ Detalhes em `docs/COMUNIDADE.md`. Decisão: ler o feed é livre para quem está 
 |---|---|
 | Migração 7 `20261212090000_comunidade.sql` (não destrutiva): publicações, fotos, comentários, curtidas, denúncias, bloqueios, aparelhos de push, limites, moderação, bucket privado | ✅ escrita e validada localmente (PGlite, 72 verificações, também junto com a migração do Planejador) · ⏳ aplicar no dev |
 | Função `comunidade-foto` (tipo real, tamanho, metadados, nome gerado no servidor) + `_shared/image-sanitize.ts` com testes | ✅ escrita · ⏳ publicar no dev |
-| Função `enviar-push` (Database Webhook → Expo) + `_shared/expo-push.ts` com testes | ✅ escrita · ⏳ publicar e criar o webhook |
+| Função `enviar-push` (Database Webhook → Expo) + `_shared/expo-push.ts` com testes | ✅ publicada no dev · ✅ webhook criado (10/12/2026) |
 | `excluir-conta` apaga as fotos da comunidade | ✅ escrita · ⏳ publicar no dev |
 | App: feed real com filtros e paginação, nova publicação com até 3 fotos, editar/excluir, comentários, curtidas, denúncia com motivo, bloqueio, perfil público, foto de perfil, lista de bloqueados | ✅ (modo demonstração continua funcionando sem .env) |
 | App: notificações reais (abrir publicação, marcar como lidas) e registro de push | ✅ · ⚠️ push real só no app de teste instalado (não no Expo Go Android) |
-| Push no Android: Firebase `diario-da-lancheira`, `google-services.json` no app, chave FCM V1 enviada à Expo | ✅ 09/12/2026 · ⏳ gerar novo app de desenvolvimento |
+| Push no Android: Firebase `diario-da-lancheira`, `google-services.json` no app, chave FCM V1 enviada à Expo | ✅ 09/12/2026 |
+| Push de ponta a ponta no dev: segredo `PUSH_WEBHOOK_SECRET`, `enviar-push` publicada, Database Webhook (INSERT em `notificacoes`), aviso recebido no celular Android do Victor com o ícone da lancheira | ✅ 10/12/2026 |
 | Painel: Moderação (fila agrupada, ocultar/restaurar, procedente/improcedente, pausar pessoa), acesso para o papel `moderador` | ✅ |
 | Testes de integração `tests/integration/comunidade.test.ts` | ✅ escritos · ⏳ executar após aplicar no dev |
 
