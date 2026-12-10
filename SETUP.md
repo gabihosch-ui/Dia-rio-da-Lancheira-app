@@ -77,3 +77,20 @@ Comandos que **alteram** o banco remoto (`db push`, `db reset`, `functions deplo
 ## 7. Primeiro admin
 
 Ver `docs/SEGURANCA.md`, seção "Primeiro administrador" (SQL executado uma vez no SQL Editor, depois de criar a conta).
+
+## 8. Publicar o painel administrativo (Cloudflare Pages)
+
+O painel é um site estático no Cloudflare Pages (projeto `diario-da-lancheira-admin`), no endereço `admin.diariodalancheira.com.br`. Ele usa só a URL e a chave **pública** do Supabase (de `admin/.env.local`, embutidas no build). As permissões continuam no banco (RLS e funções `admin_*`); quem não é da equipe vê "Sem permissão".
+
+Atualizar o site (no Windows, na raiz do projeto):
+
+```powershell
+cd admin
+npm.cmd ci
+npm.cmd run build
+npx.cmd wrangler pages deploy dist --project-name diario-da-lancheira-admin --branch main
+```
+
+- `admin/public/_headers` define os cabeçalhos de segurança (CSP, sem iframes, sem indexação). Se o painel passar a falar com outro serviço, inclua o domínio em `connect-src`.
+- Domínio: em Cloudflare › Workers e Pages › `diario-da-lancheira-admin` › Domínios personalizados, adicionar `admin.diariodalancheira.com.br`; na Zona de DNS da HostGator, criar `CNAME admin → diario-da-lancheira-admin.pages.dev`.
+- Recomendado: ligar a verificação em duas etapas da equipe (painel › Configurações › Segurança) com todos os autenticadores cadastrados.
