@@ -25,6 +25,7 @@ Regra: cada fase começa só após a aprovação da anterior. Detalhes por fase 
 - ✅ Código (09/12/2026): Google pelo navegador seguro + Supabase OAuth; Apple nativo no iPhone (`expo-apple-authentication`). Ver `docs/LOGIN_SOCIAL.md`.
 - ✅ Google Cloud (cliente OAuth) e Google ligado no Supabase dev; testado no Android em 10/12/2026.
 - ⏳ Conta Apple Developer (organização), Apple ligado no Supabase e build de iOS.
+- ⏳ Antes do lançamento: tela do Google com o nome "Diário da Lancheira" (login nativo do Google ou domínio personalizado no Supabase) e tela de permissão publicada e verificada.
 - Vincular identidades a contas existentes por e-mail; testes de ponta a ponta.
 - Obrigatório pela Apple se houver login social no iOS.
 
