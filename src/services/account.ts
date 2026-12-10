@@ -5,6 +5,7 @@
  */
 import type { AuthError, PostgrestError, Session } from '@supabase/supabase-js';
 
+import { TERMS_VERSION } from '@/content/legal-texts';
 import { fullNameFromMetadata, isPlaceholderPublicName, publicNameFromFullName } from '@/lib/social-auth';
 import { getSupabase } from '@/lib/supabase';
 
@@ -15,6 +16,11 @@ export interface MyAccount {
   publicName: string;
   createdAt: string;
   acceptedTermsAt: string | null;
+  /**
+   * Versão dos termos aceita. `undefined` = o servidor ainda não tem a migração 10
+   * (aí o app não pede o aceite de novo).
+   */
+  acceptedTermsVersion: string | null | undefined;
   roles: string[];
 }
 
@@ -26,14 +32,25 @@ function fail(e: PostgrestError | AuthError | null, fallback: string): never {
   throw new AccountError(fallback);
 }
 
+type PrivateRow = { nome_completo: string; criado_em: string; aceitou_termos_em: string | null };
+
 export async function loadMyAccount(session: Session): Promise<MyAccount> {
   const sb = getSupabase();
   const uid = session.user.id;
-  const [priv, pub, roles] = await Promise.all([
-    sb.from('perfis_privados').select('nome_completo, criado_em, aceitou_termos_em').eq('id', uid).single(),
+  const [privWithVersion, pub, roles] = await Promise.all([
+    sb
+      .from('perfis_privados')
+      .select('nome_completo, criado_em, aceitou_termos_em, versao_termos')
+      .eq('id', uid)
+      .single<PrivateRow & { versao_termos: string | null }>(),
     sb.from('perfis_publicos').select('nome_publico').eq('id', uid).single(),
     sb.from('usuario_papeis').select('papel'),
   ]);
+  // Coluna inexistente (42703) = migração 10 ainda não aplicada neste projeto.
+  const priv =
+    privWithVersion.error?.code === '42703'
+      ? await sb.from('perfis_privados').select('nome_completo, criado_em, aceitou_termos_em').eq('id', uid).single<PrivateRow>()
+      : privWithVersion;
   if (priv.error) fail(priv.error, 'Não foi possível carregar seu perfil.');
   if (pub.error) fail(pub.error, 'Não foi possível carregar seu perfil.');
   return {
@@ -43,6 +60,7 @@ export async function loadMyAccount(session: Session): Promise<MyAccount> {
     publicName: pub.data.nome_publico,
     createdAt: priv.data.criado_em,
     acceptedTermsAt: priv.data.aceitou_termos_em,
+    acceptedTermsVersion: 'versao_termos' in priv.data ? (priv.data.versao_termos as string | null) : undefined,
     roles: (roles.data ?? []).map((r) => r.papel as string),
   };
 }
@@ -68,12 +86,20 @@ export async function updateMyNames(userId: string, fullName: string, publicName
   if (a.error || b.error) fail(a.error ?? b.error, 'Não foi possível salvar. Tente novamente.');
 }
 
-export async function recordTermsAcceptance(userId: string) {
-  const { error } = await getSupabase()
-    .from('perfis_privados')
-    .update({ aceitou_termos_em: new Date().toISOString() })
-    .eq('id', userId);
+/**
+ * Registra no servidor o aceite da versão atual dos Termos e da Política
+ * (data e hora do servidor, versão e auditoria). A pessoa vem do token.
+ */
+export async function recordTermsAcceptance() {
+  const { error } = await getSupabase().rpc('aceitar_termos', { p_versao: TERMS_VERSION });
   if (error) fail(error, 'Não foi possível registrar o aceite dos termos.');
+}
+
+/** Cópia dos dados da própria pessoa (LGPD, art. 18), montada no servidor. */
+export async function exportMyData(): Promise<Record<string, unknown>> {
+  const { data, error } = await getSupabase().rpc('exportar_meus_dados');
+  if (error || !data) fail(error, 'Não foi possível gerar a cópia dos seus dados agora. Tente novamente.');
+  return data as Record<string, unknown>;
 }
 
 /**
@@ -100,9 +126,15 @@ export async function deleteMyAccount(
  * Chama a Edge Function "excluir-conta". Só funciona logo depois de confirmar a
  * identidade (senha, Google ou Apple): o servidor recusa logins com mais de 10 minutos.
  */
-export async function invokeAccountDeletion(): Promise<{ ok: true } | { ok: false; message: string }> {
+export async function invokeAccountDeletion(
+  appleAuthorizationCode?: string | null,
+): Promise<{ ok: true } | { ok: false; message: string }> {
   const sb = getSupabase();
-  const { error } = await sb.functions.invoke('excluir-conta', { method: 'POST' });
+  const { error } = await sb.functions.invoke('excluir-conta', {
+    method: 'POST',
+    // Código do login com a Apple feito agora: o servidor revoga o acesso na Apple.
+    body: appleAuthorizationCode ? { apple_authorization_code: appleAuthorizationCode } : {},
+  });
   if (error) {
     if (__DEV__) console.warn('[conta] exclusão', error.message);
     return { ok: false, message: 'Não foi possível excluir a conta agora. Tente novamente.' };
@@ -113,15 +145,15 @@ export async function invokeAccountDeletion(): Promise<{ ok: true } | { ok: fals
 }
 
 /**
- * Depois do login com Google ou Apple: o cadastro chega sem nome e sem o aceite dos
- * termos (o aviso "Ao continuar, você aceita..." fica na tela de entrada). Preenche o
- * que estiver faltando, sem nunca sobrescrever o que a pessoa já escolheu.
+ * Depois do login com Google ou Apple: o cadastro chega sem nome. Preenche o que estiver
+ * faltando, sem nunca sobrescrever o que a pessoa já escolheu. O aceite dos termos e a
+ * confirmação de idade são pedidos na tela "Termos e privacidade" (app/aceitar-termos).
  */
 export async function completeProfileAfterSocialLogin(session: Session, suggestedFullName: string) {
   const sb = getSupabase();
   const uid = session.user.id;
   const [priv, pub] = await Promise.all([
-    sb.from('perfis_privados').select('nome_completo, aceitou_termos_em').eq('id', uid).single(),
+    sb.from('perfis_privados').select('nome_completo').eq('id', uid).single(),
     sb.from('perfis_publicos').select('nome_publico').eq('id', uid).single(),
   ]);
   if (priv.error || pub.error) return;
@@ -129,11 +161,8 @@ export async function completeProfileAfterSocialLogin(session: Session, suggeste
   const name =
     suggestedFullName.trim().slice(0, NAME_LIMITS.fullMax) || fullNameFromMetadata(session.user.user_metadata);
   const tasks: PromiseLike<unknown>[] = [];
-  if (!priv.data.aceitou_termos_em || (!priv.data.nome_completo.trim() && name)) {
-    const changes: Record<string, string> = {};
-    if (!priv.data.aceitou_termos_em) changes.aceitou_termos_em = new Date().toISOString();
-    if (!priv.data.nome_completo.trim() && name) changes.nome_completo = name;
-    tasks.push(sb.from('perfis_privados').update(changes).eq('id', uid));
+  if (!priv.data.nome_completo.trim() && name) {
+    tasks.push(sb.from('perfis_privados').update({ nome_completo: name }).eq('id', uid));
   }
   const publicName = name ? publicNameFromFullName(name) : null;
   if (publicName && isPlaceholderPublicName(pub.data.nome_publico)) {

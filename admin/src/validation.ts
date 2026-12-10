@@ -272,6 +272,9 @@ export function move<T>(list: T[], index: number, delta: -1 | 1): T[] {
 /** Mensagem amigável a partir do erro do banco. */
 export function dbMessage(error: { message?: string; code?: string } | null): string {
   const m = error?.message ?? '';
+  if (m.includes('mfa_necessaria')) {
+    return 'Antes de exigir a verificação em duas etapas, cadastre e confirme o seu autenticador em "Minha segurança".';
+  }
   if (error?.code === '42501' || m.includes('permissao_negada')) return 'Você não tem permissão para esta ação.';
   if (m.startsWith('publicacao_invalida:')) return m.replace('publicacao_invalida: ', 'Não foi possível publicar: ') + '.';
   if (m.includes('receitas_slug_key') || (error?.code === '23505' && m.includes('slug'))) return 'Já existe uma receita com este endereço (slug).';

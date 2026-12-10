@@ -4,9 +4,9 @@ import { useEffect, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 
 import { POST_KIND_META } from '@/components/community/post-card';
-import { DemoNotice } from '@/components/ui/brand';
+import { LegalLink } from '@/components/legal/legal-link';
 import { FormMessage } from '@/components/ui/form';
-import { AppText, Button, Chip, Icon, Row, Screen } from '@/components/ui/primitives';
+import { AppText, Button, Card, Chip, Icon, Row, Screen } from '@/components/ui/primitives';
 import { LoadingState } from '@/components/ui/states';
 import type { PostKind } from '@/domain/models';
 import { useCommunityStatus } from '@/hooks/use-community-status';
@@ -217,7 +217,17 @@ export default function NewPostScreen() {
 
       {error ? <FormMessage tone="error" text={error} /> : null}
 
-      <DemoNotice text="Regras de convivência: respeito, nada de rosto ou dados pessoais de crianças (nome da escola, uniforme) e nenhum conteúdo comercial." />
+      <Card tone="warning" style={{ gap: spacing.xs }}>
+        <Row gap={spacing.sm} style={{ alignItems: 'center' }}>
+          <Icon name="shield-checkmark-outline" size={18} color={colors.textTitle} />
+          <AppText variant="bodyStrong">Antes de publicar</AppText>
+        </Row>
+        <AppText variant="caption" color={colors.textMuted}>
+          Mostre só a lancheira: nada de rosto de crianças, nome, escola ou uniforme. Sem ofensas, dados pessoais ou
+          propaganda. Conteúdo fora das <LegalLink doc="regras">Regras da comunidade</LegalLink> é removido e pode
+          levar à suspensão.
+        </AppText>
+      </Card>
     </Screen>
   );
 }

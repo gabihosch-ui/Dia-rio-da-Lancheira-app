@@ -13,14 +13,17 @@ import { colors, spacing } from '@/theme/tokens';
 export default function DeleteAccountScreen() {
   const { account, session } = useAuth();
   // Quem entrou só com Google ou Apple não tem senha: confirma pelo próprio provedor.
+  // Conta ligada à Apple, no iPhone, confirma sempre com a Apple: assim o servidor consegue
+  // revogar o "Entrar com a Apple" (exigência da App Store), mesmo que a conta também tenha senha.
   const providers = accountProviders(session?.user.app_metadata);
-  const socialOnly: SocialProvider | null = providers.includes('email')
-    ? null
-    : providers.includes('apple') && Platform.OS === 'ios'
+  const socialOnly: SocialProvider | null =
+    providers.includes('apple') && Platform.OS === 'ios'
       ? 'apple'
-      : providers.includes('google')
-        ? 'google'
-        : null;
+      : providers.includes('email')
+        ? null
+        : providers.includes('google')
+          ? 'google'
+          : null;
   const [password, setPassword] = useState('');
   const [understood, setUnderstood] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -32,7 +35,7 @@ export default function DeleteAccountScreen() {
       setLoading(true);
       setError(null);
       const re = await reauthenticateWithProvider(socialOnly, account.id);
-      const r = re.ok ? await invokeAccountDeletion() : re;
+      const r = re.ok ? await invokeAccountDeletion(re.appleAuthorizationCode) : re;
       setLoading(false);
       if (!r.ok) {
         if (!('cancelled' in r && r.cancelled)) setError(r.message);
@@ -84,10 +87,14 @@ export default function DeleteAccountScreen() {
         </Row>
         <View style={{ gap: spacing.xs }}>
           <AppText>Ao excluir sua conta, apagamos imediatamente:</AppText>
-          <AppText>• seu perfil (nome, nome público e e-mail de acesso);</AppText>
-          <AppText>• suas preferências e notificações;</AppText>
-          <AppText>• seus dados pessoais guardados no app.</AppText>
+          <AppText>• seu perfil (nome, nome público, e-mail de acesso e foto);</AppText>
+          <AppText>• favoritos, cardápios do Planejador, preferências e notificações;</AppText>
+          <AppText>• publicações, comentários, curtidas e fotos da comunidade.</AppText>
         </View>
+        <AppText variant="caption" color={colors.textMuted}>
+          Quer guardar uma cópia antes? Use Perfil › Baixar meus dados. Comprovantes de pagamento e registros de
+          segurança, sem ligação com você, ficam guardados pelo prazo da lei (veja a Política de privacidade).
+        </AppText>
         <AppText variant="caption" color={colors.textMuted}>
           Não é possível desfazer. Se você tiver uma assinatura, cancele-a também na App Store ou no Google Play: a
           exclusão da conta não cancela cobranças da loja.

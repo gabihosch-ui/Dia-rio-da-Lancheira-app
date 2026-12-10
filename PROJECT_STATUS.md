@@ -38,7 +38,8 @@ Legenda: ✅ Concluída e validada · 🟦 Implementada, não validada no servid
 | Autenticação | Login com Google | ✅ | testado no Android em 10/12/2026; tela de permissão do Google em "Testando" até existir a política de privacidade (`docs/LOGIN_SOCIAL.md`) |
 | Interface | Novo visual da tela de entrada | 🔶 | aprovado pela prévia em 10/12/2026; aplicado no código, falta conferir num celular de verdade |
 | Autenticação | Login com Apple (iPhone) | 🟦🔌 | código pronto; depende da conta Apple Developer e de build iOS |
-| Autenticação | MFA para administradores | ⬜ | obrigatório antes de produção |
+| Autenticação | MFA para administradores | 🟦 | painel pronto (Fase 7.1); falta aplicar a migração 10, cadastrar os autenticadores e ligar a exigência |
+| LGPD | Política, Termos, Regras, aceite com versão, Baixar meus dados, prazos de guarda | 🟦 | rascunhos aguardando advogado e dados do responsável; migração 10 a aplicar (`docs/LGPD.md`) |
 | Receitas | Catálogo, busca, filtros, favoritos, página da receita, dificuldade | 🟦 | |
 | Receitas | Dicas no fim da receita (balão amarelo), editáveis no painel | 🟦 | migração 9 validada localmente e aplicada no dev (10/12/2026) |
 | Vídeos | Envio pelo painel e player com token temporário (Cloudflare Stream) | 🟦🔌 | segredos `CLOUDFLARE_*` e publicação das funções |
@@ -57,6 +58,7 @@ Legenda: ✅ Concluída e validada · 🟦 Implementada, não validada no servid
 - Testes de integração (receitas, planejador, comunidade, assinaturas) escritos, mas nunca executados contra o dev.
 - Identificadores `br.com.diariodalancheira.app` provisórios: confirmar antes do primeiro build.
 - PDF do Planejador e link público de receita não implementados.
+- LGPD (10/12/2026): textos legais com campos `[PREENCHER]`, sem revisão jurídica e sem site publicado; registros de acesso de 6 meses (Marco Civil, art. 15) a decidir com o jurídico.
 
 ## Próxima etapa
 

@@ -224,3 +224,22 @@ export async function fetchSubscriber(
   if (!res.ok) throw new RevenueCatError(res.status);
   return (await res.json()) as RcSubscriberResponse;
 }
+
+/**
+ * Apaga a pessoa na RevenueCat (exclusão de conta / LGPD). 404 = já não existia: tudo certo.
+ * Não cancela a assinatura na loja: isso só a própria pessoa faz na App Store ou no Google Play.
+ * Docs: https://www.revenuecat.com/docs/api-v1#tag/customers/operation/delete-subscriber
+ */
+export async function deleteSubscriber(
+  appUserId: string,
+  secretKey: string,
+  fetchFn: typeof fetch = fetch,
+): Promise<'apagado' | 'inexistente'> {
+  const res = await fetchFn(`${REVENUECAT_API}/subscribers/${encodeURIComponent(appUserId)}`, {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${secretKey}`, Accept: 'application/json' },
+  });
+  if (res.status === 404) return 'inexistente';
+  if (!res.ok) throw new RevenueCatError(res.status);
+  return 'apagado';
+}

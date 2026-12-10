@@ -8,6 +8,7 @@ import * as AppleAuthentication from 'expo-apple-authentication';
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { LegalLink } from '@/components/legal/legal-link';
 import { FormMessage } from '@/components/ui/form';
 import { AppText, Button, Row } from '@/components/ui/primitives';
 import type { SocialProvider } from '@/lib/social-auth';
@@ -75,8 +76,8 @@ export function SocialSignInTerms() {
   if (!socialProviders.google && !socialProviders.apple) return null;
   return (
     <AppText variant="small" color={colors.textSubtle} align="center">
-      Ao continuar com Google ou Apple, você confirma que tem 18 anos ou mais e aceita os Termos de uso e a Política de
-      privacidade.
+      Ao continuar com Google ou Apple, você vai confirmar que tem 18 anos ou mais e aceitar os{' '}
+      <LegalLink doc="termos">Termos de uso</LegalLink> e a <LegalLink doc="privacidade">Política de privacidade</LegalLink>.
     </AppText>
   );
 }

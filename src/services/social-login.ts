@@ -21,7 +21,9 @@ import {
 import { getSupabase } from '@/lib/supabase';
 
 export type SocialFailure = { ok: false; cancelled: boolean; message: string };
-export type SocialResult = { ok: true; session: Session; suggestedFullName: string } | SocialFailure;
+export type SocialResult =
+  | { ok: true; session: Session; suggestedFullName: string; appleAuthorizationCode?: string | null }
+  | SocialFailure;
 
 const GENERIC = 'Não foi possível entrar agora. Tente novamente.';
 const cancelled: SocialFailure = { ok: false, cancelled: true, message: '' };
@@ -105,7 +107,7 @@ async function signInWithApple(): Promise<SocialResult> {
     credential.fullName?.givenName || credential.fullName?.familyName
       ? AppleAuthentication.formatFullName(credential.fullName)
       : '';
-  return { ok: true, session: data.session, suggestedFullName };
+  return { ok: true, session: data.session, suggestedFullName, appleAuthorizationCode: credential.authorizationCode };
 }
 
 export function signInWithProvider(provider: SocialProvider): Promise<SocialResult> {
@@ -119,7 +121,7 @@ export function signInWithProvider(provider: SocialProvider): Promise<SocialResu
 export async function reauthenticateWithProvider(
   provider: SocialProvider,
   expectedUserId: string,
-): Promise<{ ok: true } | SocialFailure> {
+): Promise<{ ok: true; appleAuthorizationCode?: string | null } | SocialFailure> {
   const sb = getSupabase();
   const wrongAccount: SocialFailure = {
     ok: false,
@@ -143,5 +145,6 @@ export async function reauthenticateWithProvider(
     await sb.auth.signOut({ scope: 'local' });
     return wrongAccount;
   }
-  return { ok: true };
+  // Usado pela exclusão de conta para revogar o acesso na Apple (exigência da App Store).
+  return { ok: true, appleAuthorizationCode: r.appleAuthorizationCode ?? null };
 }

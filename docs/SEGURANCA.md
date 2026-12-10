@@ -71,7 +71,8 @@ As contas de teste (`.env.test`) existem apenas no projeto de desenvolvimento.
 - **Escrita de receitas** só por funções `admin_*` (security definer com verificação de papel, validação e auditoria). Escrita direta nas tabelas está revogada.
 - **Vídeos:** o `provider_video_id` não é legível pelo app (privilégio por coluna). A Edge Function `video-token` valida o login, consulta o vídeo **como a própria pessoa** (RLS decide), limita a 30 pedidos/10 min por pessoa e pede ao Cloudflare um token assinado de 1 hora. Credenciais do Cloudflare ficam só como segredos da função. Sem credenciais, responde 503 — nunca devolve link público.
 - **Fotos:** só a equipe envia; o painel reduz e recodifica a imagem (remove EXIF/GPS); o bucket limita tipo e tamanho.
-- **Painel administrativo:** usa só a chave pública; cada ação é verificada no banco. Pendente: exigir MFA para admins (Supabase Auth MFA) antes de produção.
+- **Painel administrativo:** usa só a chave pública; cada ação é verificada no banco.
+- **Verificação em duas etapas da equipe (migração 10):** cada pessoa cadastra um autenticador (TOTP) em painel › Minha segurança. Com a chave `seguranca.mfa_equipe` ligada (painel › Configurações › Segurança), `private.tem_papel` só reconhece papéis em sessão `aal2`: sem o código, admin/editor/moderador viram usuários comuns no banco. Só uma sessão `aal2` liga a exigência. Emergência (autenticador perdido): desligar no SQL Editor com `update public.configuracoes_app set valor = 'false' where chave = 'seguranca.mfa_equipe';`.
 
 ### Testes de integração (executados contra o projeto dev)
 `tests/integration/receitas.test.ts` cobre: listagem de publicadas; bloqueio de conteúdo exclusivo; acesso por permissão de teste e revogação; bloqueio de rascunhos; favoritar, remover e isolamento; bloqueio de edição por usuário comum (funções, tabelas e storage); cadastro/edição/publicação pelo admin; validação de entradas; token de vídeo negado sem direito; vídeo indisponível.
@@ -89,3 +90,7 @@ Regras completas em `docs/COMUNIDADE.md`.
 - **Push**: o token do aparelho é da própria pessoa; a função `enviar-push` só aceita chamadas com o segredo do webhook (`PUSH_WEBHOOK_SECRET`) e não registra conteúdo nos logs.
 - Testes: `supabase/tests/validar-comunidade-pglite.mjs` (local) e `tests/integration/comunidade.test.ts` (dev) cobrem os cenários 1, 4, 5, 6, 8 e 10 na comunidade.
 
+
+## LGPD (Fase 7.1)
+
+Detalhes em `docs/LGPD.md`. Aceite dos termos com versão (`aceitar_termos`), exportação dos dados (`exportar_meus_dados`), prazos de guarda com limpeza diária (`private.limpar_registros_antigos` + `pg_cron`), exclusão que alcança RevenueCat e Apple. Validação local: `supabase/tests/validar-lgpd-pglite.mjs` (25 verificações).

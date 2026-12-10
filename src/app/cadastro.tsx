@@ -2,12 +2,13 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, View } from 'react-native';
 
+import { LegalLink } from '@/components/legal/legal-link';
 import { CheckboxField, Field, FormMessage } from '@/components/ui/form';
 import { AppText, Button, Card, Screen } from '@/components/ui/primitives';
 import { isValidEmail, validatePassword } from '@/lib/auth-errors';
 import { validateNames } from '@/services/account';
 import { useAuth } from '@/state/auth';
-import { colors, spacing } from '@/theme/tokens';
+import { spacing } from '@/theme/tokens';
 
 export default function SignUpScreen() {
   const { signUp } = useAuth();
@@ -97,12 +98,11 @@ export default function SignUpScreen() {
           <CheckboxField
             checked={acceptsTerms}
             onChange={setAcceptsTerms}
-            label="Aceito os Termos de uso e a Política de privacidade">
+            label="Li e aceito os Termos de uso, as Regras da comunidade e a Política de privacidade">
             <AppText>
-              Li e aceito os Termos de uso e a Política de privacidade.{' '}
-              <AppText variant="small" color={colors.textSubtle}>
-                (textos definitivos na Fase 7)
-              </AppText>
+              Li e aceito os <LegalLink doc="termos">Termos de uso</LegalLink>, as{' '}
+              <LegalLink doc="regras">Regras da comunidade</LegalLink> e a{' '}
+              <LegalLink doc="privacidade">Política de privacidade</LegalLink>.
             </AppText>
           </CheckboxField>
         </View>
