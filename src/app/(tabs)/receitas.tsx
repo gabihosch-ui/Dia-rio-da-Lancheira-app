@@ -9,6 +9,7 @@ import { EmptyState, ErrorState, LoadingState } from '@/components/ui/states';
 import { useAsync } from '@/hooks/use-async';
 import { useRecipeSearch } from '@/hooks/use-recipe-search';
 import { pickVisibleCategories } from '@/lib/recipe-categories';
+import { newShuffleSeed } from '@/lib/recipes';
 import { services } from '@/services';
 import { useLibrary } from '@/state/library';
 import { colors, layout, radius, spacing } from '@/theme/tokens';
@@ -24,6 +25,9 @@ export default function RecipesScreen() {
   const [freezableOnly, setFreezableOnly] = useState(false);
   const [quickOnly, setQuickOnly] = useState(false);
   const [favoritesOnly, setFavoritesOnly] = useState(params.favoritas === '1');
+  // Ordem embaralhada: sorteada ao abrir o app e de novo ao puxar a lista para atualizar.
+  // Fica a mesma enquanto a pessoa rola a lista ou mexe nos filtros.
+  const [shuffleSeed, setShuffleSeed] = useState(newShuffleSeed);
 
   // Parâmetros vindos de outras telas (busca da tela inicial, "Favoritas" do perfil).
   const [lastParams, setLastParams] = useState(params);
@@ -50,6 +54,7 @@ export default function RecipesScreen() {
     freezableOnly,
     quickOnly,
     favoritesOnly,
+    shuffleSeed,
   });
 
   function clearFilters() {
@@ -205,6 +210,7 @@ export default function RecipesScreen() {
           <RefreshControl
             refreshing={false}
             onRefresh={() => {
+              setShuffleSeed(newShuffleSeed());
               reload();
               refresh();
             }}

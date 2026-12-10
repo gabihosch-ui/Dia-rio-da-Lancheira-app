@@ -42,7 +42,8 @@ Pendências da Fase 1 que dependem de material da marca: logo, cores/fonte ofici
 - [x] Recuperação de senha: URLs de retorno `exp://**` (Expo Go) e `diariodalancheira://**` cadastradas no projeto dev.
   - [x] Link testado no celular (Expo Go) em 16/11/2026.
 - [x] Exclusão de conta imediata: Edge Function `excluir-conta` (login recente, auditoria, cascata) + migração 2. Publicada no dev e testada no celular.
-- [→] Login com Apple e Google: adiado para junto da Fase 3 (depende das contas de desenvolvedor Apple e Google).
+- [~] Login com Apple e Google (09/12/2026): código pronto (ver `docs/LOGIN_SOCIAL.md`). Google configurado e testado no Android em 10/12/2026 (tela de permissão em "Testando"); Apple aguarda a conta Apple Developer e um build de iOS.
+- [x] Novo visual da tela de entrada (10/12/2026), aprovado a partir da prévia: topo amarelo claro com a logo, cartão branco com Apple/Google primeiro, depois e-mail e senha, botão "Entrar" azul-marinho, "Criar conta" como link no rodapé e aviso legal uma vez só.
 - [x] Perfil real: leitura, edição de nomes, exclusão de conta.
 - [x] `npm run test:rls`: 27/27 aprovados em 16/11/2026 (isolamento + exclusão de conta) — duas contas de teste comuns e uma descartável por execução, no projeto dev ("Confirm email" desligado só no dev).
 - [x] Perfis privados/públicos, papéis administrativos, auditoria, estrutura de notificações.
@@ -89,8 +90,18 @@ Detalhes em `docs/VIDEOS.md`. Mesma conta Cloudflare da área de membros, token 
 | Painel: três informações — Preparo (tempo total), Dificuldade e Rendimento. O tempo total vai em `tempo_preparo_min` (forno/fogo = 0); receitas antigas mostram a soma | ✅ |
 | App: abaixo do título, Preparo · Dificuldade · Rendimento (Congelamento segue na seção própria) | ✅ |
 | Vídeos curtos verticais (9:16) no player do app | ✅ |
+| Migração 9 `20261214090000_receitas_dicas.sql` (não destrutiva): tabela `receita_dicas` (conteúdo protegido, como o congelamento) + `admin_definir_dicas` | ✅ escrita e validada localmente (PGlite, `supabase/tests/validar-dicas-pglite.mjs`, 17 verificações) · ✅ aplicada no dev em 10/12/2026 |
+| Painel: campo "Dicas" (uma por linha) no cadastro da receita | ✅ |
+| App: balão amarelo "Dicas" no fim da receita, só quando a equipe escreveu alguma | ✅ |
+| Tela de Receitas em ordem embaralhada (sorteada ao abrir o app e ao puxar para atualizar; estável ao rolar e filtrar). "Novas" da tela inicial, "Em destaque" e o Planejador seguem por data | ✅ (10/12/2026) |
 | Tela de Receitas: atalhos só Todas, Pães, Bolinhos, Salgados, Doces e Sem glúten; filtros só Favoritos e Congeláveis (nada apagado do banco) | ✅ |
 | Botões principais e secundários do app em azul-marinho da logo | ✅ |
+
+## Conteúdo: receitas do Curso de Pães Caseiros (10/12/2026)
+
+| Entrega | Status |
+|---|---|
+| 10 receitas do curso (texto do e-book; ingredientes e códigos dos vídeos lidos da área de membros, só leitura, com autorização do Victor) cadastradas como **rascunho** na categoria Pães, com título em maiúsculas, foto do e-book, vídeo, congelamento, dicas e dificuldade média — scripts `supabase/dados/20261210_receitas_curso_paes*.sql` | ✅ validado localmente (PGlite) · ✅ gravado no dev em 10/12/2026 · ⏳ revisar e publicar pelo painel |
 
 ## Painel administrativo — ampliação (dezembro/2026)
 
@@ -140,10 +151,12 @@ Detalhes em `docs/COMUNIDADE.md`. Decisão: ler o feed é livre para quem está 
 |---|---|
 | Migração 7 `20261212090000_comunidade.sql` (não destrutiva): publicações, fotos, comentários, curtidas, denúncias, bloqueios, aparelhos de push, limites, moderação, bucket privado | ✅ escrita e validada localmente (PGlite, 72 verificações, também junto com a migração do Planejador) · ⏳ aplicar no dev |
 | Função `comunidade-foto` (tipo real, tamanho, metadados, nome gerado no servidor) + `_shared/image-sanitize.ts` com testes | ✅ escrita · ⏳ publicar no dev |
-| Função `enviar-push` (Database Webhook → Expo) + `_shared/expo-push.ts` com testes | ✅ escrita · ⏳ publicar e criar o webhook |
+| Função `enviar-push` (Database Webhook → Expo) + `_shared/expo-push.ts` com testes | ✅ publicada no dev · ✅ webhook criado (10/12/2026) |
 | `excluir-conta` apaga as fotos da comunidade | ✅ escrita · ⏳ publicar no dev |
 | App: feed real com filtros e paginação, nova publicação com até 3 fotos, editar/excluir, comentários, curtidas, denúncia com motivo, bloqueio, perfil público, foto de perfil, lista de bloqueados | ✅ (modo demonstração continua funcionando sem .env) |
-| App: notificações reais (abrir publicação, marcar como lidas) e registro de push | ✅ · ⚠️ push real só no app de teste instalado (não no Expo Go Android) e após `eas init` |
+| App: notificações reais (abrir publicação, marcar como lidas) e registro de push | ✅ · ⚠️ push real só no app de teste instalado (não no Expo Go Android) |
+| Push no Android: Firebase `diario-da-lancheira`, `google-services.json` no app, chave FCM V1 enviada à Expo | ✅ 09/12/2026 |
+| Push de ponta a ponta no dev: segredo `PUSH_WEBHOOK_SECRET`, `enviar-push` publicada, Database Webhook (INSERT em `notificacoes`), aviso recebido no celular Android do Victor com o ícone da lancheira | ✅ 10/12/2026 |
 | Painel: Moderação (fila agrupada, ocultar/restaurar, procedente/improcedente, pausar pessoa), acesso para o papel `moderador` | ✅ |
 | Testes de integração `tests/integration/comunidade.test.ts` | ✅ escritos · ⏳ executar após aplicar no dev |
 

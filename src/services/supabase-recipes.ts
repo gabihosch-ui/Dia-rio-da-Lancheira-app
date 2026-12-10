@@ -14,7 +14,7 @@ import type {
   RecipeSummary,
   Unit,
 } from '@/domain/models';
-import { isDifficulty, normalizeSearch, plannerIngredientKey } from '@/lib/recipes';
+import { isDifficulty, normalizeSearch, parseTips, plannerIngredientKey, seededShuffle } from '@/lib/recipes';
 import { getSupabase } from '@/lib/supabase';
 
 import { RECIPES_PAGE_SIZE, ServiceError, type RecipeQuery, type RecipesService, type VideoTokenResult } from './types';
@@ -119,18 +119,46 @@ export const supabaseRecipes: RecipesService = {
       q.categoryId ? 'receita_categorias!inner(categoria_id)' : 'receita_categorias(categoria_id)',
       q.favoritesOnly ? 'receitas_favoritas!inner(receita_id)' : null,
     ].filter(Boolean);
-    let query = getSupabase()
-      .from('receitas')
-      .select(`${SUMMARY_COLUMNS}, ${joins.join(', ')}`)
-      .eq('status', 'publicada');
     const text = normalizeSearch(q.text ?? '');
-    if (text) query = query.ilike('busca', `%${text.replace(/[%_\\]/g, (m) => `\\${m}`)}%`);
-    if (q.categoryId) query = query.eq('receita_categorias.categoria_id', q.categoryId);
-    if (q.freezableOnly) query = query.eq('pode_congelar', true);
-    if (q.quickOnly) query = query.lte('tempo_total_min', 30);
+    /** Mesma consulta com os mesmos filtros; muda só o que é selecionado. */
+    const filtered = (columns: string) => {
+      let query = getSupabase()
+        .from('receitas')
+        .select(`${columns}, ${joins.join(', ')}`)
+        .eq('status', 'publicada');
+      if (text) query = query.ilike('busca', `%${text.replace(/[%_\\]/g, (m) => `\\${m}`)}%`);
+      if (q.categoryId) query = query.eq('receita_categorias.categoria_id', q.categoryId);
+      if (q.freezableOnly) query = query.eq('pode_congelar', true);
+      if (q.quickOnly) query = query.lte('tempo_total_min', 30);
+      return query;
+    };
     const from = page * RECIPES_PAGE_SIZE;
+
+    if (q.shuffleSeed != null) {
+      // Ordem embaralhada: busca só os IDs que passam nos filtros (consulta leve),
+      // embaralha com a semente e carrega os detalhes apenas da página pedida.
+      // Mesma semente = mesma ordem, então as páginas seguintes não repetem receitas.
+      const ids = await filtered('id').order('id').limit(1000);
+      if (ids.error) fail(ids.error);
+      const allIds = [...new Set((ids.data as unknown as { id: string }[]).map((r) => r.id))];
+      const pageIds = seededShuffle(allIds, q.shuffleSeed).slice(from, from + RECIPES_PAGE_SIZE);
+      if (pageIds.length === 0) return { items: [], hasMore: false };
+      const { data, error } = await getSupabase()
+        .from('receitas')
+        .select(`${SUMMARY_COLUMNS}, receita_categorias(categoria_id)`)
+        .eq('status', 'publicada')
+        .in('id', pageIds);
+      if (error) fail(error);
+      const byId = new Map((data as unknown as RecipeRow[]).map((r) => [r.id, r]));
+      const items = pageIds.flatMap((id) => {
+        const row = byId.get(id);
+        return row ? [toSummary(row)] : [];
+      });
+      return { items, hasMore: allIds.length > from + RECIPES_PAGE_SIZE };
+    }
+
     // Pede um a mais para saber se há próxima página.
-    const { data, error } = await query
+    const { data, error } = await filtered(SUMMARY_COLUMNS)
       .order('publicada_em', { ascending: false })
       .order('id')
       .range(from, from + RECIPES_PAGE_SIZE);
@@ -166,7 +194,7 @@ export const supabaseRecipes: RecipesService = {
       receita_categorias: { categoria_id: string; categorias_receita: CategoryJoin | null }[];
     };
 
-    const [access, ingredients, steps, freezing, video, difficulty] = await Promise.all([
+    const [access, ingredients, steps, freezing, video, difficulty, tips] = await Promise.all([
       myAccess(),
       sb
         .from('receita_ingredientes')
@@ -182,7 +210,10 @@ export const supabaseRecipes: RecipesService = {
       sb.from('receita_videos').select('status, duracao_segundos').eq('receita_id', id).maybeSingle(),
       // Coluna da migração 6, lida à parte: sem ela no banco, a receita abre do mesmo jeito.
       sb.from('receitas').select('dificuldade').eq('id', id).maybeSingle(),
+      // Dicas (migração 9), também à parte: sem a tabela no banco, a receita abre sem o balão.
+      sb.from('receita_dicas').select('texto').eq('receita_id', id).maybeSingle(),
     ]);
+    const tipsText = (tips.data as { texto?: unknown } | null)?.texto;
     const difficultyValue = (difficulty.data as { dificuldade?: unknown } | null)?.dificuldade;
     for (const r of [ingredients, steps, freezing, video])
       if (r.error) fail(r.error, 'Não foi possível abrir a receita.');
@@ -193,6 +224,8 @@ export const supabaseRecipes: RecipesService = {
       ...toSummary(row),
       difficulty: isDifficulty(difficultyValue) ? difficultyValue : undefined,
       description: row.descricao,
+      // O servidor só entrega as dicas a quem tem direito ao conteúdo.
+      tips: locked ? [] : parseTips(typeof tipsText === 'string' ? tipsText : null),
       categories: row.receita_categorias
         .map((rc) => rc.categorias_receita)
         .filter((c): c is NonNullable<typeof c> => !!c)

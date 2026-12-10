@@ -31,6 +31,7 @@ Convenções: `uuid` como PK, `created_at/updated_at`, FKs com `on delete` expl�
 | `receita_ingredientes` | ordem, nome, quantidade (>0), `unidade_id` (FK), observação | **conteúdo protegido** | funções `admin_*` |
 | `receita_passos` | ordem, texto | **conteúdo protegido** | funções `admin_*` |
 | `receita_congelamento` | prazo (dias), como embalar, como descongelar (sempre cadastrados pela equipe) | **conteúdo protegido** | funções `admin_*` |
+| `receita_dicas` | dicas da equipe, texto livre com uma dica por linha (até 1500 caracteres; migração 9) | **conteúdo protegido** | `admin_definir_dicas` |
 | `receita_videos` | provedor, `provider_video_id`, status (pendente/pronto/erro), duração | **conteúdo protegido**; `provider_video_id` nunca é exposto ao app | funções `admin_*` |
 | `receitas_favoritas` | (usuário, receita) único | só os próprios | só os próprios; só receitas publicadas |
 | `direitos_acesso` | usuário, tipo (`teste`/`assinatura`), validade, motivo, concedido por, revogado em | os próprios; admin todos | só `admin_conceder_acesso_teste` / `admin_revogar_acesso` |
