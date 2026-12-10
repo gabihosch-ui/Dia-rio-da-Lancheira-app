@@ -38,7 +38,7 @@ export default function SignInScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
         {/* Topo amarelo claro com a logo e a saudação. */}
-        <View style={[styles.hero, { paddingTop: insets.top + spacing.xl }]}>
+        <View style={[styles.hero, { paddingTop: insets.top + spacing.xxxl + spacing.lg }]}>
           <Logo width={220} />
           <View style={{ gap: spacing.xs, alignItems: 'center' }}>
             <AppText variant="title" align="center">
