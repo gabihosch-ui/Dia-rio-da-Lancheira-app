@@ -101,7 +101,7 @@ export interface RecipeDetail extends RecipeSummary {
   categories: RecipeCategory[];
   /** null = conteúdo bloqueado pelo servidor (sem direito de acesso). */
   content: RecipeContent | null;
-  /** Dicas existem só nos dados demonstrativos. */
+  /** Dicas da equipe (uma por item). Só vêm preenchidas para quem tem direito ao conteúdo. */
   tips?: string[];
 }
 

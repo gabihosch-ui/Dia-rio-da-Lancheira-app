@@ -66,7 +66,7 @@ Push (pode ficar para depois):
 
 1. Criar um segredo forte e guardá-lo **só** no Supabase: `npx.cmd supabase secrets set PUSH_WEBHOOK_SECRET=<texto-aleatório-longo>`.
 2. Supabase › Database › Webhooks › Create: tabela `public.notificacoes`, evento **Insert**, tipo **Supabase Edge Functions**, função `enviar-push`, cabeçalho `x-webhook-secret` com o mesmo valor.
-3. `npx.cmd eas-cli@latest init` para criar o projeto EAS (grava `extra.eas.projectId` no `app.json`).
+3. Projeto EAS (`extra.eas.projectId`) e Firebase já prontos: `google-services.json` na raiz e chave FCM V1 em expo.dev › Credentials › Android (feito em 09/12/2026). Mudou algo nativo? Gere um novo app de teste.
 4. Gerar o app de teste: `npx.cmd eas-cli@latest build --profile development --platform android`.
 5. Opcional: se ligar "enhanced push security" na Expo, `npx.cmd supabase secrets set EXPO_ACCESS_TOKEN=<token>`.
 

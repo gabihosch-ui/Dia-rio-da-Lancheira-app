@@ -93,3 +93,16 @@ describe('preparo (tempo total) e dificuldade', () => {
     expect(isDificuldade('facilimo')).toBe(false);
   });
 });
+
+describe('dicas da receita', () => {
+  it('começa vazio e aceita dicas curtas', () => {
+    expect(emptyForm().dicas).toBe('');
+    expect(validateRecipe({ ...valid(), dicas: 'Use forminhas de silicone.\nSirva frio.' }, true)).toEqual({});
+  });
+  it('recusa dicas longas demais', () => {
+    expect(validateRecipe({ ...valid(), dicas: 'a'.repeat(1501) }).dicas).toBeDefined();
+  });
+  it('não vão no pacote de admin_salvar_receita (são gravadas à parte)', () => {
+    expect('dicas' in toPayload({ ...valid(), dicas: 'x' })).toBe(false);
+  });
+});

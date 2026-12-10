@@ -9,9 +9,18 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { authErrorMessage } from '@/lib/auth-errors';
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase';
 import { disablePushForThisDevice } from '@/lib/push';
-import { loadMyAccount, recordTermsAcceptance, type MyAccount } from '@/services/account';
+import type { EnabledProviders, SocialProvider } from '@/lib/social-auth';
+import {
+  completeProfileAfterSocialLogin,
+  loadMyAccount,
+  recordTermsAcceptance,
+  type MyAccount,
+} from '@/services/account';
+import { loadEnabledProviders, signInWithProvider } from '@/services/social-login';
 
 type Result = { ok: true } | { ok: false; message: string };
+/** cancelled = a pessoa fechou a tela do Google/Apple: não mostrar erro. */
+type SocialSignInResult = { ok: true } | { ok: false; cancelled: boolean; message: string };
 type SignUpResult = { ok: true; needsEmailConfirmation: boolean } | { ok: false; message: string };
 
 interface AuthContextValue {
@@ -22,6 +31,9 @@ interface AuthContextValue {
   accountError: string | null;
   refreshAccount: () => Promise<void>;
   signIn: (email: string, password: string) => Promise<Result>;
+  /** Botões de login social disponíveis (ligados no Supabase e no aparelho). */
+  socialProviders: EnabledProviders;
+  signInWithSocial: (provider: SocialProvider) => Promise<SocialSignInResult>;
   signUp: (input: { email: string; password: string; fullName: string; publicName: string }) => Promise<SignUpResult>;
   requestPasswordReset: (email: string) => Promise<Result>;
   updatePassword: (password: string) => Promise<Result>;
@@ -35,6 +47,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(isSupabaseConfigured);
   const [account, setAccount] = useState<MyAccount | null>(null);
   const [accountError, setAccountError] = useState<string | null>(null);
+  const [socialProviders, setSocialProviders] = useState<EnabledProviders>({ google: false, apple: false });
+
+  useEffect(() => {
+    if (!isSupabaseConfigured) return;
+    void loadEnabledProviders().then(setSocialProviders);
+  }, []);
 
   useEffect(() => {
     if (!isSupabaseConfigured) return;
@@ -75,6 +93,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { error } = await getSupabase().auth.signInWithPassword({ email: email.trim(), password });
     return error ? { ok: false, message: authErrorMessage(error) } : { ok: true };
   }, []);
+
+  const signInWithSocial = useCallback(
+    async (provider: SocialProvider): Promise<SocialSignInResult> => {
+      const r = await signInWithProvider(provider);
+      if (!r.ok) return r;
+      try {
+        await completeProfileAfterSocialLogin(r.session, r.suggestedFullName);
+        await load(r.session);
+      } catch {
+        // O login já valeu; o nome pode ser ajustado depois em Editar perfil.
+      }
+      return { ok: true };
+    },
+    [load],
+  );
 
   const signUp = useCallback<AuthContextValue['signUp']>(async ({ email, password, fullName, publicName }) => {
     const { data, error } = await getSupabase().auth.signUp({
@@ -123,6 +156,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       accountError,
       refreshAccount,
       signIn,
+      socialProviders,
+      signInWithSocial,
       signUp,
       requestPasswordReset,
       updatePassword,
@@ -135,6 +170,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       accountError,
       refreshAccount,
       signIn,
+      socialProviders,
+      signInWithSocial,
       signUp,
       requestPasswordReset,
       updatePassword,

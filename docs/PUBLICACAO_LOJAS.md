@@ -18,6 +18,8 @@ Checklist preliminar — nada disso foi feito ainda.
 - [ ] Exclusão de conta dentro do app.
 - [ ] Conteúdo gerado por usuários: termos aceitos, filtro/moderação, denúncia, bloqueio, contato do responsável.
 - [ ] Login com Apple obrigatório se houver login social de terceiros no iOS.
+- [ ] Google Cloud: preencher página inicial e Política de privacidade no Branding e **publicar** a tela de permissão OAuth (hoje está em "Testando", só usuários de teste entram com o Google).
+- [ ] Tela do Google mostrar "Diário da Lancheira" em vez de `cffgnnbbyhfufnrkcybs.supabase.co`: (a) login nativo do Google (sem custo; precisa de cliente Android com SHA-1, cliente iOS e build novo) **ou** (b) domínio personalizado no Supabase, ex. `login.diariodalancheira.com.br` (plano pago + complemento de domínio). Em ambos, verificar a marca (nome e logo) na tela de permissão do Google. Ver `docs/LOGIN_SOCIAL.md`.
 - [ ] Classificação etária; público adulto.
 
 ## Testes

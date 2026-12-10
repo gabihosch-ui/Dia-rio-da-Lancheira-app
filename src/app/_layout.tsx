@@ -110,6 +110,9 @@ function RootNavigator() {
         <Stack.Screen name="recuperar-senha" options={{ title: 'Recuperar senha' }} />
       </Stack.Protected>
 
+      {/* Retorno do login com Google no Android: só fecha e volta para a tela anterior. */}
+      <Stack.Screen name="auth-retorno" options={{ headerShown: false, animation: 'none' }} />
+
       {/* Aberta pelo link do e-mail de recuperação, com ou sem sessão. */}
       <Stack.Screen name="redefinir-senha" options={{ title: 'Nova senha' }} />
     </Stack>

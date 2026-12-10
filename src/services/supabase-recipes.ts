@@ -14,7 +14,7 @@ import type {
   RecipeSummary,
   Unit,
 } from '@/domain/models';
-import { isDifficulty, normalizeSearch, plannerIngredientKey, seededShuffle } from '@/lib/recipes';
+import { isDifficulty, normalizeSearch, parseTips, plannerIngredientKey, seededShuffle } from '@/lib/recipes';
 import { getSupabase } from '@/lib/supabase';
 
 import { RECIPES_PAGE_SIZE, ServiceError, type RecipeQuery, type RecipesService, type VideoTokenResult } from './types';
@@ -194,7 +194,7 @@ export const supabaseRecipes: RecipesService = {
       receita_categorias: { categoria_id: string; categorias_receita: CategoryJoin | null }[];
     };
 
-    const [access, ingredients, steps, freezing, video, difficulty] = await Promise.all([
+    const [access, ingredients, steps, freezing, video, difficulty, tips] = await Promise.all([
       myAccess(),
       sb
         .from('receita_ingredientes')
@@ -210,7 +210,10 @@ export const supabaseRecipes: RecipesService = {
       sb.from('receita_videos').select('status, duracao_segundos').eq('receita_id', id).maybeSingle(),
       // Coluna da migração 6, lida à parte: sem ela no banco, a receita abre do mesmo jeito.
       sb.from('receitas').select('dificuldade').eq('id', id).maybeSingle(),
+      // Dicas (migração 9), também à parte: sem a tabela no banco, a receita abre sem o balão.
+      sb.from('receita_dicas').select('texto').eq('receita_id', id).maybeSingle(),
     ]);
+    const tipsText = (tips.data as { texto?: unknown } | null)?.texto;
     const difficultyValue = (difficulty.data as { dificuldade?: unknown } | null)?.dificuldade;
     for (const r of [ingredients, steps, freezing, video])
       if (r.error) fail(r.error, 'Não foi possível abrir a receita.');
@@ -221,6 +224,8 @@ export const supabaseRecipes: RecipesService = {
       ...toSummary(row),
       difficulty: isDifficulty(difficultyValue) ? difficultyValue : undefined,
       description: row.descricao,
+      // O servidor só entrega as dicas a quem tem direito ao conteúdo.
+      tips: locked ? [] : parseTips(typeof tipsText === 'string' ? tipsText : null),
       categories: row.receita_categorias
         .map((rc) => rc.categorias_receita)
         .filter((c): c is NonNullable<typeof c> => !!c)

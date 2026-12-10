@@ -263,16 +263,17 @@ function Content({ recipe: r, content, units }: { recipe: RecipeDetail; content:
         </Card>
       ) : null}
 
+      {/* Balão amarelo de dicas: fecha a receita, só aparece quando a equipe escreveu alguma. */}
       {r.tips?.length ? (
-        <Card tone="primary">
+        <Card tone="primary" style={{ gap: spacing.sm }}>
           <Row gap={spacing.sm}>
             <Icon name="bulb" size={20} color={colors.textTitle} />
             <AppText variant="bodyStrong" color={colors.textTitle}>
               Dicas
             </AppText>
           </Row>
-          {r.tips.map((t) => (
-            <AppText key={t}>• {t}</AppText>
+          {r.tips.map((t, idx) => (
+            <AppText key={`${idx}-${t}`}>• {t}</AppText>
           ))}
         </Card>
       ) : null}
