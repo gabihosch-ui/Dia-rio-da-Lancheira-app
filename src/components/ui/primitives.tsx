@@ -225,8 +225,9 @@ export function Button({
 }
 
 const buttonVariants: Record<ButtonVariant, { bg: string; fg: string; border: string }> = {
-  primary: { bg: colors.primary, fg: colors.textOnPrimary, border: colors.primary },
-  secondary: { bg: colors.secondary, fg: colors.textTitle, border: colors.secondary },
+  // Botões principais e secundários: azul-marinho da logo (pedido de 10/12/2026).
+  primary: { bg: colors.button, fg: colors.textOnButton, border: colors.button },
+  secondary: { bg: colors.button, fg: colors.textOnButton, border: colors.button },
   dark: { bg: colors.textTitle, fg: colors.textOnAccent, border: colors.textTitle },
   outline: { bg: colors.surface, fg: colors.textTitle, border: colors.borderStrong },
   ghost: { bg: 'transparent', fg: colors.accent, border: 'transparent' },

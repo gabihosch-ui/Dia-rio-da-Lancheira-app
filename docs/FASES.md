@@ -94,6 +94,8 @@ Detalhes em `docs/VIDEOS.md`. Mesma conta Cloudflare da área de membros, token 
 | Painel: campo "Dicas" (uma por linha) no cadastro da receita | ✅ |
 | App: balão amarelo "Dicas" no fim da receita, só quando a equipe escreveu alguma | ✅ |
 | Tela de Receitas em ordem embaralhada (sorteada ao abrir o app e ao puxar para atualizar; estável ao rolar e filtrar). "Novas" da tela inicial, "Em destaque" e o Planejador seguem por data | ✅ (10/12/2026) |
+| Tela de Receitas: atalhos só Todas, Pães, Bolinhos, Salgados, Doces e Sem glúten; filtros só Favoritos e Congeláveis (nada apagado do banco) | ✅ |
+| Botões principais e secundários do app em azul-marinho da logo | ✅ |
 
 ## Conteúdo: receitas do Curso de Pães Caseiros (10/12/2026)
 

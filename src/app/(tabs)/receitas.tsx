@@ -8,6 +8,7 @@ import { AppText, Button, Chip, Icon, IconButton, Row } from '@/components/ui/pr
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/states';
 import { useAsync } from '@/hooks/use-async';
 import { useRecipeSearch } from '@/hooks/use-recipe-search';
+import { pickVisibleCategories } from '@/lib/recipe-categories';
 import { newShuffleSeed } from '@/lib/recipes';
 import { services } from '@/services';
 import { useLibrary } from '@/state/library';
@@ -104,7 +105,7 @@ export default function RecipesScreen() {
         contentContainerStyle={{ gap: spacing.sm, paddingHorizontal: spacing.lg }}>
         <Chip label="Todas" selected={!categoryId} onPress={() => setCategoryId(null)} />
         {categories.status === 'success'
-          ? categories.data.map((c) => (
+          ? pickVisibleCategories(categories.data).map((c) => (
               <Chip
                 key={c.id}
                 label={c.name}
@@ -117,9 +118,8 @@ export default function RecipesScreen() {
       </ScrollView>
 
       <Row gap={spacing.sm} wrap>
-        <Chip label="Favoritas" emoji="❤️" selected={favoritesOnly} onPress={() => setFavoritesOnly((v) => !v)} />
-        <Chip label="Congela bem" emoji="❄️" selected={freezableOnly} onPress={() => setFreezableOnly((v) => !v)} />
-        <Chip label="Até 30 min" emoji="⏱️" selected={quickOnly} onPress={() => setQuickOnly((v) => !v)} />
+        <Chip label="Favoritos" emoji="❤️" selected={favoritesOnly} onPress={() => setFavoritesOnly((v) => !v)} />
+        <Chip label="Congeláveis" emoji="❄️" selected={freezableOnly} onPress={() => setFreezableOnly((v) => !v)} />
       </Row>
 
       {!hasFilters && featured.status === 'success' && featured.data.length > 0 ? (

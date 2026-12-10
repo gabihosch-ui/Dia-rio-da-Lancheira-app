@@ -3,7 +3,7 @@
  *
  * Cores oficiais extraídas da logo (assets/brand/logo.svg):
  *   azul-marinho #0D3056 · turquesa #4BE2F1 · rosa #FA99B6 · amarelo #F8AE14.
- * O amarelo é o destaque principal; botões usam amarelo, turquesa e marinho.
+ * O amarelo é o destaque principal (estrelas, ícones). Botões principais usam o azul-marinho.
  * As versões "Soft" são tons claros das mesmas cores, para fundos.
  * Nenhuma tela deve usar cores, tamanhos ou raios "soltos": sempre importar daqui.
  * Mesmas cores no painel: admin/src/styles.css.
@@ -50,10 +50,13 @@ export const colors = {
   textOnPrimary: palette.navy,
   textOnAccent: palette.white,
 
-  /** Botões principais e elementos importantes (amarelo da logo). */
+  /** Elementos de destaque: estrelas, ícones e marcadores (amarelo da logo). */
   primary: palette.yellow,
   primarySoft: palette.yellowSoft,
-  /** Botões secundários (turquesa da logo, texto marinho). */
+  /** Botões principais e secundários do app (azul-marinho da logo, texto branco). */
+  button: palette.navy,
+  textOnButton: palette.white,
+  /** Turquesa da logo: interruptores e detalhes. */
   secondary: palette.turquoise,
   secondarySoft: palette.turquoiseSoft,
   /** Interações em texto e seleção: links, aba ativa, itens marcados (marinho). */
