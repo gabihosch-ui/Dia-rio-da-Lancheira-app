@@ -2,7 +2,7 @@
 
 **Versão de 10 de dezembro de 2026.** Rascunho para revisão jurídica.
 
-Estes Termos regulam o uso do aplicativo Diário da Lancheira, oferecido por **[PREENCHER: razão social ou nome]**, **[PREENCHER: CNPJ ou CPF]**, com endereço em **[PREENCHER: endereço completo]** ("Diário da Lancheira", "nós"). Ao criar uma conta ou usar o aplicativo, você declara que leu e aceita estes Termos e a Política de Privacidade.
+Estes Termos regulam o uso do aplicativo Diário da Lancheira, oferecido por **Diário da Lancheira Ltda.**, **CNPJ 47.788.779/0001-15**, com endereço em **[PREENCHER: endereço completo]** ("Diário da Lancheira", "nós"). Ao criar uma conta ou usar o aplicativo, você declara que leu e aceita estes Termos e a Política de Privacidade.
 
 ## 1. O que é o Diário da Lancheira
 
@@ -71,10 +71,10 @@ Podemos atualizar estes Termos. Quando a mudança for relevante, avisaremos no a
 
 ## 12. Lei e foro
 
-Estes Termos seguem as leis do Brasil. Fica eleito o foro do domicílio do consumidor. Nos demais casos, fica eleito o foro da comarca de **[PREENCHER: cidade]**.
+Estes Termos seguem as leis do Brasil. Fica eleito o foro do domicílio do consumidor. Nos demais casos, fica eleito o foro da comarca de **Blumenau/SC**.
 
 [REVISÃO JURÍDICA: confirmar a cláusula de foro.]
 
 ## 13. Contato
 
-**[PREENCHER: e-mail de suporte]**
+**atendimento@diariodalancheira.com.br**

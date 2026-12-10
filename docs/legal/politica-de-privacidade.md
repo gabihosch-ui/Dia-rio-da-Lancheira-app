@@ -6,9 +6,9 @@ Esta política explica, em linguagem simples, quais dados o aplicativo Diário d
 
 ## 1. Quem é responsável pelos seus dados
 
-O controlador dos dados é **[PREENCHER: razão social ou nome]**, inscrito no **[PREENCHER: CNPJ ou CPF]**, com endereço em **[PREENCHER: endereço completo]** ("Diário da Lancheira", "nós").
+O controlador dos dados é **Diário da Lancheira Ltda.**, inscrita no **CNPJ 47.788.779/0001-15**, com endereço em **[PREENCHER: endereço completo]** ("Diário da Lancheira", "nós").
 
-Encarregado pelo tratamento de dados pessoais (DPO): **[PREENCHER: nome]**, pelo e-mail **[PREENCHER: e-mail de privacidade]**.
+Encarregado pelo tratamento de dados pessoais (DPO): **Gabriela de Lins Hosch Marconcini**, pelo e-mail **atendimento@diariodalancheira.com.br**.
 
 ## 2. Para quem é o aplicativo
 
@@ -55,7 +55,7 @@ O Diário da Lancheira é destinado a pessoas **com 18 anos ou mais**, principal
 - **Outras pessoas do app** veem apenas seu nome público, sua foto de perfil e o que você publica na comunidade. Seu e-mail e seu nome completo nunca aparecem para outras pessoas.
 - **Nossa equipe** (administração e moderação) acessa apenas o necessário para suporte, moderação e segurança. Toda ação administrativa fica registrada.
 - **Fornecedores que operam o serviço para nós** (operadores), apenas para as finalidades acima:
-  - **Supabase**: banco de dados, login e armazenamento das fotos. Servidores em [PREENCHER: região do Supabase].
+  - **Supabase**: banco de dados, login e armazenamento das fotos. Servidores em São Paulo, Brasil.
   - **Cloudflare**: hospedagem e exibição dos vídeos das receitas (recebe o endereço IP de quem assiste).
   - **RevenueCat**: controle das assinaturas compradas pelas lojas (recebe o identificador da sua conta e as compras).
   - **Apple e Google**: lojas de aplicativos, pagamento, login social e entrega de notificações (incluindo o Firebase Cloud Messaging no Android).
@@ -64,7 +64,7 @@ O Diário da Lancheira é destinado a pessoas **com 18 anos ou mais**, principal
 
 ## 6. Transferência internacional
 
-Alguns fornecedores guardam ou processam dados fora do Brasil, principalmente nos Estados Unidos. Nesses casos, adotamos as garantias previstas no art. 33 da LGPD, como cláusulas contratuais com os fornecedores. [REVISÃO JURÍDICA: confirmar o mecanismo adotado com cada fornecedor, conforme a Resolução CD/ANPD nº 19/2024.]
+O banco de dados principal fica no Brasil (São Paulo). Alguns fornecedores (Cloudflare, RevenueCat, Expo, Apple e Google) processam dados também fora do Brasil, principalmente nos Estados Unidos. Nesses casos, adotamos as garantias previstas no art. 33 da LGPD, como cláusulas contratuais com os fornecedores. [REVISÃO JURÍDICA: confirmar o mecanismo adotado com cada fornecedor, conforme a Resolução CD/ANPD nº 19/2024.]
 
 ## 7. Por quanto tempo guardamos
 
@@ -96,7 +96,7 @@ Pela LGPD (art. 18), você pode, a qualquer momento:
 - **Excluir a conta:** Perfil › Excluir minha conta. A exclusão é imediata e apaga seu perfil, favoritos, Planejador, publicações, comentários, curtidas e fotos.
 - **Notificações:** Perfil › Notificações, ou nos ajustes do celular.
 
-Você também pode escrever para **[PREENCHER: e-mail de privacidade]**. Respondemos em até 15 dias. Se não tiver mais acesso ao app, use a página de pedido de exclusão: **[PREENCHER: site]/excluir-conta**.
+Você também pode escrever para **atendimento@diariodalancheira.com.br**. Respondemos em até 15 dias. Se não tiver mais acesso ao app, use a página de pedido de exclusão: **app2.diariodalancheira.com.br/excluir-conta**.
 
 Importante: excluir a conta **não cancela** a assinatura na App Store ou no Google Play. Cancele também na loja para não ser cobrado.
 
@@ -118,4 +118,4 @@ Quando esta política mudar de forma relevante, avisaremos no aplicativo e pedir
 
 ## 11. Contato
 
-Dúvidas sobre privacidade: **[PREENCHER: e-mail de privacidade]**.
+Dúvidas sobre privacidade: **atendimento@diariodalancheira.com.br**.
