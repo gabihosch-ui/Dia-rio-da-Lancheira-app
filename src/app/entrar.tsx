@@ -1,17 +1,19 @@
 import { Link } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { SocialSignIn } from '@/components/auth/social-sign-in';
+import { SocialSignIn, SocialSignInTerms } from '@/components/auth/social-sign-in';
 import { Logo } from '@/components/ui/brand';
 import { Field, FormMessage } from '@/components/ui/form';
-import { AppText, Button, Screen } from '@/components/ui/primitives';
+import { AppText, Button, Row } from '@/components/ui/primitives';
 import { isValidEmail } from '@/lib/auth-errors';
 import { useAuth } from '@/state/auth';
-import { colors, spacing } from '@/theme/tokens';
+import { colors, layout, palette, radius, shadow, spacing } from '@/theme/tokens';
 
 export default function SignInScreen() {
   const { signIn } = useAuth();
+  const insets = useSafeAreaInsets();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -31,52 +33,101 @@ export default function SignInScreen() {
   }
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <Screen>
-        <View style={{ gap: spacing.lg, paddingTop: spacing.xl }}>
+    <KeyboardAvoidingView
+      style={{ flex: 1, backgroundColor: colors.background }}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+        {/* Topo amarelo claro com a logo e a saudação. */}
+        <View style={[styles.hero, { paddingTop: insets.top + spacing.xxxl + spacing.lg }]}>
           <Logo width={220} />
-          <AppText variant="display">Que bom ter você aqui!</AppText>
-          <AppText color={colors.textMuted}>Entre para acessar receitas, Planejador e comunidade.</AppText>
-        </View>
-
-        <View style={{ gap: spacing.lg }}>
-          <Field
-            label="E-mail"
-            value={email}
-            onChangeText={setEmail}
-            autoCapitalize="none"
-            keyboardType="email-address"
-            autoComplete="email"
-            textContentType="emailAddress"
-            placeholder="seu@email.com"
-          />
-          <Field
-            label="Senha"
-            value={password}
-            onChangeText={setPassword}
-            secure
-            autoComplete="current-password"
-            textContentType="password"
-            onSubmitEditing={submit}
-            returnKeyType="go"
-          />
-          {error ? <FormMessage tone="error" text={error} /> : null}
-          <Button label="Entrar" fullWidth loading={loading} onPress={submit} />
-          <Link href="/recuperar-senha" style={{ alignSelf: 'center', padding: spacing.sm }}>
-            <AppText variant="caption" color={colors.accent} style={{ fontWeight: '700' }}>
-              Esqueci minha senha
+          <View style={{ gap: spacing.xs, alignItems: 'center' }}>
+            <AppText variant="title" align="center">
+              Que bom ter você aqui!
             </AppText>
-          </Link>
-          <SocialSignIn />
+            <AppText variant="caption" color={colors.textMuted} align="center">
+              Receitas, planejamento, comunidade.
+            </AppText>
+          </View>
         </View>
 
-        <View style={{ gap: spacing.sm, alignItems: 'center' }}>
-          <AppText color={colors.textMuted}>Ainda não tem conta?</AppText>
-          <Link href="/cadastro" asChild>
-            <Button label="Criar conta" variant="secondary" fullWidth />
-          </Link>
+        <View style={styles.body}>
+          {/* Cartão branco: Apple/Google primeiro, depois e-mail e senha. */}
+          <View style={[styles.card, shadow.card]}>
+            <SocialSignIn />
+            <Field
+              label="E-mail"
+              value={email}
+              onChangeText={setEmail}
+              autoCapitalize="none"
+              keyboardType="email-address"
+              autoComplete="email"
+              textContentType="emailAddress"
+              placeholder="seu@email.com"
+            />
+            <View style={{ gap: spacing.xs }}>
+              <Field
+                label="Senha"
+                value={password}
+                onChangeText={setPassword}
+                secure
+                autoComplete="current-password"
+                textContentType="password"
+                onSubmitEditing={submit}
+                returnKeyType="go"
+              />
+              <Link href="/recuperar-senha" style={{ alignSelf: 'flex-end', paddingVertical: spacing.sm }}>
+                <AppText variant="caption" color={colors.accent} style={{ fontWeight: '700' }}>
+                  Esqueci minha senha
+                </AppText>
+              </Link>
+            </View>
+            {error ? <FormMessage tone="error" text={error} /> : null}
+            <Button label="Entrar" variant="dark" fullWidth loading={loading} onPress={submit} />
+          </View>
+
+          <Row gap={spacing.xs} style={{ justifyContent: 'center', flexWrap: 'wrap' }}>
+            <AppText color={colors.textMuted}>Ainda não tem conta?</AppText>
+            <Link href="/cadastro" style={{ paddingVertical: spacing.sm }}>
+              <AppText variant="bodyStrong" color={colors.accent} style={styles.createLink}>
+                Criar conta
+              </AppText>
+            </Link>
+          </Row>
+
+          <SocialSignInTerms />
         </View>
-      </Screen>
+      </ScrollView>
     </KeyboardAvoidingView>
   );
 }
+
+const styles = StyleSheet.create({
+  scroll: { flexGrow: 1, alignItems: 'center', paddingBottom: spacing.xxl },
+  hero: {
+    width: '100%',
+    alignItems: 'center',
+    gap: spacing.lg,
+    paddingHorizontal: spacing.xl,
+    paddingBottom: spacing.xxxl,
+    backgroundColor: colors.primarySoft,
+    borderBottomLeftRadius: radius.xl + spacing.md,
+    borderBottomRightRadius: radius.xl + spacing.md,
+  },
+  body: {
+    width: '100%',
+    maxWidth: layout.maxContentWidth,
+    paddingHorizontal: spacing.lg,
+    gap: spacing.md,
+    marginTop: -spacing.xl,
+  },
+  card: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.xl,
+    padding: spacing.lg,
+    gap: spacing.md,
+  },
+  createLink: {
+    borderBottomWidth: 3,
+    borderBottomColor: palette.pink,
+  },
+});
