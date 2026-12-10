@@ -37,7 +37,7 @@ Legenda: ✅ Concluída e validada · 🟦 Implementada, não validada no servid
 | Autenticação | Login com Apple e Google | ⬜🔌 | depende das contas Apple Developer e Google |
 | Autenticação | MFA para administradores | ⬜ | obrigatório antes de produção |
 | Receitas | Catálogo, busca, filtros, favoritos, página da receita, dificuldade | 🟦 | |
-| Receitas | Dicas no fim da receita (balão amarelo), editáveis no painel | 🟦 | migração 9 escrita e validada localmente; ⏳ aplicar no dev |
+| Receitas | Dicas no fim da receita (balão amarelo), editáveis no painel | 🟦 | migração 9 validada localmente e aplicada no dev (10/12/2026) |
 | Vídeos | Envio pelo painel e player com token temporário (Cloudflare Stream) | 🟦🔌 | segredos `CLOUDFLARE_*` e publicação das funções |
 | Planejador | 6 etapas, semanas salvas na conta, lista de compras, compartilhar texto, aba no painel | 🟦 | PDF não implementado |
 | Comunidade | Feed, fotos, comentários, curtidas, denúncias, bloqueios, perfil público, foto de perfil | 🟦 | |
