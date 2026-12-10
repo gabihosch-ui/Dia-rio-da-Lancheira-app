@@ -18,6 +18,7 @@ Checklist preliminar — nada disso foi feito ainda.
 - [ ] Exclusão de conta dentro do app.
 - [ ] Conteúdo gerado por usuários: termos aceitos, filtro/moderação, denúncia, bloqueio, contato do responsável.
 - [ ] Login com Apple obrigatório se houver login social de terceiros no iOS.
+- [ ] Google Cloud: preencher página inicial e Política de privacidade no Branding e **publicar** a tela de permissão OAuth (hoje está em "Testando", só usuários de teste entram com o Google).
 - [ ] Classificação etária; público adulto.
 
 ## Testes

@@ -29,6 +29,8 @@ Situação em 09/12/2026: **código pronto** no app. Os botões aparecem sozinho
 5. Conferir em **Authentication › URL Configuration › Redirect URLs** que já existem `diariodalancheira://**` e `exp://**` (cadastrados na Fase 2).
 6. Abrir o app: o botão **Continuar com Google** aparece na tela de entrada.
 
+Situação em 10/12/2026: cliente "Supabase" (Aplicativo da Web) criado no projeto Google Cloud/Firebase `diario-da-lancheira`, com o redirecionamento acima. A tela de permissão ficou em **"Testando"**: o Google só libera "Publicar app" depois que o Branding tiver a **URL da página inicial** e a **URL da Política de privacidade**. Enquanto isso, só os e-mails cadastrados em **Público-alvo › Usuários de teste** (até 100) conseguem entrar com o Google. **Antes de publicar o app nas lojas:** preencher essas duas URLs e publicar a tela de permissão (ver `docs/PUBLICACAO_LOJAS.md`).
+
 Observação: na tela do Google aparece "continuar para cffgnnbbyhfufnrkcybs.supabase.co". Para mostrar um endereço próprio será preciso domínio personalizado no Supabase (plano pago) ou o login nativo do Google (mais configuração: cliente Android com SHA-1 e cliente iOS). Fica para antes da publicação.
 
 ## Passo a passo — Apple (quando houver a conta Apple Developer)
