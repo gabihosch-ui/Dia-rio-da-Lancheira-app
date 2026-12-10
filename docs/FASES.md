@@ -171,8 +171,8 @@ Detalhes em `docs/LGPD.md`.
 |---|---|
 | Rascunhos da Política de Privacidade, Termos de Uso e Regras da Comunidade (`docs/legal/`) | ✅ escritos · ⏳ revisão jurídica e dados `[PREENCHER]` |
 | Textos dentro do app (cadastro, login social, Perfil, Nova publicação) e páginas para o site (`site-legal/`) | ✅ · ⏳ publicar o site |
-| Migração 10 `20261215090000_lgpd.sql` (não destrutiva): versão do aceite, `exportar_meus_dados`, prazos de guarda + `pg_cron`, MFA da equipe | ✅ validada localmente (PGlite, 25 verificações; as outras 6 validações continuam passando) · ⏳ aplicar no dev (com autorização) |
+| Migração 10 `20261215090000_lgpd.sql` (não destrutiva): versão do aceite, `exportar_meus_dados`, prazos de guarda + `pg_cron`, MFA da equipe | ✅ validada localmente (PGlite, 25 verificações; as outras 6 validações continuam passando) · ✅ aplicada no dev em 10/12/2026 (job `lgpd-limpeza-diaria` agendado; MFA desligada) |
 | Tela de aceite (idade + termos) para login social, contas antigas e nova versão dos termos | ✅ |
 | Perfil › Baixar meus dados | ✅ (depende da migração 10) |
-| Exclusão de conta: apaga na RevenueCat e revoga a Apple (`_shared/apple-revoke.ts`, 6 testes) | ✅ escrita · ⏳ publicar `excluir-conta` · 🔌 segredos `APPLE_*` |
+| Exclusão de conta: apaga na RevenueCat e revoga a Apple (`_shared/apple-revoke.ts`, 6 testes) | ✅ `excluir-conta` publicada no dev (10/12/2026) · 🔌 segredos `APPLE_*` |
 | Painel: verificação em duas etapas (Minha segurança, código na entrada, exigência pela equipe) | ✅ · ⏳ cadastrar autenticadores e ligar a exigência |
