@@ -2,6 +2,7 @@ import { Link } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, View } from 'react-native';
 
+import { SocialSignIn } from '@/components/auth/social-sign-in';
 import { Logo } from '@/components/ui/brand';
 import { Field, FormMessage } from '@/components/ui/form';
 import { AppText, Button, Screen } from '@/components/ui/primitives';
@@ -66,6 +67,7 @@ export default function SignInScreen() {
               Esqueci minha senha
             </AppText>
           </Link>
+          <SocialSignIn />
         </View>
 
         <View style={{ gap: spacing.sm, alignItems: 'center' }}>
