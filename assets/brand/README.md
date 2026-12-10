@@ -12,5 +12,4 @@ Cores: marinho `#0D3056` · turquesa `#4BE2F1` · rosa `#FA99B6` · amarelo `#F8
 - `lancheira-original.png` — arte enviada; `lancheira.png` — recorte com fundo transparente.
 - Ícone do app: lancheira sobre o amarelo da arte (`#FCDF97`) (`assets/images/icon.png` e ícone adaptativo do Android; o monocromático é a silhueta).
 - Ícone dos avisos no Android: silhueta branca da lancheira (`assets/images/notification-icon.png`).
-- Tela de abertura: lancheira sobre o fundo creme `#FFFBF4`.
-- A logo escrita (`logo.svg`/`logo.png`) continua dentro das telas do app.
+- Tela de abertura e telas do app: continuam com a logo escrita (`logo.svg`/`logo.png`) sobre o creme `#FFFBF4`.
