@@ -90,6 +90,12 @@ Detalhes em `docs/VIDEOS.md`. Mesma conta Cloudflare da área de membros, token 
 | App: abaixo do título, Preparo · Dificuldade · Rendimento (Congelamento segue na seção própria) | ✅ |
 | Vídeos curtos verticais (9:16) no player do app | ✅ |
 
+## Conteúdo: receitas do Curso de Pães Caseiros (10/12/2026)
+
+| Entrega | Status |
+|---|---|
+| 10 receitas do curso (texto do e-book; ingredientes e códigos dos vídeos lidos da área de membros, só leitura, com autorização do Victor) cadastradas como **rascunho** na categoria Pães, com vídeo, congelamento, dicas e dificuldade média — script `supabase/dados/20261210_receitas_curso_paes.sql` | ✅ validado localmente (PGlite) · ✅ gravado no dev em 10/12/2026 · ⏳ revisar e publicar pelo painel |
+
 ## Painel administrativo — ampliação (dezembro/2026)
 
 Formato escolhido: ampliar o painel web `admin/` (não há telas de administração dentro do app).
