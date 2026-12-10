@@ -89,6 +89,8 @@ Detalhes em `docs/VIDEOS.md`. Mesma conta Cloudflare da área de membros, token 
 | Painel: três informações — Preparo (tempo total), Dificuldade e Rendimento. O tempo total vai em `tempo_preparo_min` (forno/fogo = 0); receitas antigas mostram a soma | ✅ |
 | App: abaixo do título, Preparo · Dificuldade · Rendimento (Congelamento segue na seção própria) | ✅ |
 | Vídeos curtos verticais (9:16) no player do app | ✅ |
+| Tela de Receitas: atalhos só Todas, Pães, Bolinhos, Salgados, Doces e Sem glúten; filtros só Favoritos e Congeláveis (nada apagado do banco) | ✅ |
+| Botões principais e secundários do app em azul-marinho da logo | ✅ |
 
 ## Painel administrativo — ampliação (dezembro/2026)
 

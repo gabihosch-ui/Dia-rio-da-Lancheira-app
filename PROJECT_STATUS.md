@@ -8,7 +8,8 @@ Histórico anterior: `RECOVERY_REPORT.md` (recuperação de 26/11/2026).
 - **Fase 1** (protótipo navegável): concluída e aprovada (16/11/2026).
 - **Fase 2** (backend, autenticação e segurança): concluída, exceto login com Apple/Google (adiado).
 - **Fase 3** (biblioteca de receitas) + painel administrativo ampliado + vídeos no Cloudflare Stream + dificuldade da receita: código pronto.
-- **Marca**: logo vetorizada, cores oficiais, ícone e splash no app e no painel.
+- **Marca**: logo vetorizada, cores oficiais, ícone e splash no app e no painel. Botões do app em azul-marinho (10/12/2026).
+- **Tela de Receitas** (10/12/2026): atalhos Todas, Pães, Bolinhos, Salgados, Doces e Sem glúten; filtros Favoritos e Congeláveis. As categorias Lancheiras e Congelamento continuam no banco e no painel, só não aparecem como atalho.
 - **Fase 4** (Planejador salvo na conta), **Fase 6** (Comunidade e moderação) e **Fase 5** (assinatura R$ 24,90 pela RevenueCat): código pronto e validado localmente.
 - Nada disso está na `master` ainda: está tudo na branch de integração `claude/project-thread-kmp6ld`, aguardando aprovação.
 
