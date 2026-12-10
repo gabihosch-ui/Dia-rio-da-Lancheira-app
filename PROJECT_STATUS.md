@@ -47,6 +47,7 @@ Legenda: ✅ Concluída e validada · 🟦 Implementada, não validada no servid
 | Notificações | Lista real, marcar como lidas, push | ✅ | push testado no Android em 10/12/2026 (Firebase, EAS, webhook `enviar-push` no dev); iOS depende da conta Apple |
 | Assinatura | Compra/restauração pela RevenueCat, estados vindos do servidor, aba no painel | ✅🔌 | testada de ponta a ponta com a loja de testes da RevenueCat (09/12/2026); faltam os produtos reais nas lojas (contas Apple/Google) |
 | Administração | Início, receitas, categorias, planejador, acessos, equipe, notificações, configurações, auditoria, moderação, assinaturas | 🟦 | |
+| Conteúdo | 10 receitas do Curso de Pães Caseiros (com vídeo) no dev | 🟦 | gravadas como rascunho em 10/12/2026; falta revisar e publicar no painel |
 | Publicação | EAS, lojas, políticas | ⬜ | `docs/PUBLICACAO_LOJAS.md` |
 
 ## Problemas conhecidos
