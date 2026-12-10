@@ -43,6 +43,7 @@ Pendências da Fase 1 que dependem de material da marca: logo, cores/fonte ofici
   - [x] Link testado no celular (Expo Go) em 16/11/2026.
 - [x] Exclusão de conta imediata: Edge Function `excluir-conta` (login recente, auditoria, cascata) + migração 2. Publicada no dev e testada no celular.
 - [~] Login com Apple e Google (09/12/2026): código pronto (ver `docs/LOGIN_SOCIAL.md`). Google configurado e testado no Android em 10/12/2026 (tela de permissão em "Testando"); Apple aguarda a conta Apple Developer e um build de iOS.
+- [x] Novo visual da tela de entrada (10/12/2026), aprovado a partir da prévia: topo amarelo claro com a logo, cartão branco com Apple/Google primeiro, depois e-mail e senha, botão "Entrar" azul-marinho, "Criar conta" como link no rodapé e aviso legal uma vez só.
 - [x] Perfil real: leitura, edição de nomes, exclusão de conta.
 - [x] `npm run test:rls`: 27/27 aprovados em 16/11/2026 (isolamento + exclusão de conta) — duas contas de teste comuns e uma descartável por execução, no projeto dev ("Confirm email" desligado só no dev).
 - [x] Perfis privados/públicos, papéis administrativos, auditoria, estrutura de notificações.

@@ -1,6 +1,8 @@
 /**
- * Botões "Continuar com Google" e "Continuar com Apple" da tela de entrada.
+ * Botões "Continuar com Apple" e "Continuar com Google" da tela de entrada.
  * Só aparecem quando o provedor está ligado no Supabase (e, no caso da Apple, no iPhone).
+ * Ficam no topo do cartão de login, seguidos do divisor "ou entre com seu e-mail".
+ * O aviso legal fica separado (SocialSignInTerms), no rodapé da tela.
  */
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { useState } from 'react';
@@ -30,15 +32,7 @@ export function SocialSignIn() {
   }
 
   return (
-    <View style={{ gap: spacing.md }}>
-      <Row gap={spacing.sm} style={{ alignItems: 'center' }}>
-        <View style={{ flex: 1, height: 1, backgroundColor: colors.border }} />
-        <AppText variant="caption" color={colors.textMuted}>
-          ou
-        </AppText>
-        <View style={{ flex: 1, height: 1, backgroundColor: colors.border }} />
-      </Row>
-
+    <View style={{ gap: spacing.sm }}>
       {socialProviders.apple ? (
         // Botão oficial da Apple (exigência das regras da App Store).
         <AppleAuthentication.AppleAuthenticationButton
@@ -64,10 +58,25 @@ export function SocialSignIn() {
 
       {error ? <FormMessage tone="error" text={error} /> : null}
 
-      <AppText variant="small" color={colors.textMuted} align="center">
-        Ao continuar com Google ou Apple, você confirma que tem 18 anos ou mais e aceita os Termos de uso e a Política
-        de privacidade.
-      </AppText>
+      <Row gap={spacing.sm} style={{ alignItems: 'center', marginTop: spacing.sm }}>
+        <View style={{ flex: 1, height: 1, backgroundColor: colors.border }} />
+        <AppText variant="caption" color={colors.textMuted}>
+          ou entre com seu e-mail
+        </AppText>
+        <View style={{ flex: 1, height: 1, backgroundColor: colors.border }} />
+      </Row>
     </View>
+  );
+}
+
+/** Aviso legal do login com Google/Apple, exibido uma vez no rodapé da tela de entrada. */
+export function SocialSignInTerms() {
+  const { socialProviders } = useAuth();
+  if (!socialProviders.google && !socialProviders.apple) return null;
+  return (
+    <AppText variant="small" color={colors.textSubtle} align="center">
+      Ao continuar com Google ou Apple, você confirma que tem 18 anos ou mais e aceita os Termos de uso e a Política de
+      privacidade.
+    </AppText>
   );
 }
