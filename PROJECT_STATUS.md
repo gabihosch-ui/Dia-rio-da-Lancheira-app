@@ -34,7 +34,7 @@ Legenda: ✅ Concluída e validada · 🟦 Implementada, não validada no servid
 | Arquitetura | Expo SDK 58, Expo Router, TS strict, camada de serviços (Supabase ou demonstração) | ✅ | |
 | Interface | Marca oficial (logo, cores, ícone, splash) | ✅ | |
 | Autenticação | E-mail, sessão segura, recuperação de senha, exclusão de conta | ✅ | testado no celular (Fase 2) |
-| Autenticação | Login com Google | 🟦🔌 | código pronto; falta o cliente OAuth no Google Cloud e ligar no Supabase (`docs/LOGIN_SOCIAL.md`) |
+| Autenticação | Login com Google | ✅ | testado no Android em 10/12/2026; tela de permissão do Google em "Testando" até existir a política de privacidade (`docs/LOGIN_SOCIAL.md`) |
 | Autenticação | Login com Apple (iPhone) | 🟦🔌 | código pronto; depende da conta Apple Developer e de build iOS |
 | Autenticação | MFA para administradores | ⬜ | obrigatório antes de produção |
 | Receitas | Catálogo, busca, filtros, favoritos, página da receita, dificuldade | 🟦 | |
