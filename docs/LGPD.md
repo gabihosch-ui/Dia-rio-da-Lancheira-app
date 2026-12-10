@@ -77,7 +77,7 @@ Roda todo dia às 03:30 UTC pelo `pg_cron` (agendado pela própria migração qu
 
 - **Jurídico**: revisar os três textos, bases legais, transferência internacional (art. 33 / Res. ANPD 19/2024), cláusula de foro, direito de arrependimento nas compras pelas lojas, prazos de guarda.
 - **Marco Civil, art. 15 (registros de acesso por 6 meses)**: os logs do Supabase Auth guardam IP por pouco tempo (depende do plano). Decidir com o jurídico se é preciso uma tabela própria de registros de acesso (IP + data/hora) com retenção de 6 meses.
-- **Dados do controlador**: preenchidos em 10/12/2026 (Diário da Lancheira Ltda., CNPJ 47.788.779/0001-15; encarregada Gabriela de Lins Hosch Marconcini; atendimento@diariodalancheira.com.br; foro Blumenau/SC; Supabase em São Paulo). Falta confirmar o endereço a publicar.
+- **Dados do controlador**: preenchidos em 10/12/2026 (Diário da Lancheira Ltda., CNPJ 47.788.779/0001-15; encarregada Gabriela de Lins Hosch Marconcini; atendimento@diariodalancheira.com.br; foro Blumenau/SC; Supabase em São Paulo). Endereço confirmado pelo Victor: Rua José Deeke, 1596, apto 306, Blumenau/SC.
 - **Publicar `site-legal/`** e configurar os links (painel, lojas, Google).
 - **Revogação da Apple**: segredos `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY` (conteúdo do .p8 da chave "Sign in with Apple") e `APPLE_CLIENT_ID` (bundle ID) na função `excluir-conta`, quando houver conta Apple Developer. Só revoga quando a pessoa confirma com a Apple no iPhone (o app faz isso automaticamente para contas com Apple).
 - **Produção**: ligar "Confirm email" no Auth; ligar "Exigir verificação em duas etapas da equipe" no painel depois de cada pessoa da equipe cadastrar o autenticador.

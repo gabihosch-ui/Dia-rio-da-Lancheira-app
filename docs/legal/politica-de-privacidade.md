@@ -6,7 +6,7 @@ Esta política explica, em linguagem simples, quais dados o aplicativo Diário d
 
 ## 1. Quem é responsável pelos seus dados
 
-O controlador dos dados é **Diário da Lancheira Ltda.**, inscrita no **CNPJ 47.788.779/0001-15**, com endereço em **[PREENCHER: endereço completo]** ("Diário da Lancheira", "nós").
+O controlador dos dados é **Diário da Lancheira Ltda.**, inscrita no **CNPJ 47.788.779/0001-15**, com endereço em **Rua José Deeke, 1596, apto 306, bairro do Salto, Blumenau/SC, CEP 89031-577** ("Diário da Lancheira", "nós").
 
 Encarregado pelo tratamento de dados pessoais (DPO): **Gabriela de Lins Hosch Marconcini**, pelo e-mail **atendimento@diariodalancheira.com.br**.
 

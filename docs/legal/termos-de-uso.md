@@ -2,7 +2,7 @@
 
 **Versão de 10 de dezembro de 2026.** Rascunho para revisão jurídica.
 
-Estes Termos regulam o uso do aplicativo Diário da Lancheira, oferecido por **Diário da Lancheira Ltda.**, **CNPJ 47.788.779/0001-15**, com endereço em **[PREENCHER: endereço completo]** ("Diário da Lancheira", "nós"). Ao criar uma conta ou usar o aplicativo, você declara que leu e aceita estes Termos e a Política de Privacidade.
+Estes Termos regulam o uso do aplicativo Diário da Lancheira, oferecido por **Diário da Lancheira Ltda.**, **CNPJ 47.788.779/0001-15**, com endereço em **Rua José Deeke, 1596, apto 306, bairro do Salto, Blumenau/SC, CEP 89031-577** ("Diário da Lancheira", "nós"). Ao criar uma conta ou usar o aplicativo, você declara que leu e aceita estes Termos e a Política de Privacidade.
 
 ## 1. O que é o Diário da Lancheira
 
