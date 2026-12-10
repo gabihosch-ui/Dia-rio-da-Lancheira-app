@@ -86,6 +86,11 @@ export async function enablePush(ask: boolean): Promise<'enabled' | 'denied' | E
   return 'enabled';
 }
 
+/** Este aparelho já está registrado para receber avisos nesta sessão do app? */
+export function pushEnabledHere(): boolean {
+  return currentToken !== null;
+}
+
 /** Ao sair da conta: o aparelho deixa de receber avisos desta conta. */
 export async function disablePushForThisDevice() {
   if (!currentToken) return;

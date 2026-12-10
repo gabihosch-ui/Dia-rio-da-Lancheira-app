@@ -7,7 +7,7 @@ import { EmptyState, ErrorState, LoadingState } from '@/components/ui/states';
 import { useAsync } from '@/hooks/use-async';
 import { formatRelative } from '@/lib/format';
 import { notify } from '@/lib/notify';
-import { enablePush, PUSH_SUPPORT_MESSAGE, pushSupport } from '@/lib/push';
+import { enablePush, PUSH_SUPPORT_MESSAGE, pushEnabledHere, pushSupport } from '@/lib/push';
 import { services } from '@/services';
 import { colors, spacing } from '@/theme/tokens';
 
@@ -23,7 +23,7 @@ const ICON: Record<string, IconName> = {
 
 export default function NotificationsScreen() {
   const list = useAsync(() => services.notifications.list(), []);
-  const [pushState, setPushState] = useState<'idle' | 'busy' | 'on'>('idle');
+  const [pushState, setPushState] = useState<'idle' | 'busy' | 'on'>(() => (pushEnabledHere() ? 'on' : 'idle'));
 
   // Abrir a tela marca as notificações como lidas (o destaque some na próxima visita).
   const loaded = list.status === 'success';
