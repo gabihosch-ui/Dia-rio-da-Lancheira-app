@@ -1,6 +1,6 @@
 import type { Unit } from '@/domain/models';
 
-import { formatDuration, formatIngredient, formatMinutes, normalizeSearch } from './recipes';
+import { formatDuration, formatIngredient, formatMinutes, normalizeSearch, seededShuffle } from './recipes';
 
 const units: Unit[] = [
   { id: 'unidade', abbreviation: 'un.', singular: 'unidade', plural: 'unidades' },
@@ -40,5 +40,24 @@ describe('formatação', () => {
     expect(formatMinutes(120)).toBe('2 h');
     expect(formatDuration(125)).toBe('2:05');
     expect(formatDuration(null)).toBeNull();
+  });
+});
+
+describe('seededShuffle', () => {
+  const list = Array.from({ length: 30 }, (_, i) => i);
+  it('mantém os mesmos itens, sem repetir nem perder nenhum', () => {
+    expect([...seededShuffle(list, 42)].sort((a, b) => a - b)).toEqual(list);
+  });
+  it('a mesma semente gera sempre a mesma ordem', () => {
+    expect(seededShuffle(list, 7)).toEqual(seededShuffle(list, 7));
+  });
+  it('sementes diferentes geram ordens diferentes e não a ordem original', () => {
+    expect(seededShuffle(list, 1)).not.toEqual(seededShuffle(list, 2));
+    expect(seededShuffle(list, 1)).not.toEqual(list);
+  });
+  it('não altera a lista original', () => {
+    const copy = [...list];
+    seededShuffle(list, 3);
+    expect(list).toEqual(copy);
   });
 });

@@ -93,6 +93,7 @@ Detalhes em `docs/VIDEOS.md`. Mesma conta Cloudflare da área de membros, token 
 | Migração 9 `20261214090000_receitas_dicas.sql` (não destrutiva): tabela `receita_dicas` (conteúdo protegido, como o congelamento) + `admin_definir_dicas` | ✅ escrita e validada localmente (PGlite, `supabase/tests/validar-dicas-pglite.mjs`, 17 verificações) · ✅ aplicada no dev em 10/12/2026 |
 | Painel: campo "Dicas" (uma por linha) no cadastro da receita | ✅ |
 | App: balão amarelo "Dicas" no fim da receita, só quando a equipe escreveu alguma | ✅ |
+| Tela de Receitas em ordem embaralhada (sorteada ao abrir o app e ao puxar para atualizar; estável ao rolar e filtrar). "Novas" da tela inicial, "Em destaque" e o Planejador seguem por data | ✅ (10/12/2026) |
 
 ## Conteúdo: receitas do Curso de Pães Caseiros (10/12/2026)
 

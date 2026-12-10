@@ -69,3 +69,31 @@ export function parseTips(text: string | null | undefined): string[] {
     .map((line) => line.trim().replace(/^[•\-*]\s*/, '').trim())
     .filter(Boolean);
 }
+
+/** Gera um número inteiro aleatório para usar como semente do embaralhamento. */
+export function newShuffleSeed(): number {
+  return Math.floor(Math.random() * 2 ** 31);
+}
+
+/**
+ * Embaralha uma lista de forma previsível: a mesma semente sempre gera a mesma
+ * ordem (Fisher–Yates com gerador mulberry32). Não altera a lista original.
+ * Usado na tela de Receitas para mostrar o catálogo em ordem aleatória sem
+ * repetir receitas ao carregar mais páginas.
+ */
+export function seededShuffle<T>(items: readonly T[], seed: number): T[] {
+  const out = [...items];
+  let a = seed >>> 0;
+  const random = () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}

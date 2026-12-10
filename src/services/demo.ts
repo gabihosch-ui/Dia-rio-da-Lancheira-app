@@ -7,6 +7,7 @@ import { demoPlan, demoPlannerRules, demoPlannerWeeks, demoQuestions, demoSideIt
 import { demoCategories, demoRecipes, demoUnits } from '@/data/demo/recipes';
 import type { PlannerWeek, Recipe, RecipeDetail, RecipeSummary } from '@/domain/models';
 import { canAdvance } from '@/lib/planner';
+import { seededShuffle } from '@/lib/recipes';
 
 import { RECIPES_PAGE_SIZE, ServiceError, type RecipeQuery, type Services } from './types';
 
@@ -87,7 +88,7 @@ export const demoServices: Pick<Services, 'recipes' | 'planner' | 'catalog'> = {
     listUnits: () => respond(demoUnits),
     search: (q: RecipeQuery, page: number) => {
       const text = q.text ? normalize(q.text.trim()) : '';
-      const all = demoRecipes
+      const sorted = demoRecipes
         .filter((r) => !text || normalize(r.title).includes(text))
         .filter((r) => !q.categoryId || r.categoryIds.includes(q.categoryId))
         .filter((r) => !q.freezableOnly || r.freezable)
@@ -95,10 +96,11 @@ export const demoServices: Pick<Services, 'recipes' | 'planner' | 'catalog'> = {
         .filter((r) => !q.favoritesOnly || demoFavorites.has(r.id))
         .map(toSummary)
         .sort(sortByNewest);
+      const ordered = q.shuffleSeed == null ? sorted : seededShuffle(sorted, q.shuffleSeed);
       const start = page * RECIPES_PAGE_SIZE;
       return respond({
-        items: all.slice(start, start + RECIPES_PAGE_SIZE),
-        hasMore: all.length > start + RECIPES_PAGE_SIZE,
+        items: ordered.slice(start, start + RECIPES_PAGE_SIZE),
+        hasMore: ordered.length > start + RECIPES_PAGE_SIZE,
       });
     },
     listFeatured: (limit) => respond(demoRecipes.map(toSummary).sort(sortByNewest).slice(0, limit)),
