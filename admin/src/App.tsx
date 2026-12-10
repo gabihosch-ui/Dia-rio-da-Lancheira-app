@@ -2,6 +2,7 @@ import { createBrowserRouter, Navigate, RouterProvider } from 'react-router';
 
 import { AuthProvider, useAuth } from './auth';
 import { Layout } from './components/Layout';
+import { SecurityPage } from './components/Mfa';
 import { AccessPage } from './pages/AccessPage';
 import { AuditPage } from './pages/AuditPage';
 import { CategoriesPage } from './pages/CategoriesPage';
@@ -33,6 +34,7 @@ const router = createBrowserRouter([
       { path: 'configuracoes', element: <SettingsPage /> },
       { path: 'auditoria', element: <AuditPage /> },
       { path: 'moderacao', element: <ModerationPage /> },
+      { path: 'seguranca', element: <SecurityPage /> },
       { path: '*', element: <StartPage /> },
     ],
   },

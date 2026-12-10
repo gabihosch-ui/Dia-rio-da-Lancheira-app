@@ -40,10 +40,10 @@ src/lib/         Regras puras testadas (planner, recipes, sessão segura, supaba
 src/state/       auth, app-config, library (favoritos/acesso), subscription (RevenueCat), planner, demo-store (simuladores)
 src/theme/       tokens.ts — toda cor/tamanho vem daqui (cores oficiais da marca)
 admin/           Painel web (Vite + React + Vitest), porta 5180
-supabase/        config.toml, migrations/ (9), functions/ (excluir-conta, video-token, video-admin, comunidade-foto,
+supabase/        config.toml, migrations/ (10), functions/ (excluir-conta, video-token, video-admin, comunidade-foto,
                  enviar-push, revenuecat-webhook, assinatura-sincronizar), tests/ (validação local PGlite)
 tests/integration/  Testes contra o Supabase de DESENVOLVIMENTO (npm run test:rls)
-docs/            ARQUITETURA, BANCO_DE_DADOS, SEGURANCA, FASES, DECISOES_TECNICAS, PLANEJADOR, COMUNIDADE, VIDEOS, ASSINATURAS, PUBLICACAO_LOJAS
+docs/            ARQUITETURA, BANCO_DE_DADOS, SEGURANCA, LGPD (+ legal/), FASES, DECISOES_TECNICAS, PLANEJADOR, COMUNIDADE, VIDEOS, ASSINATURAS, PUBLICACAO_LOJAS
 ```
 
 - Sem `.env` o app abre em **modo demonstração** (sem login, dados fictícios). Com `.env`, exige login e receitas, Planejador, Comunidade, notificações e assinatura vêm do Supabase.

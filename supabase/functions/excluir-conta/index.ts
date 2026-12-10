@@ -7,7 +7,12 @@
 //  * A chave secreta (que ignora RLS) existe apenas aqui, no servidor.
 //  * Ao apagar o usuário, as tabelas ligadas a auth.users são apagadas em cascata.
 //  * A auditoria registra o evento sem e-mail ou outros dados pessoais.
+//  * Depois de apagar: remove a pessoa na RevenueCat e, se ela usa "Entrar com a Apple",
+//    revoga o acesso na Apple (exigência da App Store). Falhas aqui não desfazem a exclusão.
 import { createClient } from 'npm:@supabase/supabase-js@2';
+
+import { appleConfigFromEnv, revokeAppleWithCode } from '../_shared/apple-revoke.ts';
+import { deleteSubscriber } from '../_shared/revenuecat.ts';
 
 const RECENT_LOGIN_MS = 10 * 60 * 1000;
 
@@ -54,6 +59,16 @@ Deno.serve(async (req) => {
   const user = data?.user;
   if (error || !user) return json(401, { error: 'not_authenticated' });
 
+  // Corpo opcional: { apple_authorization_code } vindo do login com a Apple feito na hora.
+  let appleCode: string | null = null;
+  try {
+    const body = (await req.json()) as { apple_authorization_code?: unknown } | null;
+    if (typeof body?.apple_authorization_code === 'string') appleCode = body.apple_authorization_code;
+  } catch {
+    // sem corpo
+  }
+  const usesApple = (user.app_metadata?.providers as string[] | undefined)?.includes('apple') ?? false;
+
   const lastSignIn = user.last_sign_in_at ? Date.parse(user.last_sign_in_at) : 0;
   if (Date.now() - lastSignIn > RECENT_LOGIN_MS) {
     return json(403, { error: 'reauthentication_required' });
@@ -88,6 +103,30 @@ Deno.serve(async (req) => {
     console.error('exclusão falhou', del.error.status);
     return json(500, { error: 'internal_error' });
   }
+
+  // Limpeza em serviços externos (melhor esforço; nada de dados pessoais nos logs).
+  const rcKey = Deno.env.get('REVENUECAT_SECRET_API_KEY');
+  let revenuecat = 'sem_configuracao';
+  if (rcKey) {
+    try {
+      revenuecat = await deleteSubscriber(user.id, rcKey);
+    } catch (e) {
+      revenuecat = 'falhou';
+      console.error('revenuecat: falha ao apagar', e instanceof Error ? e.message : 'erro');
+    }
+  }
+  const apple = usesApple
+    ? await revokeAppleWithCode(appleCode, appleConfigFromEnv((k) => Deno.env.get(k)))
+    : 'nao_usa';
+  if (apple === 'falhou' || apple === 'sem_codigo') console.error('apple: revogação', apple);
+
+  await admin.from('auditoria').insert({
+    ator_id: null,
+    acao: 'conta_excluida_servicos_externos',
+    entidade: 'auth.users',
+    entidade_id: user.id,
+    detalhes: { revenuecat, apple },
+  });
 
   return json(200, { ok: true });
 });

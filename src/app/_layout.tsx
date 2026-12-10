@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { needsTermsAcceptance } from '@/lib/terms';
 import { configurePushPresentation, enablePush, listenToTaps } from '@/lib/push';
 import { AppConfigProvider } from '@/state/app-config';
 import { AuthProvider, useAuth } from '@/state/auth';
@@ -51,7 +52,7 @@ export default function RootLayout() {
 }
 
 function RootNavigator() {
-  const { isConfigured, isLoading, session } = useAuth();
+  const { isConfigured, isLoading, session, account } = useAuth();
   const userId = isConfigured ? (session?.user.id ?? null) : null;
 
   useEffect(() => {
@@ -79,6 +80,13 @@ function RootNavigator() {
 
   // Sem .env do Supabase o app abre no modo demonstração (sem login), como na Fase 1.
   const signedIn = isConfigured ? !!session : true;
+  // Termos/Política ainda não aceitos nesta versão: só a tela de aceite fica disponível.
+  // (acceptedTermsVersion undefined = servidor sem a migração 10: não bloqueia.)
+  const mustAcceptTerms =
+    signedIn &&
+    !!account &&
+    account.acceptedTermsVersion !== undefined &&
+    needsTermsAcceptance(account.acceptedTermsVersion);
 
   return (
     <Stack
@@ -90,7 +98,7 @@ function RootNavigator() {
         headerStyle: { backgroundColor: colors.background },
         contentStyle: { backgroundColor: colors.background },
       }}>
-      <Stack.Protected guard={signedIn}>
+      <Stack.Protected guard={signedIn && !mustAcceptTerms}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="receita/[id]" options={{ title: '' }} />
         <Stack.Screen name="planejador/[id]" options={{ title: 'Planejador' }} />
@@ -104,11 +112,18 @@ function RootNavigator() {
         <Stack.Screen name="perfil/excluir-conta" options={{ title: 'Excluir conta' }} />
       </Stack.Protected>
 
+      <Stack.Protected guard={mustAcceptTerms}>
+        <Stack.Screen name="aceitar-termos" options={{ headerShown: false }} />
+      </Stack.Protected>
+
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="entrar" options={{ headerShown: false }} />
         <Stack.Screen name="cadastro" options={{ title: 'Criar conta' }} />
         <Stack.Screen name="recuperar-senha" options={{ title: 'Recuperar senha' }} />
       </Stack.Protected>
+
+      {/* Política, Termos e Regras: abertos com ou sem login. */}
+      <Stack.Screen name="legal/[doc]" options={{ title: '' }} />
 
       {/* Retorno do login com Google no Android: só fecha e volta para a tela anterior. */}
       <Stack.Screen name="auth-retorno" options={{ headerShown: false, animation: 'none' }} />

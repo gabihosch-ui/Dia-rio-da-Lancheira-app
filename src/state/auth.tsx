@@ -6,6 +6,7 @@ import type { Session } from '@supabase/supabase-js';
 import * as Linking from 'expo-linking';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
+import { TERMS_VERSION } from '@/content/legal-texts';
 import { authErrorMessage } from '@/lib/auth-errors';
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase';
 import { disablePushForThisDevice } from '@/lib/push';
@@ -113,13 +114,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data, error } = await getSupabase().auth.signUp({
       email: email.trim(),
       password,
-      options: { data: { nome: fullName.trim(), nome_publico: publicName.trim() } },
+      // A versão aceita no cadastro vai junto: se o projeto exigir confirmação por e-mail,
+      // o aceite é gravado no servidor no primeiro acesso (tela aceitar-termos), sem perguntar de novo.
+      options: { data: { nome: fullName.trim(), nome_publico: publicName.trim(), termos_versao: TERMS_VERSION } },
     });
     if (error) return { ok: false, message: authErrorMessage(error) };
     // Sem sessão = o projeto exige confirmação por e-mail.
     if (!data.session || !data.user) return { ok: true, needsEmailConfirmation: true };
     try {
-      await recordTermsAcceptance(data.user.id);
+      await recordTermsAcceptance();
     } catch {
       // O aceite é registrado novamente no próximo acesso se falhar agora.
     }

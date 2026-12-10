@@ -1,6 +1,7 @@
 import * as Linking from 'expo-linking';
 import { router } from 'expo-router';
-import { Pressable, Switch, View } from 'react-native';
+import { useState } from 'react';
+import { Platform, Pressable, Share, Switch, View } from 'react-native';
 
 import {
   AppText,
@@ -21,6 +22,7 @@ import { formatDate } from '@/lib/format';
 import { confirmAction, notify } from '@/lib/notify';
 import { SUBSCRIPTION_LABEL } from '@/lib/subscription';
 import { services } from '@/services';
+import { exportMyData } from '@/services/account';
 import { useAppConfig } from '@/state/app-config';
 import { useAuth } from '@/state/auth';
 import { useDemoStore } from '@/state/demo-store';
@@ -28,6 +30,11 @@ import { usePlanner } from '@/state/planner';
 import { useLibrary } from '@/state/library';
 import { useSubscription } from '@/state/subscription';
 import { colors, layout, spacing } from '@/theme/tokens';
+
+function openLegal(doc: 'termos' | 'privacidade' | 'regras', url: string | null) {
+  if (url) void Linking.openURL(url);
+  else router.push({ pathname: '/legal/[doc]', params: { doc } });
+}
 
 export default function ProfileScreen() {
   const { simulateErrors, setSimulateErrors } = useDemoStore();
@@ -44,6 +51,35 @@ export default function ProfileScreen() {
   );
   const myPublic = publicProfile.status === 'success' ? publicProfile.data : null;
   const sub = SUBSCRIPTION_LABEL[subscription.state];
+
+  const [exporting, setExporting] = useState(false);
+
+  /** LGPD, art. 18: cópia dos dados, montada no servidor só com os dados da própria pessoa. */
+  async function handleExport() {
+    if (!account) {
+      notify('Modo demonstração', 'Configure o Supabase no arquivo .env para usar login.');
+      return;
+    }
+    if (exporting) return;
+    setExporting(true);
+    try {
+      const json = JSON.stringify(await exportMyData(), null, 2);
+      if (Platform.OS === 'web') {
+        const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'meus-dados-diario-da-lancheira.json';
+        a.click();
+        URL.revokeObjectURL(url);
+      } else {
+        await Share.share({ title: 'Meus dados no Diário da Lancheira', message: json });
+      }
+    } catch (e) {
+      notify('Não foi possível', e instanceof Error ? e.message : 'Tente novamente.');
+    } finally {
+      setExporting(false);
+    }
+  }
 
   async function handleSignOut() {
     if (await confirmAction('Sair da conta', 'Você precisará entrar de novo com e-mail e senha.', 'Sair')) {
@@ -142,6 +178,12 @@ export default function ProfileScreen() {
           />
           <Divider />
           <MenuItem
+            icon="download-outline"
+            label={exporting ? 'Preparando seus dados…' : 'Baixar meus dados'}
+            onPress={() => void handleExport()}
+          />
+          <Divider />
+          <MenuItem
             icon="hand-left-outline"
             label="Denúncias e bloqueios"
             onPress={() => router.push('/perfil/bloqueados')}
@@ -170,44 +212,49 @@ export default function ProfileScreen() {
         </Card>
       </Section>
 
-      {config.contact.supportEmail ||
-      config.contact.instagramUrl ||
-      config.legal.termsUrl ||
-      config.legal.privacyUrl ? (
-        <Section title="Ajuda e informações">
-          <Card style={{ padding: 0, gap: 0 }}>
-            {[
-              config.contact.supportEmail
-                ? {
-                    icon: 'mail-outline' as const,
-                    label: 'Fale com a gente',
-                    url: `mailto:${config.contact.supportEmail}`,
-                  }
-                : null,
-              config.contact.instagramUrl
-                ? { icon: 'logo-instagram' as const, label: 'Instagram', url: config.contact.instagramUrl }
-                : null,
-              config.legal.termsUrl
-                ? { icon: 'document-text-outline' as const, label: 'Termos de uso', url: config.legal.termsUrl }
-                : null,
-              config.legal.privacyUrl
-                ? {
-                    icon: 'lock-closed-outline' as const,
-                    label: 'Política de privacidade',
-                    url: config.legal.privacyUrl,
-                  }
-                : null,
-            ]
-              .filter((x) => x !== null)
-              .map((item, i) => (
-                <View key={item.label}>
-                  {i > 0 ? <Divider /> : null}
-                  <MenuItem icon={item.icon} label={item.label} onPress={() => void Linking.openURL(item.url)} />
-                </View>
-              ))}
-          </Card>
-        </Section>
-      ) : null}
+      <Section title="Ajuda e informações">
+        <Card style={{ padding: 0, gap: 0 }}>
+          {[
+            config.contact.supportEmail
+              ? {
+                  icon: 'mail-outline' as const,
+                  label: 'Fale com a gente',
+                  open: () => void Linking.openURL(`mailto:${config.contact.supportEmail}`),
+                }
+              : null,
+            config.contact.instagramUrl
+              ? {
+                  icon: 'logo-instagram' as const,
+                  label: 'Instagram',
+                  open: () => void Linking.openURL(config.contact.instagramUrl as string),
+                }
+              : null,
+            // Documentos: o link publicado (painel › Configurações) tem preferência; sem ele, o texto do app.
+            {
+              icon: 'document-text-outline' as const,
+              label: 'Termos de uso',
+              open: () => openLegal('termos', config.legal.termsUrl),
+            },
+            {
+              icon: 'people-outline' as const,
+              label: 'Regras da comunidade',
+              open: () => openLegal('regras', null),
+            },
+            {
+              icon: 'lock-closed-outline' as const,
+              label: 'Política de privacidade',
+              open: () => openLegal('privacidade', config.legal.privacyUrl),
+            },
+          ]
+            .filter((x) => x !== null)
+            .map((item, i) => (
+              <View key={item.label}>
+                {i > 0 ? <Divider /> : null}
+                <MenuItem icon={item.icon} label={item.label} onPress={item.open} />
+              </View>
+            ))}
+        </Card>
+      </Section>
 
       <Section title="Ferramentas de demonstração">
         <Card tone="warning" style={{ gap: spacing.md }}>

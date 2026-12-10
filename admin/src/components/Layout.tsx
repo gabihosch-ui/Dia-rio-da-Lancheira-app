@@ -3,10 +3,12 @@ import { NavLink, Outlet } from 'react-router';
 
 import logoUrl from '../assets/logo.svg';
 import { useAuth } from '../auth';
+import { mfaGate } from '../mfa';
+import { MfaChallenge, MfaEnroll } from './Mfa';
 import { ENV_LABEL, supabase } from '../supabase';
 
 export function Layout() {
-  const { loading, session, canEditRecipes, canModerate, isAdmin, roles, signOut } = useAuth();
+  const { loading, session, canEditRecipes, canModerate, isAdmin, roles, signOut, aal, mfaRequired } = useAuth();
 
   if (loading) return <div className="center muted">Carregando…</div>;
   if (!session) return <LoginForm />;
@@ -27,6 +29,11 @@ export function Layout() {
     );
   }
 
+  // Verificação em duas etapas: o banco só aceita os papéis em sessão aal2 quando exigida.
+  const gate = mfaGate({ current: aal.current, next: aal.next, required: mfaRequired });
+  if (gate === 'challenge') return <MfaChallenge />;
+  if (gate === 'enroll') return <MfaEnroll required />;
+
   return (
     <div className="shell">
       <header className="topbar">
@@ -45,6 +52,7 @@ export function Layout() {
             </>
           ) : null}
           {canModerate ? <NavLink to="/moderacao">Moderação</NavLink> : null}
+          <NavLink to="/seguranca">Minha segurança</NavLink>
           {isAdmin ? (
             <>
               <NavLink to="/equipe">Equipe</NavLink>
