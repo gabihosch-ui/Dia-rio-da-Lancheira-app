@@ -40,6 +40,8 @@ export interface RecipeForm {
   ingredientes: IngredientForm[];
   passos: string[];
   congelamento: { prazo_dias: string; como_embalar: string; como_descongelar: string };
+  /** Dicas do balão amarelo no fim da receita (uma por linha). Gravadas por admin_definir_dicas. */
+  dicas: string;
   video: { provider_video_id: string; status: 'pendente' | 'pronto' | 'erro'; duracao_segundos: string };
 }
 
@@ -55,6 +57,7 @@ export const LIMITS = {
   passos: 40,
   congelamentoDias: [1, 365],
   texto: 600,
+  dicas: 1500,
 } as const;
 
 export function emptyForm(): RecipeForm {
@@ -75,6 +78,7 @@ export function emptyForm(): RecipeForm {
     ingredientes: [{ nome: '', quantidade: '', unidade_id: '', observacao: '' }],
     passos: [''],
     congelamento: { prazo_dias: '', como_embalar: '', como_descongelar: '' },
+    dicas: '',
     video: { provider_video_id: '', status: 'pendente', duracao_segundos: '' },
   };
 }
@@ -149,6 +153,8 @@ export function validateRecipe(f: RecipeForm, forPublishing = false): FormErrors
       e.congelamento = 'Texto de congelamento muito longo (máx. 600).';
     }
   }
+
+  if (f.dicas.trim().length > LIMITS.dicas) e.dicas = 'Dicas muito longas (máx. 1500 caracteres no total).';
 
   const vid = f.video.provider_video_id.trim();
   if (vid && !/^[A-Za-z0-9]{8,64}$/.test(vid)) e.video = 'ID do vídeo inválido (só letras e números, 8 a 64).';
@@ -242,6 +248,8 @@ export function fromServer(r: Record<string, unknown>): RecipeForm {
     congelamento: cong
       ? { prazo_dias: String(cong.prazo_dias), como_embalar: cong.como_embalar, como_descongelar: cong.como_descongelar }
       : { prazo_dias: '', como_embalar: '', como_descongelar: '' },
+    // Dicas ficam em outra tabela (migração 9) e são lidas à parte pelo editor.
+    dicas: typeof r.dicas === 'string' ? r.dicas : '',
     video: vid
       ? {
           provider_video_id: vid.provider_video_id,
