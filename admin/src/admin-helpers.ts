@@ -137,3 +137,26 @@ export function validateSideItemName(nome: string): string | null {
   const n = nome.trim();
   return n.length < 2 || n.length > 40 ? 'O nome deve ter de 2 a 40 caracteres.' : null;
 }
+
+// -----------------------------------------------------------------------------
+// Capa única dos vídeos (configuração videos.capa_url)
+// -----------------------------------------------------------------------------
+export const VIDEO_COVER_KEY = 'videos.capa_url';
+/** Pasta do bucket "receitas" onde ficam as capas dos vídeos (as policies exigem "capas/"). */
+export const VIDEO_COVER_FOLDER = 'capas/videos/';
+
+export function newVideoCoverPath(now = Date.now()): string {
+  return `${VIDEO_COVER_FOLDER}${now}.jpg`;
+}
+
+/**
+ * Dado o endereço público salvo na configuração, devolve o caminho do arquivo
+ * no bucket — só se ele estiver na pasta das capas dos vídeos deste projeto.
+ * Usado para apagar a foto antiga; qualquer outro endereço é ignorado.
+ */
+export function videoCoverPathFromUrl(url: string, publicBase: string): string | null {
+  const prefix = publicBase.endsWith('/') ? publicBase : `${publicBase}/`;
+  if (!url.startsWith(prefix)) return null;
+  const path = decodeURIComponent(url.slice(prefix.length).split('?')[0]);
+  return path.startsWith(VIDEO_COVER_FOLDER) && !path.includes('..') ? path : null;
+}

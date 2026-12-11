@@ -47,4 +47,4 @@ Sem os segredos, as duas funções respondem `503 video_provider_not_configured`
 
 - O endpoint `/token` da Cloudflare é ideal para volume baixo. Com muitos acessos por dia, trocar por **chave de assinatura** (signing key) e assinar o token dentro da `video-token`, sem chamar a API a cada play.
 - Webhook da Cloudflare para atualizar a situação sem o painel aberto (hoje a situação é consultada pelo painel).
-- Capa (thumbnail) do vídeo no app.
+- Capa (thumbnail) do vídeo no app. ✅ 11/12/2026: capa única para todos os vídeos em Configurações do painel; sem ela, a foto da receita. ✅ 11/12/2026: capa única para todos os vídeos em Configurações do painel; sem ela, a foto da receita.
