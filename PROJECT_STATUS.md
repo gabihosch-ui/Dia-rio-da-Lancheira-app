@@ -1,6 +1,6 @@
 # Situação do projeto — Diário da Lancheira
 
-Atualizado em 09/12/2026 (integração dos PRs 1 a 7 numa só branch e revisão geral).
+Atualizado em 10/12/2026 (PRs 11 a 17 juntados na `master`).
 Histórico anterior: `RECOVERY_REPORT.md` (recuperação de 26/11/2026).
 
 ## Resumo
@@ -11,16 +11,16 @@ Histórico anterior: `RECOVERY_REPORT.md` (recuperação de 26/11/2026).
 - **Marca**: logo vetorizada, cores oficiais, ícone e splash no app e no painel. Botões do app em azul-marinho (10/12/2026).
 - **Tela de Receitas** (10/12/2026): atalhos Todas, Pães, Bolinhos, Salgados, Doces e Sem glúten; filtros Favoritos e Congeláveis. As categorias Lancheiras e Congelamento continuam no banco e no painel, só não aparecem como atalho.
 - **Fase 4** (Planejador salvo na conta), **Fase 6** (Comunidade e moderação) e **Fase 5** (assinatura R$ 24,90 pela RevenueCat): código pronto e validado localmente.
-- Nada disso está na `master` ainda: está tudo na branch de integração `claude/project-thread-kmp6ld`, aguardando aprovação.
+- Tudo isso está na `master`: PRs 11 a 17 (login com Google, avisos no celular, tela de entrada nova, dicas na receita, receitas de pães, lista embaralhada, botões e categorias) juntados em 10/12/2026 com aprovação do Victor.
 
-## Verificações (09/12/2026, branch de integração)
+## Verificações (10/12/2026, `master` após juntar os PRs 11 a 17)
 
 | Verificação | Resultado |
 |---|---|
 | TypeScript do app (`npm run typecheck`) | ✅ sem erros |
 | Lint do app (`npm run lint`) | ✅ sem erros nem avisos |
-| Testes unitários do app (`npm test`) | ✅ 95 de 95 (14 arquivos, inclui os módulos `_shared` das Edge Functions; +9 do login social em 09/12) |
-| Painel: TypeScript, testes e build (`cd admin && npm test && npm run build`) | ✅ 34 de 34, build ok |
+| Testes unitários do app (`npm test`) | ✅ 105 de 105 (16 arquivos, inclui os módulos `_shared` das Edge Functions) |
+| Painel: TypeScript, testes e build (`cd admin && npm test && npm run build`) | ✅ 37 de 37, build ok |
 | Bundle Android (`npx expo export --platform android`) | ✅ gerado |
 | Validação local de TODAS as migrações em ordem (PGlite) | ✅ painel 30 · planejador 48 · dificuldade 10 · comunidade 72 · assinaturas 29 · dicas 17 |
 | Testes de integração contra o Supabase dev (`npm run test:rls`) | 🔌 não executados: precisam de `.env` e `.env.test` |
