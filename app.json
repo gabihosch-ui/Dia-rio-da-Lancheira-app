@@ -14,13 +14,14 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#FEF0CC",
+        "backgroundColor": "#FCDF97",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "br.com.diariodalancheira.app"
+      "package": "br.com.diariodalancheira.app",
+      "googleServicesFile": "./google-services.json"
     },
     "web": {
       "output": "single",
@@ -49,6 +50,7 @@
       [
         "expo-notifications",
         {
+          "icon": "./assets/images/notification-icon.png",
           "color": "#F8AE14"
         }
       ]
