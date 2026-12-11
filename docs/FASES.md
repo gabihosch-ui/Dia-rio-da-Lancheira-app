@@ -92,6 +92,9 @@ Detalhes em `docs/VIDEOS.md`. Mesma conta Cloudflare da área de membros, token 
 | Migração 9 `20261214090000_receitas_dicas.sql` (não destrutiva): tabela `receita_dicas` (conteúdo protegido, como o congelamento) + `admin_definir_dicas` | ✅ escrita e validada localmente (PGlite, `supabase/tests/validar-dicas-pglite.mjs`, 17 verificações) · ✅ aplicada no dev em 10/12/2026 |
 | Painel: campo "Dicas" (uma por linha) no cadastro da receita | ✅ |
 | App: balão amarelo "Dicas" no fim da receita, só quando a equipe escreveu alguma | ✅ |
+| Migração 11 `20261216090000_capa_videos.sql` (não destrutiva): configuração `videos.capa_url` em `configuracoes_app` | ✅ validada localmente (PGlite, `supabase/tests/validar-capa-videos-pglite.mjs`, 10 verificações, também junto com a migração 10 LGPD) · ✅ aplicada no dev em 11/12/2026 |
+| Painel: Configurações → Vídeos → "Capa dos vídeos" (enviar, trocar, remover) | ✅ |
+| App: todos os vídeos usam a capa única; sem capa definida, cada vídeo usa a foto da receita | ✅ |
 
 ## Painel administrativo — ampliação (dezembro/2026)
 

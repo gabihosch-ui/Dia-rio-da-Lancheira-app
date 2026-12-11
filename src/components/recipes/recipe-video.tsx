@@ -8,6 +8,7 @@ import { AppText, Button, Icon } from '@/components/ui/primitives';
 import type { RecipeVideoInfo } from '@/domain/models';
 import { formatDuration } from '@/lib/recipes';
 import { services, type VideoTokenResult } from '@/services';
+import { useAppConfig } from '@/state/app-config';
 import { colors, radius, spacing } from '@/theme/tokens';
 
 const MESSAGES: Record<Exclude<VideoTokenResult, { ok: true }>['reason'], string> = {
@@ -36,7 +37,10 @@ const BOX = {
  * Vídeo da receita. O endereço de reprodução é temporário e só é pedido ao
  * servidor quando a pessoa toca em "Assistir" (o servidor confere o direito).
  */
-/** Capa do vídeo = foto da receita, com um véu escuro para o botão e o texto aparecerem. */
+/**
+ * Capa do vídeo, com um véu escuro para o botão e o texto aparecerem. É a capa
+ * única definida no painel (Configurações) ou, se não houver, a foto da receita.
+ */
 function Poster({ uri }: { uri?: string }) {
   if (!uri) return null;
   return (
@@ -54,9 +58,11 @@ export function RecipeVideo({
 }: {
   recipeId: string;
   video: RecipeVideoInfo;
-  /** Foto de capa da receita, usada como capa do vídeo. */
+  /** Foto de capa da receita, usada como capa do vídeo quando o painel não define uma capa única. */
   coverUri?: string;
 }) {
+  const { videoCoverUrl } = useAppConfig();
+  const posterUri = videoCoverUrl || coverUri;
   const [phase, setPhase] = useState<
     { kind: 'idle' } | { kind: 'loading' } | { kind: 'ready'; url: string } | { kind: 'error'; message: string }
   >({ kind: 'idle' });
@@ -70,7 +76,7 @@ export function RecipeVideo({
   if (video.status !== 'pronto') {
     return (
       <View style={[BOX, { gap: spacing.sm, padding: spacing.lg }]}>
-        <Poster uri={coverUri} />
+        <Poster uri={posterUri} />
         <Icon name="videocam-off-outline" size={36} color={colors.surface} />
         <AppText variant="caption" color={colors.surface} align="center">
           {MESSAGES.unavailable}
@@ -81,7 +87,7 @@ export function RecipeVideo({
 
   if (phase.kind === 'ready') {
     // Ao expirar o endereço temporário, o player mostra erro e oferece pedir um novo.
-    return <Player key={phase.url} url={phase.url} coverUri={coverUri} onExpired={start} />;
+    return <Player key={phase.url} url={phase.url} coverUri={posterUri} onExpired={start} />;
   }
 
   const duration = formatDuration(video.durationSeconds);
@@ -91,7 +97,7 @@ export function RecipeVideo({
       accessibilityRole="button"
       accessibilityLabel={`Assistir ao vídeo da receita${duration ? `, ${duration}` : ''}`}
       style={[BOX, { gap: spacing.sm, padding: spacing.lg }]}>
-      <Poster uri={coverUri} />
+      <Poster uri={posterUri} />
       {phase.kind === 'loading' ? (
         <ActivityIndicator color={colors.primary} size="large" />
       ) : (

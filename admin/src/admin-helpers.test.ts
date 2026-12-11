@@ -8,6 +8,8 @@ import {
   validateNotification,
   validatePlannerRules,
   validateSideItemName,
+  newVideoCoverPath,
+  videoCoverPathFromUrl,
   type ConfigRow,
 } from './admin-helpers';
 
@@ -85,5 +87,22 @@ describe('regras do Planejador', () => {
 
   it('mostra nomes amigáveis na auditoria', () => {
     expect(actionLabel('regras_planejador_alteradas')).toBe('Regras do Planejador alteradas');
+  });
+});
+
+describe('capa única dos vídeos', () => {
+  const base = 'https://abc.supabase.co/storage/v1/object/public/receitas';
+  it('gera o caminho dentro de capas/videos/', () => {
+    expect(newVideoCoverPath(123)).toBe('capas/videos/123.jpg');
+  });
+  it('recupera o caminho a partir do endereço público', () => {
+    expect(videoCoverPathFromUrl(`${base}/capas/videos/123.jpg`, base)).toBe('capas/videos/123.jpg');
+    expect(videoCoverPathFromUrl(`${base}/capas/videos/123.jpg`, `${base}/`)).toBe('capas/videos/123.jpg');
+  });
+  it('ignora endereços de fora da pasta ou de outro site', () => {
+    expect(videoCoverPathFromUrl(`${base}/capas/receita-1/1.jpg`, base)).toBeNull();
+    expect(videoCoverPathFromUrl('https://outro.site/capas/videos/1.jpg', base)).toBeNull();
+    expect(videoCoverPathFromUrl(`${base}/capas/videos/../receita/1.jpg`, base)).toBeNull();
+    expect(videoCoverPathFromUrl('', base)).toBeNull();
   });
 });
