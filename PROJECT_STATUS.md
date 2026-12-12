@@ -19,10 +19,10 @@ Histórico anterior: `RECOVERY_REPORT.md` (recuperação de 26/11/2026).
 |---|---|
 | TypeScript do app (`npm run typecheck`) | ✅ sem erros |
 | Lint do app (`npm run lint`) | ✅ sem erros nem avisos |
-| Testes unitários do app (`npm test`) | ✅ 95 de 95 (14 arquivos, inclui os módulos `_shared` das Edge Functions; +9 do login social em 09/12) |
-| Painel: TypeScript, testes e build (`cd admin && npm test && npm run build`) | ✅ 34 de 34, build ok |
+| Testes unitários do app (`npm test`) | ✅ 116 de 117 (18 arquivos) — 11/12/2026. A falha é anterior a este ramo: `legal-doc.test.ts` não acha `docs/legal` quando a pasta do projeto tem espaços no nome (Windows) |
+| Painel: TypeScript, testes e build (`cd admin && npm test && npm run build`) | ✅ 45 de 45, build ok — 11/12/2026 |
 | Bundle Android (`npx expo export --platform android`) | ✅ gerado |
-| Validação local de TODAS as migrações em ordem (PGlite) | ✅ painel 30 · planejador 48 · dificuldade 10 · comunidade 72 · assinaturas 29 · dicas 17 |
+| Validação local de TODAS as migrações em ordem (PGlite) | ✅ painel 30 · planejador 48 · dificuldade 10 · comunidade 72 · assinaturas 29 · dicas 17 · capa dos vídeos 10 |
 | Testes de integração contra o Supabase dev (`npm run test:rls`) | 🔌 não executados: precisam de `.env` e `.env.test` |
 | `expo-doctor` | 18/20 (as 2 restantes precisam de internet para a API da Expo) |
 
@@ -42,6 +42,7 @@ Legenda: ✅ Concluída e validada · 🟦 Implementada, não validada no servid
 | LGPD | Política, Termos, Regras, aceite com versão, Baixar meus dados, prazos de guarda | 🟦 | rascunhos com dados do responsável, aguardando advogado; migração 10 aplicada no dev em 10/12/2026 (`docs/LGPD.md`) |
 | Receitas | Catálogo, busca, filtros, favoritos, página da receita, dificuldade | 🟦 | |
 | Receitas | Dicas no fim da receita (balão amarelo), editáveis no painel | 🟦 | migração 9 validada localmente e aplicada no dev (10/12/2026) |
+| Vídeos | Capa única de todos os vídeos, trocada no painel (Configurações) | 🟦 | migração 11 validada localmente e aplicada no dev (11/12/2026) |
 | Vídeos | Envio pelo painel e player com token temporário (Cloudflare Stream) | 🟦🔌 | segredos `CLOUDFLARE_*` e publicação das funções |
 | Planejador | 6 etapas, semanas salvas na conta, lista de compras, compartilhar texto, aba no painel | 🟦 | PDF não implementado |
 | Comunidade | Feed, fotos, comentários, curtidas, denúncias, bloqueios, perfil público, foto de perfil | 🟦 | |

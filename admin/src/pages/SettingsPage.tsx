@@ -1,13 +1,17 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import {
   CONFIG_TEXT_LIMIT,
   groupConfigs,
+  newVideoCoverPath,
   validateConfigValue,
+  VIDEO_COVER_KEY,
+  videoCoverPathFromUrl,
   type ConfigRow,
   type ConfigValue,
 } from '../admin-helpers';
 import { useAuth } from '../auth';
+import { ACCEPTED_TYPES, prepareCover } from '../image';
 import { supabase } from '../supabase';
 import { dbMessage } from '../validation';
 
@@ -69,6 +73,9 @@ export function SettingsPage() {
         <div className="card" key={g.grupo}>
           <h2>{g.grupo}</h2>
           {g.itens.map((row) => {
+            if (row.chave === VIDEO_COVER_KEY) {
+              return <VideoCoverSetting key={row.chave} row={row} onSaved={load} onMessage={setMessage} />;
+            }
             const value = draft[row.chave];
             const changed = value !== row.valor;
             if (row.tipo === 'booleano') {
@@ -133,5 +140,111 @@ export function SettingsPage() {
         </div>
       ))}
     </section>
+  );
+}
+
+type Message = { kind: 'ok' | 'error'; text: string } | null;
+
+/**
+ * Capa única dos vídeos: envia a foto para o bucket "receitas" (capas/videos/),
+ * grava o endereço público na configuração e apaga a foto anterior.
+ * Vazio: cada vídeo volta a usar a foto da própria receita.
+ */
+function VideoCoverSetting({
+  row,
+  onSaved,
+  onMessage,
+}: {
+  row: ConfigRow;
+  onSaved: () => void;
+  onMessage: (m: Message) => void;
+}) {
+  const input = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const current = typeof row.valor === 'string' ? row.valor : '';
+  const bucket = supabase.storage.from('receitas');
+  const publicBase = bucket.getPublicUrl('').data.publicUrl;
+
+  async function saveUrl(url: string) {
+    const { error } = await supabase.rpc('admin_salvar_configuracao', { p_chave: row.chave, p_valor: url });
+    if (error) throw new Error(dbMessage(error));
+  }
+
+  async function removeOld() {
+    const old = videoCoverPathFromUrl(current, publicBase);
+    if (old) await bucket.remove([old]);
+  }
+
+  async function upload(file: File) {
+    setBusy(true);
+    onMessage(null);
+    let sent: string | null = null;
+    try {
+      const blob = await prepareCover(file);
+      const path = newVideoCoverPath();
+      const { error } = await bucket.upload(path, blob, { contentType: 'image/jpeg' });
+      if (error) throw new Error('Não foi possível enviar a foto.');
+      sent = path;
+      await saveUrl(bucket.getPublicUrl(path).data.publicUrl);
+      sent = null;
+      await removeOld();
+      onMessage({ kind: 'ok', text: 'Capa dos vídeos atualizada. O app usa a nova foto na próxima vez que abrir.' });
+      onSaved();
+    } catch (e) {
+      if (sent) await bucket.remove([sent]);
+      onMessage({ kind: 'error', text: e instanceof Error ? e.message : 'Falha ao enviar a foto.' });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function clear() {
+    if (!window.confirm('Remover a capa dos vídeos? Cada vídeo volta a mostrar a foto da própria receita.')) return;
+    setBusy(true);
+    onMessage(null);
+    try {
+      await saveUrl('');
+      await removeOld();
+      onMessage({ kind: 'ok', text: 'Capa removida. Os vídeos voltam a usar a foto de cada receita.' });
+      onSaved();
+    } catch (e) {
+      onMessage({ kind: 'error', text: e instanceof Error ? e.message : 'Falha ao remover a capa.' });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="setting column">
+      <strong>{row.rotulo}</strong>
+      <p className="muted small">{row.ajuda}</p>
+      {current ? (
+        <img className="cover" src={current} alt="Capa atual dos vídeos" />
+      ) : (
+        <p className="muted">Sem capa própria: cada vídeo usa a foto da receita.</p>
+      )}
+      <div className="row" style={{ gap: 8 }}>
+        <button className="btn primary" disabled={busy} onClick={() => input.current?.click()}>
+          {busy ? 'Enviando…' : current ? 'Trocar foto' : 'Enviar foto'}
+        </button>
+        {current ? (
+          <button className="btn" disabled={busy} onClick={() => void clear()}>
+            Remover
+          </button>
+        ) : null}
+        <input
+          ref={input}
+          type="file"
+          hidden
+          accept={ACCEPTED_TYPES.join(',')}
+          disabled={busy}
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (file) void upload(file);
+            e.target.value = '';
+          }}
+        />
+      </div>
+    </div>
   );
 }

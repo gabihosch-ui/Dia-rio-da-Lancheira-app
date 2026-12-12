@@ -34,4 +34,12 @@ describe('configurações do app', () => {
   it('não mostra aviso ligado sem mensagem', () => {
     expect(parseAppConfig([{ chave: 'aviso.ativo', valor: true }]).notice.active).toBe(false);
   });
+
+  it('lê a capa única dos vídeos só se for https', () => {
+    expect(parseAppConfig([{ chave: 'videos.capa_url', valor: 'https://x.supabase.co/a.jpg' }]).videoCoverUrl).toBe(
+      'https://x.supabase.co/a.jpg',
+    );
+    expect(parseAppConfig([{ chave: 'videos.capa_url', valor: 'javascript:alert(1)' }]).videoCoverUrl).toBe('');
+    expect(parseAppConfig([{ chave: 'videos.capa_url', valor: '' }]).videoCoverUrl).toBe('');
+  });
 });

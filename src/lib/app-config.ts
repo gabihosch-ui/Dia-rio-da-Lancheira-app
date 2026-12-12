@@ -9,6 +9,8 @@ export interface AppConfig {
   features: { community: boolean; planner: boolean; videos: boolean };
   contact: { supportEmail: string; instagramUrl: string };
   legal: { termsUrl: string; privacyUrl: string };
+  /** Capa única de todos os vídeos (vazio: cada vídeo usa a foto da receita). */
+  videoCoverUrl: string;
 }
 
 export const DEFAULT_APP_CONFIG: AppConfig = {
@@ -17,6 +19,7 @@ export const DEFAULT_APP_CONFIG: AppConfig = {
   features: { community: true, planner: true, videos: true },
   contact: { supportEmail: '', instagramUrl: '' },
   legal: { termsUrl: '', privacyUrl: '' },
+  videoCoverUrl: '',
 };
 
 type Raw = { chave: string; valor: unknown }[];
@@ -55,5 +58,6 @@ export function parseAppConfig(rows: Raw | null | undefined): AppConfig {
       instagramUrl: link(map, 'contato.instagram_url'),
     },
     legal: { termsUrl: link(map, 'legal.termos_url'), privacyUrl: link(map, 'legal.privacidade_url') },
+    videoCoverUrl: link(map, 'videos.capa_url'),
   };
 }
