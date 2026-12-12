@@ -9,9 +9,9 @@ Plano de 11/12/2026, aprovado pela responsável. Cada etapa marcada com 🔒 só
 - Verificador de segurança: nenhum erro; 51 avisos sobre funções `security definer` chamáveis por quem está logado (é o desenho do projeto: cada uma confere o papel por dentro) e 3 tabelas sem policy (só o servidor acessa).
 - ✅ **Etapa 4 (funções):** as 7 funções publicadas e ativas. Sem login, 5 recusam com 401; `enviar-push` e `revenuecat-webhook` respondem 503 até os segredos serem cadastrados.
 - ✅ **Etapa 4 (vídeos):** os 3 segredos `CLOUDFLARE_*` cadastrados, com token só da produção. Falta testar com um vídeo real.
-- 🟡 **Etapa 3 (e-mails):** domínio verificado no Resend em 11/12/2026 (DKIM, dois CNAME de envio e DMARC na HostGator; Titan sem alteração). SMTP informado como cadastrado pela responsável; falta o envio de teste. Textos em `supabase/templates/` (falta colar no Supabase). Página de confirmação publicada em https://app2.diariodalancheira.com.br/email-confirmado.
+- ✅ **Etapa 3 (e-mails e senhas):** envio pelo Resend, textos em português (`supabase/templates/`), confirmação obrigatória, senha de 8 com letras e números, bloqueio de senhas vazadas, 100 e-mails por hora. Cadastro, e-mail e página de confirmação testados na produção pela responsável em 12/12/2026. Falta testar a recuperação de senha no celular.
 - ✅ **Endereço próprio:** `https://api.diariodalancheira.com.br` contratado (US$ 10 por mês) e ativo em 11/12/2026, com CNAME `api` e TXT `_acme-challenge.api` na HostGator (não apagar). O endereço `vujtcnqymfdxrvconigj.supabase.co` continua funcionando. App e painel de produção devem usar o endereço próprio; antes, incluí-lo no CSP de `admin/public/_headers`.
-- ⏳ Pendentes: endereços de retorno, Google e Apple (etapa 3); segredos e webhooks de push e RevenueCat (etapa 4).
+- ⏳ Pendentes: Google e Apple (etapa 3); segredos e webhooks de push e RevenueCat (etapa 4).
 
 O CLI da pasta do projeto continua ligado ao **dev**. A produção é operada por uma cópia separada da pasta `supabase/`, com `--workdir`, para não trocar o alvo por engano.
 
