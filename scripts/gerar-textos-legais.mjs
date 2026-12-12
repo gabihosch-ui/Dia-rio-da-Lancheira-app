@@ -110,6 +110,86 @@ const EXCLUIR = `<h1>Excluir sua conta do Diário da Lancheira</h1>
 <ul><li>Comprovantes de eventos de pagamento, sem dados de cartão e sem ligação com a conta: até 5 anos.</li><li>Registros de auditoria de segurança, sem e-mail ou nome: até 5 anos.</li><li>Registros de acesso exigidos pelo Marco Civil da Internet: 6 meses.</li></ul>
 <p><strong>Atenção:</strong> excluir a conta não cancela a assinatura na App Store ou no Google Play. Cancele também na loja.</p>`;
 
+// Página inicial do site: apresenta o app (exigida pelo Google para verificar a marca).
+const INICIO = `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diário da Lancheira</title>
+<meta name="description" content="Diário da Lancheira é o aplicativo para quem prepara lancheiras escolares: receitas em vídeo e texto, planejador da semana e comunidade.">
+<link rel="icon" type="image/png" href="marca/favicon.png">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:#0D3056;font:17px/1.55 Nunito,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+.faixa{padding:clamp(36px,6vw,72px) max(5vw,20px)}
+.dentro{max-width:1040px;margin:0 auto}
+.abertura{background:#FBDF98}
+.abertura .dentro{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(24px,5vw,64px);align-items:center}
+.logo{display:block;width:min(300px,78%);height:auto;margin-bottom:28px}
+.lancheira{display:block;width:min(420px,100%);height:auto;margin:0 auto}
+h1{margin:0 0 16px;font-size:clamp(32px,4.6vw,48px);line-height:1.08;text-wrap:balance}
+h2{margin:0 0 12px;font-size:clamp(24px,3vw,32px);line-height:1.15}
+h3{margin:0 0 6px;font-size:20px;line-height:1.25}
+p{margin:0;max-width:62ch}
+.aviso{margin-top:20px;font-weight:700}
+.partes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,48px);margin-top:28px}
+.conta{background:#DDF9FC}
+.conta p+p{margin-top:12px}
+a{color:inherit;text-underline-offset:3px}
+a:focus-visible{outline:3px solid #F8AE14;outline-offset:3px;border-radius:4px}
+footer{background:#0D3056;color:#fff}
+footer ul{display:flex;flex-wrap:wrap;gap:4px 28px;margin:0 0 20px;padding:0;list-style:none}
+footer li a{display:inline-block;padding:10px 0}
+footer p{font-size:15px}
+@media(max-width:720px){
+.abertura .dentro{grid-template-columns:1fr}.lancheira{width:min(250px,70%)}
+.partes{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header class="faixa abertura">
+<div class="dentro">
+<div>
+<img class="logo" src="marca/logo.png" width="720" height="303" alt="Diário da Lancheira">
+<h1>O aplicativo de quem prepara a lancheira da escola</h1>
+<p>O Diário da Lancheira reúne receitas, planejamento da semana e troca de ideias entre famílias em um só lugar.</p>
+<p class="aviso">Em breve na App Store e no Google Play.</p>
+</div>
+<img class="lancheira" src="marca/lancheira.png" width="520" height="525" alt="">
+</div>
+</header>
+<main>
+<section class="faixa">
+<div class="dentro">
+<h2>O que você faz no app</h2>
+<div class="partes">
+<div><h3>Receitas</h3><p>Receitas para a lancheira em vídeo e texto, com ingredientes e modo de preparo.</p></div>
+<div><h3>Planejador</h3><p>Você monta as lancheiras da semana e recebe a lista de compras pronta.</p></div>
+<div><h3>Comunidade</h3><p>Famílias compartilham fotos e ideias e comentam as publicações umas das outras.</p></div>
+</div>
+</div>
+</section>
+<section class="faixa conta">
+<div class="dentro">
+<h2>Entrar com a conta Google</h2>
+<p>Quem preferir pode criar a conta do app com o Google, sem precisar de outra senha. Nesse caso, o Google nos envia os dados básicos da conta: nome, e-mail, foto de perfil e identificador. Usamos o nome, o e-mail e o identificador para criar o seu perfil e reconhecer você quando entrar. A foto do Google não aparece no app.</p>
+<p>O app não acessa o Gmail, os contatos, o Drive nem outros dados da conta Google. Os detalhes estão na <a href="politica-de-privacidade">Política de Privacidade</a>.</p>
+</div>
+</section>
+</main>
+<footer class="faixa">
+<div class="dentro">
+<ul><li><a href="politica-de-privacidade">Política de Privacidade</a></li><li><a href="termos-de-uso">Termos de Uso</a></li><li><a href="regras-da-comunidade">Regras da Comunidade</a></li><li><a href="excluir-conta">Excluir conta</a></li></ul>
+<p>Atendimento: <a href="mailto:atendimento@diariodalancheira.com.br">atendimento@diariodalancheira.com.br</a></p>
+<p>Diário da Lancheira Ltda. · CNPJ 47.788.779/0001-15</p>
+</div>
+</footer>
+</body>
+</html>
+`;
+
 function gerar() {
   const docs = {};
   const arquivos = {};
@@ -119,10 +199,7 @@ function gerar() {
     arquivos[`site-legal/${d.arquivo}.html`] = page(d.titulo, html(md));
   }
   arquivos['site-legal/excluir-conta.html'] = page('Excluir conta', EXCLUIR);
-  arquivos['site-legal/index.html'] = page(
-    'Documentos',
-    '<h1>Diário da Lancheira</h1><p>Documentos e privacidade do aplicativo.</p>',
-  );
+  arquivos['site-legal/index.html'] = INICIO;
   arquivos['src/content/legal-texts.ts'] =
     `// ARQUIVO GERADO por scripts/gerar-textos-legais.mjs a partir de docs/legal/*.md. Não edite à mão.\n` +
     '\n' +
