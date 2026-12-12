@@ -9,7 +9,7 @@ Plano de 11/12/2026, aprovado pela responsável. Cada etapa marcada com 🔒 só
 - Verificador de segurança: nenhum erro; 51 avisos sobre funções `security definer` chamáveis por quem está logado (é o desenho do projeto: cada uma confere o papel por dentro) e 3 tabelas sem policy (só o servidor acessa).
 - ✅ **Etapa 4 (funções):** as 7 funções publicadas e ativas. Sem login, 5 recusam com 401; `enviar-push` e `revenuecat-webhook` respondem 503 até os segredos serem cadastrados.
 - ✅ **Etapa 4 (vídeos):** os 3 segredos `CLOUDFLARE_*` cadastrados, com token só da produção. Falta testar com um vídeo real.
-- 🟡 **Etapa 3 (e-mails):** domínio verificado no Resend em 11/12/2026 (DKIM, dois CNAME de envio e DMARC na HostGator; Titan sem alteração). SMTP informado como cadastrado pela responsável; falta o envio de teste. Textos em `supabase/templates/` e página de confirmação em `site-legal/email-confirmado.html`: escritos, **ainda não publicados**.
+- 🟡 **Etapa 3 (e-mails):** domínio verificado no Resend em 11/12/2026 (DKIM, dois CNAME de envio e DMARC na HostGator; Titan sem alteração). SMTP informado como cadastrado pela responsável; falta o envio de teste. Textos em `supabase/templates/` (falta colar no Supabase). Página de confirmação publicada em https://app2.diariodalancheira.com.br/email-confirmado.
 - ⏳ Pendentes: endereços de retorno, Google e Apple (etapa 3); segredos e webhooks de push e RevenueCat (etapa 4).
 
 O CLI da pasta do projeto continua ligado ao **dev**. A produção é operada por uma cópia separada da pasta `supabase/`, com `--workdir`, para não trocar o alvo por engano.
