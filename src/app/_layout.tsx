@@ -8,7 +8,6 @@ import { Opening } from '@/components/ui/opening';
 import { Screen } from '@/components/ui/primitives';
 import { ErrorState } from '@/components/ui/states';
 import { isDemoBlocked } from '@/lib/demo-mode';
-import { needsTermsAcceptance } from '@/lib/terms';
 import { configurePushPresentation, enablePush, listenToTaps } from '@/lib/push';
 import { AppConfigProvider } from '@/state/app-config';
 import { AuthProvider, useAuth } from '@/state/auth';
@@ -70,7 +69,7 @@ function OpeningOverlay() {
 }
 
 function RootNavigator() {
-  const { isConfigured, isLoading, session, account } = useAuth();
+  const { isConfigured, isLoading, session, accountPending, mustAcceptTerms } = useAuth();
   const userId = isConfigured ? (session?.user.id ?? null) : null;
 
   // Avisos no celular: registra o aparelho só se a permissão já foi dada
@@ -102,14 +101,10 @@ function RootNavigator() {
   }
 
   // Sem .env do Supabase, só em desenvolvimento, o app abre no modo demonstração (sem login).
-  const signedIn = isConfigured ? !!session : true;
+  // Logo após entrar, espera a conta carregar: assim a Início não abre para fechar em seguida.
+  const signedIn = isConfigured ? !!session && !accountPending : true;
   // Termos/Política ainda não aceitos nesta versão: só a tela de aceite fica disponível.
-  // (acceptedTermsVersion undefined = servidor sem a migração 10: não bloqueia.)
-  const mustAcceptTerms =
-    signedIn &&
-    !!account &&
-    account.acceptedTermsVersion !== undefined &&
-    needsTermsAcceptance(account.acceptedTermsVersion);
+  const termsPending = signedIn && mustAcceptTerms;
 
   return (
     <Stack
@@ -121,7 +116,7 @@ function RootNavigator() {
         headerStyle: { backgroundColor: colors.background },
         contentStyle: { backgroundColor: colors.background },
       }}>
-      <Stack.Protected guard={signedIn && !mustAcceptTerms}>
+      <Stack.Protected guard={signedIn && !termsPending}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="receita/[id]" options={{ title: '' }} />
         <Stack.Screen name="planejador/[id]" options={{ title: 'Planejador' }} />
@@ -135,7 +130,7 @@ function RootNavigator() {
         <Stack.Screen name="perfil/excluir-conta" options={{ title: 'Excluir conta' }} />
       </Stack.Protected>
 
-      <Stack.Protected guard={mustAcceptTerms}>
+      <Stack.Protected guard={termsPending}>
         <Stack.Screen name="aceitar-termos" options={{ headerShown: false }} />
       </Stack.Protected>
 

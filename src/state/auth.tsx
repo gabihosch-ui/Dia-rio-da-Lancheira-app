@@ -10,6 +10,7 @@ import { TERMS_VERSION } from '@/content/legal-texts';
 import { authErrorMessage } from '@/lib/auth-errors';
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase';
 import { disablePushForThisDevice } from '@/lib/push';
+import { needsTermsAcceptance } from '@/lib/terms';
 import type { EnabledProviders, SocialProvider } from '@/lib/social-auth';
 import {
   completeProfileAfterSocialLogin,
@@ -24,9 +25,17 @@ type Result = { ok: true } | { ok: false; message: string };
 type SocialSignInResult = { ok: true } | { ok: false; cancelled: boolean; message: string };
 type SignUpResult = { ok: true; needsEmailConfirmation: boolean } | { ok: false; message: string };
 
+/** Sem resposta do servidor neste tempo, o app abre mesmo assim (a conta termina de carregar depois). */
+const ACCOUNT_WAIT_MS = 5000;
+
 interface AuthContextValue {
   isConfigured: boolean;
+  /** Abrindo o app: a sessão guardada e a conta dela ainda não foram lidas. */
   isLoading: boolean;
+  /** Acabou de entrar e a conta ainda não carregou: não dá para saber qual é a primeira tela. */
+  accountPending: boolean;
+  /** Termos/Política ainda não aceitos na versão atual. */
+  mustAcceptTerms: boolean;
   session: Session | null;
   account: MyAccount | null;
   accountError: string | null;
@@ -45,7 +54,11 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
-  const [isLoading, setIsLoading] = useState(isSupabaseConfigured);
+  const [readingSession, setReadingSession] = useState(isSupabaseConfigured);
+  /** Pessoa que já estava logada quando o app abriu. */
+  const [storedUserId, setStoredUserId] = useState<string | null>(null);
+  /** Pessoa cuja conta já carregou (ou demorou demais). */
+  const [resolvedUserId, setResolvedUserId] = useState<string | null>(null);
   const [account, setAccount] = useState<MyAccount | null>(null);
   const [accountError, setAccountError] = useState<string | null>(null);
   const [socialProviders, setSocialProviders] = useState<EnabledProviders>({ google: false, apple: false });
@@ -60,13 +73,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const sb = getSupabase();
     sb.auth
       .getSession()
-      .then(({ data }) => setSession(data.session))
-      .finally(() => setIsLoading(false));
+      .then(({ data }) => {
+        setSession(data.session);
+        setStoredUserId(data.session?.user.id ?? null);
+      })
+      .finally(() => setReadingSession(false));
     const { data } = sb.auth.onAuthStateChange((_event, s) => setSession(s));
     return () => data.subscription.unsubscribe();
   }, []);
 
   const userId = session?.user.id ?? null;
+  const accountPending = !!userId && resolvedUserId !== userId;
+  const isLoading = readingSession || (accountPending && storedUserId === userId);
+  // (acceptedTermsVersion undefined = servidor sem a migração 10: não bloqueia.)
+  const mustAcceptTerms =
+    !!session &&
+    !!account &&
+    account.acceptedTermsVersion !== undefined &&
+    needsTermsAcceptance(account.acceptedTermsVersion);
 
   const load = useCallback(
     (s: Session) =>
@@ -86,7 +110,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // Carrega a conta quando a pessoa logada muda (não a cada renovação de token).
   useEffect(() => {
-    if (session && userId) void load(session);
+    if (!session || !userId) return;
+    let current = true;
+    const resolve = () => {
+      if (current) setResolvedUserId(userId);
+    };
+    const timer = setTimeout(resolve, ACCOUNT_WAIT_MS);
+    void load(session).finally(resolve);
+    return () => {
+      current = false;
+      clearTimeout(timer);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId, load]);
 
@@ -148,12 +182,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await disablePushForThisDevice();
     await getSupabase().auth.signOut();
     setAccount(null);
+    setStoredUserId(null);
+    setResolvedUserId(null);
   }, []);
 
   const value = useMemo<AuthContextValue>(
     () => ({
       isConfigured: isSupabaseConfigured,
       isLoading,
+      accountPending,
+      mustAcceptTerms,
       session,
       account: session ? account : null,
       accountError,
@@ -168,6 +206,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }),
     [
       isLoading,
+      accountPending,
+      mustAcceptTerms,
       session,
       account,
       accountError,

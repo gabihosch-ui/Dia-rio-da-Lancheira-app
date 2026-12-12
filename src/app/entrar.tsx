@@ -12,7 +12,7 @@ import { useAuth } from '@/state/auth';
 import { colors, layout, palette, radius, shadow, spacing } from '@/theme/tokens';
 
 export default function SignInScreen() {
-  const { signIn } = useAuth();
+  const { signIn, accountPending } = useAuth();
   const insets = useSafeAreaInsets();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -82,7 +82,7 @@ export default function SignInScreen() {
               </Link>
             </View>
             {error ? <FormMessage tone="error" text={error} /> : null}
-            <Button label="Entrar" variant="dark" fullWidth loading={loading} onPress={submit} />
+            <Button label="Entrar" variant="dark" fullWidth loading={loading || accountPending} onPress={submit} />
           </View>
 
           <Row gap={spacing.xs} style={{ justifyContent: 'center', flexWrap: 'wrap' }}>
