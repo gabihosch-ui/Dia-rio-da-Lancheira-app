@@ -16,7 +16,8 @@ Plano de 11/12/2026, aprovado pela responsável. Cada etapa marcada com 🔒 só
 - 🟡 **Login com Google:** funcionando na produção em modo de teste (login concluído em 12/12/2026). Projeto `diario-da-lancheira-producao`, separado do de testes, com marca, escopos básicos e cliente OAuth. Só entra quem está na lista de testadores. Faltam, nesta ordem: trocar o e-mail de suporte (hoje um Gmail pessoal) por `atendimento@diariodalancheira.com.br`, criando uma conta Google com esse endereço e tornando-a proprietária do projeto; publicar o app no Google; pedir a verificação da marca. Falta também testar no celular.
 - ✅ **Primeiro APK de teste ligado à produção** gerado em 12/12/2026 (perfil `preview` da Expo, só com o endereço e a chave pública da produção; sem chave de compra). Conferido: aponta para a produção e não contém segredos. Falta testar no celular.
 - ✅ Painel › Configurações: e-mail de suporte, Instagram, Termos e Política preenchidos. 17 receitas publicadas, com os 17 vídeos prontos.
-- ⏳ Pendentes: Apple (etapa 3); push, aguardando ligar os Database Webhooks, e RevenueCat (etapa 4).
+- ✅ **Push (12/12/2026):** Database Webhook `enviar-push` (INSERT em `notificacoes`) criado no painel e protegido com uma senha nova, guardada também em `PUSH_WEBHOOK_SECRET`. Testado: sem senha ou com senha errada, 401; com a senha do gatilho, 200. Falta receber um aviso no celular. No painel atual, o recurso é ligado ao criar o primeiro webhook (não há mais o botão "Enable webhooks").
+- ⏳ Pendentes: Apple (etapa 3); RevenueCat (etapa 4).
 
 O CLI da pasta do projeto continua ligado ao **dev**. A produção é operada por uma cópia separada da pasta `supabase/`, com `--workdir`, para não trocar o alvo por engano.
 
