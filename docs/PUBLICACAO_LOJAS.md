@@ -8,7 +8,7 @@ Situação em 11/12/2026: o app está limpo de restos de protótipo; falta o amb
 - [x] Supabase de produção `diario-lancheira-prod` criado e com as 11 migrações aplicadas — ver `docs/SUPABASE_PRODUCAO.md`.
 - [x] As 7 Edge Functions publicadas na produção.
 - [ ] Nele: cadastrar os segredos, webhooks (push e RevenueCat), login com Google/Apple, endereços de retorno e envio de e-mail próprio (SMTP).
-- [ ] Cadastrar em `production` na Expo: `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY`, `EXPO_PUBLIC_REVENUECAT_IOS_KEY` e `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY`. **Nunca** a `EXPO_PUBLIC_REVENUECAT_TEST_KEY` (em 11/12/2026 os três ambientes estavam vazios).
+- [ ] Cadastrar em `production` na Expo: `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY`, `EXPO_PUBLIC_REVENUECAT_IOS_KEY` e `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY`. **Nunca** a `EXPO_PUBLIC_REVENUECAT_TEST_KEY` (em 12/12/2026 só o ambiente `preview` tem variáveis).
 - [ ] Publicar o painel apontando para a produção; cadastrar a equipe e ligar a verificação em duas etapas.
 - [ ] Painel › Configurações: e-mail de suporte, links dos Termos e da Política (em branco no dev em 11/12/2026).
 - [ ] Revisar e publicar as receitas.
@@ -19,7 +19,8 @@ Situação em 11/12/2026: o app está limpo de restos de protótipo; falta o amb
 - [x] Projeto EAS e perfis de build (development, preview, production).
 
 ## Materiais
-- [x] Ícone e splash oficiais (a partir da logo oficial).
+- [x] Ícone oficial.
+- [ ] Splash: no Android 12+ o logo largo passa do círculo do sistema (precisa de 121 dp de raio, cabem 96) e deve aparecer cortado; nova versão aguardando escolha (12/12/2026).
 - [ ] Capturas de tela iPhone/Android, descrição, palavras-chave.
 - [ ] Política de privacidade e Termos de uso publicados (URL). Rascunhos prontos em `docs/legal/` e páginas em `site-legal/` (10/12/2026); publicados em https://app2.diariodalancheira.com.br (10/12/2026); falta a revisão jurídica. Ver `docs/LGPD.md`.
 - [ ] Formulários de privacidade (App Privacy / Data safety). Respostas sugeridas em `docs/LGPD.md`.
