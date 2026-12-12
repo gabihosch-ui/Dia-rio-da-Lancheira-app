@@ -9,7 +9,7 @@ import { EmptyState, ErrorState, LoadingState } from '@/components/ui/states';
 import { useAsync } from '@/hooks/use-async';
 import { useRecipeSearch } from '@/hooks/use-recipe-search';
 import { pickVisibleCategories } from '@/lib/recipe-categories';
-import { newShuffleSeed } from '@/lib/recipes';
+import { newShuffleSeed, recipeSeal } from '@/lib/recipes';
 import { services } from '@/services';
 import { useLibrary } from '@/state/library';
 import { colors, layout, radius, spacing } from '@/theme/tokens';
@@ -17,7 +17,7 @@ import { colors, layout, radius, spacing } from '@/theme/tokens';
 export default function RecipesScreen() {
   const params = useLocalSearchParams<{ q?: string; favoritas?: string }>();
   const insets = useSafeAreaInsets();
-  const { access, isFavorite, refresh, toggleFavorite } = useLibrary();
+  const { hasClub, isFavorite, refresh, toggleFavorite } = useLibrary();
 
   const [text, setText] = useState(params.q ?? '');
   const [debounced, setDebounced] = useState(text);
@@ -135,7 +135,7 @@ export default function RecipesScreen() {
                 key={r.id}
                 recipe={r}
                 width={200}
-                locked={r.isExclusive && !access.hasAccess}
+                seal={recipeSeal(r.isExclusive, hasClub)}
                 favorite={isFavorite(r.id)}
                 onToggleFavorite={() => void toggleFavorite(r.id)}
                 onPress={() => router.push(`/receita/${r.id}`)}
@@ -200,7 +200,7 @@ export default function RecipesScreen() {
         renderItem={({ item }) => (
           <RecipeRow
             recipe={item}
-            locked={item.isExclusive && !access.hasAccess}
+            seal={recipeSeal(item.isExclusive, hasClub)}
             favorite={isFavorite(item.id)}
             onToggleFavorite={() => void toggleFavorite(item.id)}
             onPress={() => router.push(`/receita/${item.id}`)}

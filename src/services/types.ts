@@ -35,6 +35,8 @@ export interface RecipeQuery {
   freezableOnly?: boolean;
   quickOnly?: boolean;
   favoritesOnly?: boolean;
+  /** Só as liberadas para quem não assina. */
+  freeOnly?: boolean;
   /**
    * Quando informado, a lista vem embaralhada em vez de "mais recentes primeiro".
    * A mesma semente dá sempre a mesma ordem, então as páginas seguintes continuam

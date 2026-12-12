@@ -14,6 +14,8 @@ import { useDemoStore } from '@/state/demo-store';
 
 interface LibraryValue {
   access: ClubAccess;
+  /** Igual a `access.hasAccess`, mas null enquanto o servidor não respondeu (para os selos não piscarem). */
+  hasClub: boolean | null;
   favorites: Set<string>;
   isFavorite: (id: string) => boolean;
   toggleFavorite: (id: string) => Promise<void>;
@@ -29,6 +31,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
   const userId = session?.user.id ?? null;
   const [favorites, setFavorites] = useState<Set<string>>(new Set());
   const [access, setAccess] = useState<ClubAccess>(NO_ACCESS);
+  const [accessOf, setAccessOf] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
 
   // Modo demonstração: o simulador da tela de assinatura define o acesso fictício.
@@ -48,6 +51,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
         if (cancelled) return;
         setFavorites(new Set(ids));
         setAccess(acc);
+        setAccessOf(userId);
       },
       () => {
         // Sem conexão: mantém o estado anterior; as telas mostram seus próprios erros.
@@ -90,12 +94,13 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
           ? access
           : NO_ACCESS
         : { ...NO_ACCESS, hasAccess: demoAccess, origin: demoAccess ? 'demo' : null },
+      hasClub: USING_REAL_RECIPES ? (userId && accessOf === userId ? access.hasAccess : null) : demoAccess,
       favorites,
       isFavorite: (id) => favorites.has(id),
       toggleFavorite,
       refresh: () => setVersion((v) => v + 1),
     }),
-    [access, favorites, toggleFavorite, userId, demoAccess],
+    [access, accessOf, favorites, toggleFavorite, userId, demoAccess],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

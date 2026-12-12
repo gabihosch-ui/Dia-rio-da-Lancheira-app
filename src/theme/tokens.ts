@@ -21,6 +21,8 @@ export const palette = {
   yellow: '#F8AE14',
   yellowSoft: '#FEF0CC',
   green: '#4FA672',
+  /** Verde mais escuro, para texto branco por cima (selo "Grátis"). */
+  greenStrong: '#2E6B47',
   greenSoft: '#E1F3E8',
   orange: '#F28C38',
   orangeSoft: '#FDEBDB',
@@ -70,6 +72,7 @@ export const colors = {
   highlightSoft: palette.pinkSoft,
 
   success: palette.green,
+  sealFree: palette.greenStrong,
   successSoft: palette.greenSoft,
   warning: palette.orange,
   warningSoft: palette.orangeSoft,

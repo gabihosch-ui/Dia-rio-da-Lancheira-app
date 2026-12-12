@@ -1,6 +1,6 @@
 import type { Unit } from '@/domain/models';
 
-import { formatDuration, formatIngredient, formatMinutes, normalizeSearch, seededShuffle } from './recipes';
+import { formatDuration, formatIngredient, formatMinutes, normalizeSearch, recipeSeal, seededShuffle } from './recipes';
 
 const units: Unit[] = [
   { id: 'unidade', abbreviation: 'un.', singular: 'unidade', plural: 'unidades' },
@@ -40,6 +40,19 @@ describe('formatação', () => {
     expect(formatMinutes(120)).toBe('2 h');
     expect(formatDuration(125)).toBe('2:05');
     expect(formatDuration(null)).toBeNull();
+  });
+});
+
+describe('recipeSeal', () => {
+  it('quem não assina vê "Grátis" nas liberadas e cadeado nas do Clube', () => {
+    expect(recipeSeal(false, false)).toBe('free');
+    expect(recipeSeal(true, false)).toBe('club');
+  });
+  it('quem tem o Clube, ou enquanto o acesso carrega, não vê selo', () => {
+    for (const exclusive of [true, false]) {
+      expect(recipeSeal(exclusive, true)).toBeNull();
+      expect(recipeSeal(exclusive, null)).toBeNull();
+    }
   });
 });
 

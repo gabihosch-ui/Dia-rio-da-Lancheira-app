@@ -93,6 +93,7 @@ export const demoServices: Pick<Services, 'recipes' | 'planner' | 'catalog'> = {
         .filter((r) => !q.categoryId || r.categoryIds.includes(q.categoryId))
         .filter((r) => !q.freezableOnly || r.freezable)
         .filter((r) => !q.quickOnly || r.prepMinutes <= 30)
+        .filter((r) => !q.freeOnly || !r.isExclusive)
         .filter((r) => !q.favoritesOnly || demoFavorites.has(r.id))
         .map(toSummary)
         .sort(sortByNewest);

@@ -97,3 +97,15 @@ export function seededShuffle<T>(items: readonly T[], seed: number): T[] {
   }
   return out;
 }
+
+export type RecipeSeal = 'free' | 'club' | null;
+
+/**
+ * Selo mostrado na foto da receita: "Grátis" nas liberadas e cadeado nas do Clube.
+ * Quem já tem o Clube não vê selo (tudo está aberto). `hasAccess` null = ainda carregando.
+ * É só visual: quem libera o conteúdo é o servidor.
+ */
+export function recipeSeal(isExclusive: boolean, hasAccess: boolean | null): RecipeSeal {
+  if (hasAccess !== false) return null;
+  return isExclusive ? 'club' : 'free';
+}

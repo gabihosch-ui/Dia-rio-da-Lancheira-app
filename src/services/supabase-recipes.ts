@@ -130,6 +130,7 @@ export const supabaseRecipes: RecipesService = {
       if (q.categoryId) query = query.eq('receita_categorias.categoria_id', q.categoryId);
       if (q.freezableOnly) query = query.eq('pode_congelar', true);
       if (q.quickOnly) query = query.lte('tempo_total_min', 30);
+      if (q.freeOnly) query = query.eq('exclusiva', false);
       return query;
     };
     const from = page * RECIPES_PAGE_SIZE;

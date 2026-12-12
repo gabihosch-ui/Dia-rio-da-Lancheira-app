@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { AppText, Badge, Icon, Row } from '@/components/ui/primitives';
 import type { RecipeSummary } from '@/domain/models';
+import type { RecipeSeal } from '@/lib/recipes';
 import { colors, coverTints, radius, shadow, spacing } from '@/theme/tokens';
 
 function tintFor(id: string) {
@@ -92,7 +93,8 @@ const HEART_SIZE = 34;
 interface CardProps {
   recipe: RecipeSummary;
   onPress: () => void;
-  locked: boolean;
+  /** Selo na foto: ver `recipeSeal`. */
+  seal: RecipeSeal;
   favorite?: boolean;
   /** Toque no coração: favorita ou desfavorita sem abrir a receita. */
   onToggleFavorite: () => void;
@@ -102,7 +104,7 @@ interface CardProps {
 export function RecipeCard({
   recipe,
   onPress,
-  locked,
+  seal,
   favorite = false,
   onToggleFavorite,
   width,
@@ -112,11 +114,11 @@ export function RecipeCard({
       <Pressable
         onPress={onPress}
         accessibilityRole="button"
-        accessibilityLabel={`${recipe.title}. ${recipe.prepMinutes} minutos. ${locked ? 'Exclusiva do Clube.' : ''}`}
+        accessibilityLabel={`${recipe.title}. ${recipe.prepMinutes} minutos. ${seal ? SEAL_LABEL[seal] : ''}`}
         style={({ pressed }) => [styles.card, pressed && { opacity: 0.85 }]}>
         <View>
           <RecipeCover recipe={recipe} height={120} />
-          {locked ? <LockBadge /> : null}
+          {seal ? <SealBadge seal={seal} /> : null}
         </View>
         <View style={{ gap: 6, padding: spacing.md }}>
           {recipe.isOfficial ? <Badge label="Oficial" tone="accent" icon="checkmark-circle" /> : null}
@@ -137,22 +139,21 @@ export function RecipeCard({
 }
 
 /** Linha horizontal, usada na lista do catálogo. */
-export function RecipeRow({ recipe, onPress, locked, favorite = false, onToggleFavorite }: CardProps) {
+export function RecipeRow({ recipe, onPress, seal, favorite = false, onToggleFavorite }: CardProps) {
   return (
     <View>
       <Pressable
         onPress={onPress}
         accessibilityRole="button"
-        accessibilityLabel={`${recipe.title}. ${recipe.prepMinutes} minutos. ${locked ? 'Exclusiva do Clube.' : ''}`}
+        accessibilityLabel={`${recipe.title}. ${recipe.prepMinutes} minutos. ${seal ? SEAL_LABEL[seal] : ''}`}
         style={({ pressed }) => [styles.row, pressed && { opacity: 0.85 }]}>
-        <View style={{ width: ROW_COVER }}>
+        <View style={{ width: ROW_COVER, height: ROW_COVER }}>
           <RecipeCover recipe={recipe} height={ROW_COVER} />
-          {locked ? <LockBadge /> : null}
+          {seal ? <SealBadge seal={seal} /> : null}
         </View>
         <View style={{ flex: 1, gap: 6, justifyContent: 'center' }}>
           <Row gap={6} wrap>
             {recipe.isOfficial ? <Badge label="Oficial" tone="accent" icon="checkmark-circle" /> : null}
-            {!recipe.isExclusive ? <Badge label="Amostra grátis" tone="success" /> : null}
           </Row>
           <AppText variant="bodyStrong" color={colors.textTitle} numberOfLines={2}>
             {recipe.title}
@@ -173,10 +174,17 @@ export function RecipeRow({ recipe, onPress, locked, favorite = false, onToggleF
   );
 }
 
-function LockBadge() {
+const SEAL_LABEL = { free: 'Receita grátis.', club: 'Exclusiva do Clube.' } as const;
+
+/** Selo no canto de baixo da foto (o coração fica no de cima). */
+function SealBadge({ seal }: { seal: 'free' | 'club' }) {
+  const free = seal === 'free';
   return (
-    <View style={[styles.floating, { left: 6 }]} accessibilityLabel="Exclusiva do Clube">
-      <Icon name="lock-closed" size={14} color={colors.textTitle} />
+    <View style={[styles.seal, { backgroundColor: free ? colors.sealFree : colors.button }]}>
+      <Icon name={free ? 'gift' : 'lock-closed'} size={12} color={colors.textOnButton} />
+      <AppText variant="small" color={colors.textOnButton} style={{ fontWeight: '700' }}>
+        {free ? 'Grátis' : 'Clube'}
+      </AppText>
     </View>
   );
 }
@@ -220,15 +228,16 @@ const styles = StyleSheet.create({
     padding: spacing.sm,
     ...shadow.card,
   },
-  floating: {
+  seal: {
     position: 'absolute',
-    top: 6,
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: 'rgba(255,255,255,0.92)',
+    bottom: 6,
+    left: 6,
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
+    gap: 4,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 3,
+    borderRadius: radius.pill,
   },
   heart: {
     position: 'absolute',

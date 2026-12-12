@@ -7,10 +7,12 @@ import { RecipeCard, RecipeCover } from '@/components/recipes/recipe-card';
 import { DemoNotice, Logo } from '@/components/ui/brand';
 import { AppText, Badge, Button, Card, Icon, IconButton, Row, Screen, Section } from '@/components/ui/primitives';
 import { ErrorState, LoadingState } from '@/components/ui/states';
+import type { RecipeSummary } from '@/domain/models';
 import { useAsync } from '@/hooks/use-async';
 import { useMe } from '@/hooks/use-me';
 import { useAppConfig } from '@/state/app-config';
 import { greeting } from '@/lib/format';
+import { recipeSeal } from '@/lib/recipes';
 import { services, USING_REAL_RECIPES } from '@/services';
 import { usePlanner } from '@/state/planner';
 import { useLibrary } from '@/state/library';
@@ -18,22 +20,23 @@ import { colors, layout, radius, spacing } from '@/theme/tokens';
 
 export default function HomeScreen() {
   const { weeks } = usePlanner();
-  const { access, isFavorite, toggleFavorite } = useLibrary();
+  const { access, hasClub } = useLibrary();
   const me = useMe();
   const config = useAppConfig();
   const [query, setQuery] = useState('');
 
   const data = useAsync(async () => {
-    const [featured, latest, posts, notifications] = await Promise.all([
+    const [featured, latest, free, posts, notifications] = await Promise.all([
       services.recipes.listFeatured(1),
       services.recipes.search({}, 0),
+      services.recipes.search({ freeOnly: true }, 0),
       services.community.listPosts({}).catch(() => ({ items: [], hasMore: false })),
       services.notifications.list().catch(() => []),
     ]);
     // Destaque: escolhido pela equipe; sem destaque, a receita mais recente.
     const highlight = featured[0] ?? latest.items[0] ?? null;
     const recipes = latest.items.filter((r) => r.id !== highlight?.id).slice(0, 6);
-    return { highlight, recipes, posts: posts.items, unread: notifications.filter((n) => !n.read).length };
+    return { highlight, recipes, free: free.items.slice(0, 6), posts: posts.items, unread: notifications.filter((n) => !n.read).length };
   }, []);
 
   const activeWeek = weeks.find((w) => w.status === 'ativo');
@@ -118,6 +121,12 @@ export default function HomeScreen() {
 
       {data.status === 'success' ? (
         <>
+          {hasClub === false && data.data.free.length > 0 ? (
+            <Section title="Experimente grátis">
+              <RecipeCarousel recipes={data.data.free} />
+            </Section>
+          ) : null}
+
           {data.data.highlight ? (
             <Section title="Receita em destaque">
               <Card
@@ -126,7 +135,11 @@ export default function HomeScreen() {
                 style={{ padding: 0, overflow: 'hidden' }}>
                 <RecipeCover recipe={data.data.highlight} height={180} rounded={false} />
                 <View style={{ padding: spacing.lg, gap: spacing.xs }}>
-                  <Badge label="Nova no Clube" tone="highlight" icon="sparkles" />
+                  {data.data.highlight.isExclusive ? (
+                    <Badge label="Nova no Clube" tone="highlight" icon="sparkles" />
+                  ) : hasClub === false ? (
+                    <Badge label="Grátis" tone="success" icon="gift" />
+                  ) : null}
                   <AppText variant="title">{data.data.highlight.title}</AppText>
                   <AppText color={colors.textMuted}>{data.data.highlight.shortDescription}</AppText>
                 </View>
@@ -135,23 +148,7 @@ export default function HomeScreen() {
           ) : null}
 
           <Section title="Novas receitas" action={{ label: 'Ver todas', onPress: () => router.push('/receitas') }}>
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ gap: spacing.md, paddingVertical: spacing.xs, paddingRight: spacing.lg }}
-              style={{ marginHorizontal: -spacing.lg, paddingLeft: spacing.lg }}>
-              {data.data.recipes.map((r) => (
-                <RecipeCard
-                  key={r.id}
-                  recipe={r}
-                  width={168}
-                  locked={r.isExclusive && !access.hasAccess}
-                  favorite={isFavorite(r.id)}
-                  onToggleFavorite={() => void toggleFavorite(r.id)}
-                  onPress={() => router.push(`/receita/${r.id}`)}
-                />
-              ))}
-            </ScrollView>
+            <RecipeCarousel recipes={data.data.recipes} />
           </Section>
         </>
       ) : null}
@@ -194,5 +191,29 @@ export default function HomeScreen() {
         <DemoNotice text="Modo demonstração: todos os dados exibidos são fictícios e ficam somente neste aparelho." />
       )}
     </Screen>
+  );
+}
+
+/** Cartões que deslizam para o lado. */
+function RecipeCarousel({ recipes }: { recipes: RecipeSummary[] }) {
+  const { hasClub, isFavorite, toggleFavorite } = useLibrary();
+  return (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={{ gap: spacing.md, paddingVertical: spacing.xs, paddingRight: spacing.lg }}
+      style={{ marginHorizontal: -spacing.lg, paddingLeft: spacing.lg }}>
+      {recipes.map((r) => (
+        <RecipeCard
+          key={r.id}
+          recipe={r}
+          width={168}
+          seal={recipeSeal(r.isExclusive, hasClub)}
+          favorite={isFavorite(r.id)}
+          onToggleFavorite={() => void toggleFavorite(r.id)}
+          onPress={() => router.push(`/receita/${r.id}`)}
+        />
+      ))}
+    </ScrollView>
   );
 }

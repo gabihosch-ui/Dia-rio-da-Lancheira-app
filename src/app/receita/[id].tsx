@@ -24,7 +24,7 @@ import type { RecipeContent, RecipeDetail, Unit } from '@/domain/models';
 import { useAsync } from '@/hooks/use-async';
 import { formatRelative } from '@/lib/format';
 import { notify } from '@/lib/notify';
-import { difficultyLabel, formatIngredient, formatMinutes } from '@/lib/recipes';
+import { difficultyLabel, formatIngredient, formatMinutes, recipeSeal } from '@/lib/recipes';
 import { services, USING_REAL_RECIPES } from '@/services';
 import { useLibrary } from '@/state/library';
 import { colors, layout, radius, spacing } from '@/theme/tokens';
@@ -32,7 +32,7 @@ import { useAppConfig } from '@/state/app-config';
 
 export default function RecipeDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { isFavorite, toggleFavorite, access } = useLibrary();
+  const { isFavorite, toggleFavorite, access, hasClub } = useLibrary();
   const [sheetOpen, setSheetOpen] = useState(false);
 
   // Recarrega quando o acesso muda (ex.: acesso de teste concedido pela equipe).
@@ -65,6 +65,7 @@ export default function RecipeDetailScreen() {
     );
 
   const fav = isFavorite(r.id);
+  const seal = recipeSeal(r.isExclusive, hasClub);
 
   function addToPlanner() {
     if (USING_REAL_RECIPES) {
@@ -98,11 +99,8 @@ export default function RecipeDetailScreen() {
         <View style={{ gap: spacing.sm }}>
           <Row gap={spacing.sm} wrap>
             <Badge label="Receita oficial" tone="accent" icon="checkmark-circle" />
-            {r.isExclusive ? (
-              <Badge label="Clube" tone="primary" icon="star" />
-            ) : (
-              <Badge label="Amostra grátis" tone="success" />
-            )}
+            {seal === 'club' ? <Badge label="Clube" tone="primary" icon="lock-closed" /> : null}
+            {seal === 'free' ? <Badge label="Grátis" tone="success" icon="gift" /> : null}
             {r.categories.map((c) => (
               <Badge key={c.id} label={`${c.emoji} ${c.name}`.trim()} tone="neutral" />
             ))}
