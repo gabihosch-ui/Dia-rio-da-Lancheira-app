@@ -1,0 +1,94 @@
+# Supabase de produção — plano e custos
+
+Plano de 11/12/2026. **Nada foi criado, contratado ou alterado.** Cada etapa marcada com 🔒 só começa com autorização da responsável.
+
+## Decisão recomendada
+
+Um projeto novo, `diario-lancheira-prod`, em uma **organização nova no plano Pro**. O `diario-lancheira-dev` continua onde está, no plano gratuito, só para testes.
+
+- Clientes reais nunca se misturam com contas e compras de teste.
+- O plano gratuito pausa após 1 semana sem uso e não tem backup automático. O Pro não pausa e guarda backup diário por 7 dias.
+- O plano vale para a organização inteira. Com os dois projetos na mesma organização paga, o dev custaria mais US$ 10 por mês.
+
+## Custos
+
+Preços em dólar consultados em 11/12/2026. Valores em reais são aproximados, com dólar a R$ 5,55 (cotação de 30/11/2026), sem IOF e outros impostos. Conferir na contratação.
+
+| Item | Por mês | Em reais | Quando |
+|---|---|---|---|
+| Supabase Pro (um projeto, servidor Micro) | US$ 25 | R$ 139 | obrigatório |
+| Envio de e-mails, plano gratuito do Resend (3.000 por mês, até 100 por dia) | US$ 0 | R$ 0 | obrigatório ter um serviço |
+| **Total para começar** | **US$ 25** | **R$ 139** | |
+| Resend Pro (50.000 e-mails por mês) | + US$ 20 | + R$ 111 | se passar de 100 e-mails por dia |
+| Domínio próprio no Supabase | + US$ 10 | + R$ 56 | opcional: troca o endereço técnico na tela de login do Google |
+| **Total com os dois extras** | **US$ 55** | **R$ 305** | |
+
+- O Pro inclui 100 mil pessoas ativas por mês, 8 GB de banco, 100 GB de arquivos e 250 GB de tráfego. O **limite de gasto** (spend cap) vem ligado: manter ligado no começo.
+- Recebendo cerca de R$ 21,17 por assinante (R$ 24,90 menos 15% da loja, antes dos impostos), **7 assinantes** pagam o total inicial e **15** pagam o total com os extras.
+- Fora desta conta: Apple (US$ 99 por ano), Google Play (US$ 25 uma vez), vídeos no Cloudflare Stream (US$ 5 por 1.000 minutos guardados e US$ 1 por 1.000 minutos assistidos) e RevenueCat.
+
+Fontes: [Supabase](https://supabase.com/pricing) · [e-mails do Supabase](https://supabase.com/docs/guides/auth/auth-smtp) · [Resend](https://resend.com/pricing) · [Cloudflare](https://www.cloudflare.com/plans/) · [dólar](https://istoedinheiro.com.br/dolar-hoje-30-11-2026-ptax-trabuco).
+
+## Passo a passo
+
+Senhas, chaves secretas e cartão são sempre digitados pela responsável, direto em cada site. Nunca por chat nem em arquivo do projeto.
+
+### 1. Criar o projeto 🔒 (responsável, uns 15 minutos)
+1. Em supabase.com, criar a organização "Diário da Lancheira" no plano **Pro** e cadastrar o cartão.
+2. Ligar a verificação em duas etapas na conta do Supabase.
+3. Criar o projeto `diario-lancheira-prod` na região **São Paulo (sa-east-1)**. É o que a Política de Privacidade informa, e a região não muda depois.
+4. Gerar a senha do banco e guardá-la num gerenciador de senhas.
+5. Passar ao Claude só o código do projeto (não é segredo).
+
+### 2. Banco de dados 🔒 (Claude)
+1. Juntar antes à `master` os PRs pendentes: a migração 11 (capa dos vídeos) está no PR 21.
+2. Ligar o CLI ao projeto novo e **conferir o alvo** com `migration list --remote` e `db push --remote --dry-run`: devem aparecer as 11 migrações e o código do projeto de produção.
+3. Aplicar, conferir o agendamento da limpeza da LGPD (`pg_cron`) e rodar o verificador de segurança do painel do Supabase.
+4. Voltar o CLI para o dev.
+
+Não usar `supabase config push`: o `config.toml` tem endereços locais e a confirmação de e-mail desligada.
+
+### 3. Login e e-mails 🔒 (os dois)
+1. Criar a conta no serviço de e-mail, validar `diariodalancheira.com.br` no DNS (HostGator) e ligar o SMTP no Supabase, com rastreamento de links desligado. Sem isso, o Supabase só envia 2 e-mails por hora, e apenas para a equipe: ninguém conseguiria confirmar a conta nem recuperar a senha.
+2. Depois do SMTP, subir o limite de e-mails por hora.
+3. Authentication: **Confirm email ligado**, senha mínima de 8 com letras e números, proteção contra senhas vazadas ligada.
+4. Redirect URLs: só `diariodalancheira://**`. Não incluir `exp://**`, que é de desenvolvimento.
+5. Site URL: `https://app2.diariodalancheira.com.br`. Falta criar ali uma página simples "E-mail confirmado, volte ao app".
+6. E-mails em português, com a marca.
+7. Google: incluir o endereço de retorno da produção no cliente do Google Cloud, ligar o provedor e **publicar** a tela de permissão.
+8. Apple: ligar o provedor quando existir a conta Apple Developer.
+9. Incluir o serviço de e-mail na lista de fornecedores da Política de Privacidade (avisar o advogado).
+
+### 4. Funções e segredos 🔒 (os dois)
+Claude publica as 7 funções. A responsável cadastra os segredos em Edge Functions › Secrets:
+
+| Segredo | Valor |
+|---|---|
+| `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_STREAM_API_TOKEN`, `CLOUDFLARE_STREAM_CUSTOMER_CODE` | da mesma conta de vídeos; criar um token só para a produção |
+| `PUSH_WEBHOOK_SECRET` | texto aleatório **novo**, diferente do dev |
+| `REVENUECAT_SECRET_API_KEY` | chave secreta da RevenueCat |
+| `REVENUECAT_WEBHOOK_AUTH` | texto aleatório **novo**, diferente do dev |
+| `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY`, `APPLE_CLIENT_ID` | quando existir a conta Apple |
+
+Depois:
+- Database Webhook: INSERT em `public.notificacoes` → `enviar-push`, com o cabeçalho `x-webhook-secret`.
+- RevenueCat: webhook novo para a produção. Ele precisa receber também as compras de teste (sandbox), porque a Apple compra assim durante a revisão.
+
+### 5. Painel e equipe 🔒 (os dois)
+1. A responsável cria a própria conta, e o primeiro admin é definido uma única vez (`docs/SEGURANCA.md`).
+2. Claude gera o painel com a URL e a chave pública da produção e publica em `admin.diariodalancheira.com.br`. O painel publicado hoje deve sair do banco de testes nesse momento.
+3. Cada pessoa da equipe cadastra o autenticador; depois, ligar a exigência de duas etapas.
+4. Preencher Configurações: e-mail de suporte (`atendimento@diariodalancheira.com.br`, se confirmado), Instagram, Termos, Política e capa dos vídeos.
+
+### 6. Conteúdo 🔒 (os dois)
+1. Claude copia do dev **só o conteúdo da equipe**: receitas, categorias, dicas, fotos de capa e códigos dos vídeos. Nenhuma conta, publicação, favorito ou compra de teste é copiada.
+2. A responsável revisa e publica as receitas.
+
+### 7. App e testes 🔒 (os dois)
+1. Cadastrar na Expo, ambiente `production`, a URL, a chave pública e as chaves públicas da RevenueCat das lojas. **Nunca** a chave `test_...`.
+2. Gerar a versão de teste e conferir: cadastro com confirmação de e-mail, recuperar senha, Google, vídeo, foto na comunidade, aviso no celular, compra de teste, baixar dados e excluir conta.
+3. Conferir que uma conta não enxerga dados de outra e que, sem assinatura, as receitas do Clube continuam fechadas.
+
+## Se algo der errado
+
+Até o app ser publicado não há clientes na produção: dá para refazer o projeto sem afetar ninguém. Depois da publicação, toda mudança no banco passa antes pelo dev, e o backup diário permite voltar até 7 dias.
