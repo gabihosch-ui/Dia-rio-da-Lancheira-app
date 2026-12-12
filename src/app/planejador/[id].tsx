@@ -16,7 +16,7 @@ import { AppText, Badge, Button, Row, Screen } from '@/components/ui/primitives'
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/states';
 import type { PlannerRecipeSource, PlannerWeek, RecipeSummary } from '@/domain/models';
 import { useAsync } from '@/hooks/use-async';
-import { notify, notYet } from '@/lib/notify';
+import { notify } from '@/lib/notify';
 import {
   addRecipeToWeek,
   canAdvance,
@@ -353,13 +353,6 @@ function Wizard({ stored, addRecipeId }: { stored: PlannerWeek; addRecipeId?: st
         {step === TOTAL_STEPS ? (
           <Row gap={spacing.sm} wrap>
             <Button label="Compartilhar" icon="share-social-outline" variant="secondary" small onPress={share} />
-            <Button
-              label="Gerar PDF"
-              icon="document-outline"
-              variant="secondary"
-              small
-              onPress={() => notYet('Gerar PDF', 'próxima fase')}
-            />
           </Row>
         ) : null}
       </Screen>

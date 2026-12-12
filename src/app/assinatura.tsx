@@ -37,8 +37,8 @@ const UNAVAILABLE: Record<Exclude<PurchaseSupport, 'ok'>, { title: string; text:
     text: 'No Expo Go não é possível comprar. Use o aplicativo de teste instalado (versão de desenvolvimento) ou a versão das lojas.',
   },
   not_configured: {
-    title: 'Assinatura em preparação',
-    text: 'A venda ainda não foi ligada às lojas. Nada foi cobrado.',
+    title: 'Assinatura indisponível no momento',
+    text: 'Não foi possível acessar a loja nesta versão do aplicativo. Nada foi cobrado.',
   },
 };
 

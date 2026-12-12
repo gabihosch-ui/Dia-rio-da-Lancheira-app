@@ -11,14 +11,14 @@ import { useAsync } from '@/hooks/use-async';
 import { useMe } from '@/hooks/use-me';
 import { useAppConfig } from '@/state/app-config';
 import { greeting } from '@/lib/format';
-import { services } from '@/services';
+import { services, USING_REAL_RECIPES } from '@/services';
 import { usePlanner } from '@/state/planner';
 import { useLibrary } from '@/state/library';
 import { colors, layout, radius, spacing } from '@/theme/tokens';
 
 export default function HomeScreen() {
   const { weeks } = usePlanner();
-  const { access, isFavorite } = useLibrary();
+  const { access, isFavorite, toggleFavorite } = useLibrary();
   const me = useMe();
   const config = useAppConfig();
   const [query, setQuery] = useState('');
@@ -147,6 +147,7 @@ export default function HomeScreen() {
                   width={168}
                   locked={r.isExclusive && !access.hasAccess}
                   favorite={isFavorite(r.id)}
+                  onToggleFavorite={() => void toggleFavorite(r.id)}
                   onPress={() => router.push(`/receita/${r.id}`)}
                 />
               ))}
@@ -189,7 +190,9 @@ export default function HomeScreen() {
         </Section>
       ) : null}
 
-      <DemoNotice text="Protótipo da Fase 1: todos os dados exibidos são demonstrativos e ficam somente neste aparelho." />
+      {USING_REAL_RECIPES ? null : (
+        <DemoNotice text="Modo demonstração: todos os dados exibidos são fictícios e ficam somente neste aparelho." />
+      )}
     </Screen>
   );
 }

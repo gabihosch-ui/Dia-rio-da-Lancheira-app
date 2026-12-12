@@ -1,4 +1,5 @@
 import * as Linking from 'expo-linking';
+import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Platform, Pressable, Share, Switch, View } from 'react-native';
@@ -30,6 +31,9 @@ import { usePlanner } from '@/state/planner';
 import { useLibrary } from '@/state/library';
 import { useSubscription } from '@/state/subscription';
 import { colors, layout, spacing } from '@/theme/tokens';
+
+/** Versão definida no app.json. */
+const APP_VERSION = Constants.expoConfig?.version;
 
 function openLegal(doc: 'termos' | 'privacidade' | 'regras', url: string | null) {
   if (url) void Linking.openURL(url);
@@ -256,28 +260,30 @@ export default function ProfileScreen() {
         </Card>
       </Section>
 
-      <Section title="Ferramentas de demonstração">
-        <Card tone="warning" style={{ gap: spacing.md }}>
-          <AppText variant="caption" color={colors.textMuted}>
-            Só existem neste protótipo, para avaliar as telas. Não fazem parte do app final.
-          </AppText>
-          <Row style={{ justifyContent: 'space-between' }}>
-            <AppText style={{ flex: 1 }}>Simular erro ao carregar dados</AppText>
-            <Switch
-              value={simulateErrors}
-              onValueChange={setSimulateErrors}
-              accessibilityLabel="Simular erro ao carregar dados"
-              trackColor={{ true: colors.secondary, false: colors.borderStrong }}
-            />
-          </Row>
-          <AppText variant="small" color={colors.textMuted}>
-            Para simular assinante ou não-assinante, use os botões na tela “Meu plano e assinatura”.
-          </AppText>
-        </Card>
-      </Section>
+      {me.isDemo ? (
+        <Section title="Ferramentas de demonstração">
+          <Card tone="warning" style={{ gap: spacing.md }}>
+            <AppText variant="caption" color={colors.textMuted}>
+              Só existem no modo demonstração, para avaliar as telas. Não fazem parte do app final.
+            </AppText>
+            <Row style={{ justifyContent: 'space-between' }}>
+              <AppText style={{ flex: 1 }}>Simular erro ao carregar dados</AppText>
+              <Switch
+                value={simulateErrors}
+                onValueChange={setSimulateErrors}
+                accessibilityLabel="Simular erro ao carregar dados"
+                trackColor={{ true: colors.secondary, false: colors.borderStrong }}
+              />
+            </Row>
+            <AppText variant="small" color={colors.textMuted}>
+              Para simular assinante ou não-assinante, use os botões na tela “Meu plano e assinatura”.
+            </AppText>
+          </Card>
+        </Section>
+      ) : null}
 
       <AppText variant="small" color={colors.textSubtle} align="center">
-        Diário da Lancheira · protótipo Fase 1 · versão 1.0.0
+        Diário da Lancheira{APP_VERSION ? ` · versão ${APP_VERSION}` : ''}
       </AppText>
     </Screen>
   );

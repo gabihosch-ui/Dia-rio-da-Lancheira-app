@@ -12,11 +12,6 @@ export function notify(title: string, message?: string) {
   Alert.alert(title, message, [{ text: 'Entendi' }]);
 }
 
-/** Aviso padrão para ações que só existirão em fases futuras. */
-export function notYet(feature: string, phase: string) {
-  notify(feature, `Esta função será implementada na ${phase}. Neste protótipo nada é enviado ou salvo em servidor.`);
-}
-
 /** Pede confirmação antes de uma ação importante. Resolve true se a pessoa confirmar. */
 export function confirmAction(
   title: string,

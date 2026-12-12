@@ -11,7 +11,8 @@ Histórico anterior: `RECOVERY_REPORT.md` (recuperação de 26/11/2026).
 - **Marca**: logo vetorizada, cores oficiais, ícone e splash no app e no painel. Botões do app em azul-marinho (10/12/2026).
 - **Tela de Receitas** (10/12/2026): atalhos Todas, Pães, Bolinhos, Salgados, Doces e Sem glúten; filtros Favoritos e Congeláveis. As categorias Lancheiras e Congelamento continuam no banco e no painel, só não aparecem como atalho.
 - **Fase 4** (Planejador salvo na conta), **Fase 6** (Comunidade e moderação) e **Fase 5** (assinatura R$ 24,90 pela RevenueCat): código pronto e validado localmente.
-- Nada disso está na `master` ainda: está tudo na branch de integração `claude/project-thread-kmp6ld`, aguardando aprovação.
+- Tudo acima está na `master` (PRs até o 20). Em 11/12/2026: ícone menor e capa única dos vídeos no PR 21; limpeza para produção e coração na foto da receita no ramo `claude/preparar-producao`.
+- **Para publicar:** checklist em `docs/PUBLICACAO_LOJAS.md` (ambiente de produção, contas das lojas, builds).
 
 ## Verificações (09/12/2026, branch de integração)
 
@@ -19,7 +20,7 @@ Histórico anterior: `RECOVERY_REPORT.md` (recuperação de 26/11/2026).
 |---|---|
 | TypeScript do app (`npm run typecheck`) | ✅ sem erros |
 | Lint do app (`npm run lint`) | ✅ sem erros nem avisos |
-| Testes unitários do app (`npm test`) | ✅ 116 de 117 (18 arquivos) — 11/12/2026. A falha é anterior a este ramo: `legal-doc.test.ts` não acha `docs/legal` quando a pasta do projeto tem espaços no nome (Windows) |
+| Testes unitários do app (`npm test`) | ✅ 119 de 119 (19 arquivos) — 11/12/2026 |
 | Painel: TypeScript, testes e build (`cd admin && npm test && npm run build`) | ✅ 45 de 45, build ok — 11/12/2026 |
 | Bundle Android (`npx expo export --platform android`) | ✅ gerado |
 | Validação local de TODAS as migrações em ordem (PGlite) | ✅ painel 30 · planejador 48 · dificuldade 10 · comunidade 72 · assinaturas 29 · dicas 17 · capa dos vídeos 10 |

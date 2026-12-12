@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { AppText, Badge, Icon, Row } from '@/components/ui/primitives';
 import type { RecipeSummary } from '@/domain/models';
@@ -85,84 +85,133 @@ function Meta({ recipe }: { recipe: RecipeSummary }) {
   );
 }
 
+/** Lado da foto na linha do catálogo. */
+const ROW_COVER = 104;
+const HEART_SIZE = 34;
+
 interface CardProps {
   recipe: RecipeSummary;
   onPress: () => void;
   locked: boolean;
   favorite?: boolean;
+  /** Toque no coração: favorita ou desfavorita sem abrir a receita. */
+  onToggleFavorite: () => void;
 }
 
 /** Cartão vertical, usado em carrosséis e grades. */
-export function RecipeCard({ recipe, onPress, locked, favorite, width }: CardProps & { width?: number }) {
+export function RecipeCard({
+  recipe,
+  onPress,
+  locked,
+  favorite = false,
+  onToggleFavorite,
+  width,
+}: CardProps & { width?: number }) {
   return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={`${recipe.title}. ${recipe.prepMinutes} minutos. ${locked ? 'Exclusiva do Clube.' : ''}`}
-      style={({ pressed }) => [styles.card, width ? { width } : null, pressed && { opacity: 0.85 }]}>
-      <View>
-        <RecipeCover recipe={recipe} height={120} />
-        <TopBadges locked={locked} favorite={favorite} />
-      </View>
-      <View style={{ gap: 6, padding: spacing.md }}>
-        {recipe.isOfficial ? <Badge label="Oficial" tone="accent" icon="checkmark-circle" /> : null}
-        <AppText variant="bodyStrong" color={colors.textTitle} numberOfLines={2}>
-          {recipe.title}
-        </AppText>
-        <Meta recipe={recipe} />
-      </View>
-    </Pressable>
+    <View style={width ? { width } : null}>
+      <Pressable
+        onPress={onPress}
+        accessibilityRole="button"
+        accessibilityLabel={`${recipe.title}. ${recipe.prepMinutes} minutos. ${locked ? 'Exclusiva do Clube.' : ''}`}
+        style={({ pressed }) => [styles.card, pressed && { opacity: 0.85 }]}>
+        <View>
+          <RecipeCover recipe={recipe} height={120} />
+          {locked ? <LockBadge /> : null}
+        </View>
+        <View style={{ gap: 6, padding: spacing.md }}>
+          {recipe.isOfficial ? <Badge label="Oficial" tone="accent" icon="checkmark-circle" /> : null}
+          <AppText variant="bodyStrong" color={colors.textTitle} numberOfLines={2}>
+            {recipe.title}
+          </AppText>
+          <Meta recipe={recipe} />
+        </View>
+      </Pressable>
+      <FavoriteButton
+        title={recipe.title}
+        favorite={favorite}
+        onPress={onToggleFavorite}
+        style={{ top: 6, right: 6 }}
+      />
+    </View>
   );
 }
 
 /** Linha horizontal, usada na lista do catálogo. */
-export function RecipeRow({ recipe, onPress, locked, favorite }: CardProps) {
+export function RecipeRow({ recipe, onPress, locked, favorite = false, onToggleFavorite }: CardProps) {
+  return (
+    <View>
+      <Pressable
+        onPress={onPress}
+        accessibilityRole="button"
+        accessibilityLabel={`${recipe.title}. ${recipe.prepMinutes} minutos. ${locked ? 'Exclusiva do Clube.' : ''}`}
+        style={({ pressed }) => [styles.row, pressed && { opacity: 0.85 }]}>
+        <View style={{ width: ROW_COVER }}>
+          <RecipeCover recipe={recipe} height={ROW_COVER} />
+          {locked ? <LockBadge /> : null}
+        </View>
+        <View style={{ flex: 1, gap: 6, justifyContent: 'center' }}>
+          <Row gap={6} wrap>
+            {recipe.isOfficial ? <Badge label="Oficial" tone="accent" icon="checkmark-circle" /> : null}
+            {!recipe.isExclusive ? <Badge label="Amostra grátis" tone="success" /> : null}
+          </Row>
+          <AppText variant="bodyStrong" color={colors.textTitle} numberOfLines={2}>
+            {recipe.title}
+          </AppText>
+          <AppText variant="caption" color={colors.textMuted} numberOfLines={2}>
+            {recipe.shortDescription}
+          </AppText>
+          <Meta recipe={recipe} />
+        </View>
+      </Pressable>
+      <FavoriteButton
+        title={recipe.title}
+        favorite={favorite}
+        onPress={onToggleFavorite}
+        style={{ top: spacing.sm + 6, left: spacing.sm + ROW_COVER - HEART_SIZE - 6 }}
+      />
+    </View>
+  );
+}
+
+function LockBadge() {
+  return (
+    <View style={[styles.floating, { left: 6 }]} accessibilityLabel="Exclusiva do Clube">
+      <Icon name="lock-closed" size={14} color={colors.textTitle} />
+    </View>
+  );
+}
+
+/** Fica ao lado (e não dentro) do botão do cartão, para os dois toques não se misturarem. */
+function FavoriteButton({
+  title,
+  favorite,
+  onPress,
+  style,
+}: {
+  title: string;
+  favorite: boolean;
+  onPress: () => void;
+  style: ViewStyle;
+}) {
   return (
     <Pressable
       onPress={onPress}
+      hitSlop={8}
       accessibilityRole="button"
-      accessibilityLabel={`${recipe.title}. ${recipe.prepMinutes} minutos. ${locked ? 'Exclusiva do Clube.' : ''}`}
-      style={({ pressed }) => [styles.row, pressed && { opacity: 0.85 }]}>
-      <View style={{ width: 104 }}>
-        <RecipeCover recipe={recipe} height={104} />
-        <TopBadges locked={locked} favorite={favorite} />
-      </View>
-      <View style={{ flex: 1, gap: 6, justifyContent: 'center' }}>
-        <Row gap={6} wrap>
-          {recipe.isOfficial ? <Badge label="Oficial" tone="accent" icon="checkmark-circle" /> : null}
-          {!recipe.isExclusive ? <Badge label="Amostra grátis" tone="success" /> : null}
-        </Row>
-        <AppText variant="bodyStrong" color={colors.textTitle} numberOfLines={2}>
-          {recipe.title}
-        </AppText>
-        <AppText variant="caption" color={colors.textMuted} numberOfLines={2}>
-          {recipe.shortDescription}
-        </AppText>
-        <Meta recipe={recipe} />
-      </View>
+      accessibilityState={{ selected: favorite }}
+      accessibilityLabel={favorite ? `Remover ${title} das favoritas` : `Favoritar ${title}`}
+      style={({ pressed }) => [styles.heart, style, pressed && { opacity: 0.6 }]}>
+      <Icon
+        name={favorite ? 'heart' : 'heart-outline'}
+        size={19}
+        color={favorite ? colors.highlight : colors.textTitle}
+      />
     </Pressable>
   );
 }
 
-function TopBadges({ locked, favorite }: { locked: boolean; favorite?: boolean }) {
-  return (
-    <>
-      {locked ? (
-        <View style={[styles.floating, { left: 6 }]} accessibilityLabel="Exclusiva do Clube">
-          <Icon name="lock-closed" size={14} color={colors.textTitle} />
-        </View>
-      ) : null}
-      {favorite ? (
-        <View style={[styles.floating, { right: 6 }]} accessibilityLabel="Favorita">
-          <Icon name="heart" size={14} color={colors.highlight} />
-        </View>
-      ) : null}
-    </>
-  );
-}
-
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.surface, borderRadius: radius.lg, overflow: 'hidden', ...shadow.card },
+  card: { flexGrow: 1, backgroundColor: colors.surface, borderRadius: radius.lg, overflow: 'hidden', ...shadow.card },
   row: {
     flexDirection: 'row',
     gap: spacing.md,
@@ -177,6 +226,15 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
+    backgroundColor: 'rgba(255,255,255,0.92)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  heart: {
+    position: 'absolute',
+    width: HEART_SIZE,
+    height: HEART_SIZE,
+    borderRadius: HEART_SIZE / 2,
     backgroundColor: 'rgba(255,255,255,0.92)',
     alignItems: 'center',
     justifyContent: 'center',

@@ -99,6 +99,7 @@ Detalhes em `docs/VIDEOS.md`. Mesma conta Cloudflare da área de membros, token 
 | Migração 11 `20261216090000_capa_videos.sql` (não destrutiva): configuração `videos.capa_url` em `configuracoes_app` | ✅ validada localmente (PGlite, `supabase/tests/validar-capa-videos-pglite.mjs`, 10 verificações, também junto com a migração 10 LGPD) · ✅ aplicada no dev em 11/12/2026 |
 | Painel: Configurações → Vídeos → "Capa dos vídeos" (enviar, trocar, remover) | ✅ |
 | App: todos os vídeos usam a capa única; sem capa definida, cada vídeo usa a foto da receita | ✅ |
+| App: coração na foto da receita favorita ou desfavorita sem abrir (Início e Receitas) | ✅ (11/12/2026; falta conferir no celular) |
 
 ## Conteúdo: receitas do Curso de Pães Caseiros (10/12/2026)
 

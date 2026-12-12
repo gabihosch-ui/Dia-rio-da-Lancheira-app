@@ -13,7 +13,7 @@ import { colors, radius, spacing } from '@/theme/tokens';
 
 const MESSAGES: Record<Exclude<VideoTokenResult, { ok: true }>['reason'], string> = {
   unavailable: 'O vídeo desta receita ainda não está disponível.',
-  not_configured: 'Os vídeos protegidos ainda estão sendo configurados. Em breve você poderá assistir aqui.',
+  not_configured: 'O vídeo está indisponível no momento. Tente novamente mais tarde.',
   denied: 'O vídeo é exclusivo do Clube.',
   rate_limited: 'Muitas tentativas seguidas. Aguarde alguns minutos e tente de novo.',
   error: 'Não foi possível carregar o vídeo. Verifique sua conexão.',

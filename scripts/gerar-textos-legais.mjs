@@ -10,11 +10,12 @@
 // não aparecem no app nem no site. Os campos "[PREENCHER ...]" aparecem até serem preenchidos.
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 /** Mude a versão sempre que o texto mudar de forma relevante: o app pede novo aceite. */
 export const VERSAO_TERMOS = '2026-12-10';
 
-const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DOCS = [
   { id: 'privacidade', arquivo: 'politica-de-privacidade', titulo: 'Política de Privacidade' },
   { id: 'termos', arquivo: 'termos-de-uso', titulo: 'Termos de Uso' },
@@ -136,7 +137,7 @@ const check = process.argv.includes('--check');
 let desatualizado = false;
 for (const [rel, conteudo] of Object.entries(gerar())) {
   const alvo = path.join(root, rel);
-  const atual = fs.existsSync(alvo) ? fs.readFileSync(alvo, 'utf8') : null;
+  const atual = fs.existsSync(alvo) ? fs.readFileSync(alvo, 'utf8').replace(/\r\n/g, '\n') : null;
   if (atual === conteudo) continue;
   if (check) {
     desatualizado = true;

@@ -1,11 +1,21 @@
 # Publicação nas lojas (Fase 7)
 
-Checklist preliminar — nada disso foi feito ainda.
+Situação em 11/12/2026: o app está limpo de restos de protótipo; falta o ambiente de produção, as contas das lojas e o build.
+
+## Ambiente de produção (antes do primeiro build das lojas)
+- [x] Sem textos, botões e dados de protótipo na versão publicada; sem as variáveis do Supabase o app mostra "indisponível" em vez de dados fictícios (`src/lib/demo-mode.ts`).
+- [x] `eas.json`: cada perfil usa o seu ambiente da Expo.
+- [ ] Definir o Supabase de produção (projeto próprio, separado do `diario-lancheira-dev`; o plano gratuito pausa quando parado). **Criar só com autorização.**
+- [ ] Nele: aplicar as 11 migrações, publicar as 7 Edge Functions, cadastrar os segredos, webhooks (push e RevenueCat), login com Google/Apple, endereços de retorno e envio de e-mail próprio (SMTP).
+- [ ] Cadastrar em `production` na Expo: `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY`, `EXPO_PUBLIC_REVENUECAT_IOS_KEY` e `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY`. **Nunca** a `EXPO_PUBLIC_REVENUECAT_TEST_KEY` (em 11/12/2026 os três ambientes estavam vazios).
+- [ ] Publicar o painel apontando para a produção; cadastrar a equipe e ligar a verificação em duas etapas.
+- [ ] Painel › Configurações: e-mail de suporte, links dos Termos e da Política (em branco no dev em 11/12/2026).
+- [ ] Revisar e publicar as receitas.
 
 ## Contas e identificação
 - [ ] Conta Apple Developer (organização) e Google Play Console.
 - [ ] Confirmar bundle ID / package (`br.com.diariodalancheira.app` é provisório).
-- [ ] Projeto EAS (`npx eas-cli@latest init`) e perfis de build (development, preview, production).
+- [x] Projeto EAS e perfis de build (development, preview, production).
 
 ## Materiais
 - [x] Ícone e splash oficiais (a partir da logo oficial).

@@ -4,6 +4,9 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { Screen } from '@/components/ui/primitives';
+import { ErrorState } from '@/components/ui/states';
+import { isDemoBlocked } from '@/lib/demo-mode';
 import { needsTermsAcceptance } from '@/lib/terms';
 import { configurePushPresentation, enablePush, listenToTaps } from '@/lib/push';
 import { AppConfigProvider } from '@/state/app-config';
@@ -78,7 +81,16 @@ function RootNavigator() {
 
   if (isLoading) return null;
 
-  // Sem .env do Supabase o app abre no modo demonstração (sem login), como na Fase 1.
+  // Versão publicada sem as variáveis do Supabase: nunca abrir com dados fictícios.
+  if (isDemoBlocked(isConfigured, __DEV__)) {
+    return (
+      <Screen>
+        <ErrorState message="O aplicativo está indisponível no momento. Verifique se há uma atualização na loja." />
+      </Screen>
+    );
+  }
+
+  // Sem .env do Supabase, só em desenvolvimento, o app abre no modo demonstração (sem login).
   const signedIn = isConfigured ? !!session : true;
   // Termos/Política ainda não aceitos nesta versão: só a tela de aceite fica disponível.
   // (acceptedTermsVersion undefined = servidor sem a migração 10: não bloqueia.)

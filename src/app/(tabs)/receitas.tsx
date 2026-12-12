@@ -17,7 +17,7 @@ import { colors, layout, radius, spacing } from '@/theme/tokens';
 export default function RecipesScreen() {
   const params = useLocalSearchParams<{ q?: string; favoritas?: string }>();
   const insets = useSafeAreaInsets();
-  const { access, isFavorite, refresh } = useLibrary();
+  const { access, isFavorite, refresh, toggleFavorite } = useLibrary();
 
   const [text, setText] = useState(params.q ?? '');
   const [debounced, setDebounced] = useState(text);
@@ -137,6 +137,7 @@ export default function RecipesScreen() {
                 width={200}
                 locked={r.isExclusive && !access.hasAccess}
                 favorite={isFavorite(r.id)}
+                onToggleFavorite={() => void toggleFavorite(r.id)}
                 onPress={() => router.push(`/receita/${r.id}`)}
               />
             ))}
@@ -201,6 +202,7 @@ export default function RecipesScreen() {
             recipe={item}
             locked={item.isExclusive && !access.hasAccess}
             favorite={isFavorite(item.id)}
+            onToggleFavorite={() => void toggleFavorite(item.id)}
             onPress={() => router.push(`/receita/${item.id}`)}
           />
         )}
