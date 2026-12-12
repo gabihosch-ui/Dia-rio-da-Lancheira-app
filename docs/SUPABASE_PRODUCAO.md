@@ -10,6 +10,7 @@ Plano de 11/12/2026, aprovado pela responsável. Cada etapa marcada com 🔒 só
 - ✅ **Etapa 4 (funções):** as 7 funções publicadas e ativas. Sem login, 5 recusam com 401; `enviar-push` e `revenuecat-webhook` respondem 503 até os segredos serem cadastrados.
 - ✅ **Etapa 4 (vídeos):** os 3 segredos `CLOUDFLARE_*` cadastrados, com token só da produção. Falta testar com um vídeo real.
 - 🟡 **Etapa 3 (e-mails):** domínio verificado no Resend em 11/12/2026 (DKIM, dois CNAME de envio e DMARC na HostGator; Titan sem alteração). SMTP informado como cadastrado pela responsável; falta o envio de teste. Textos em `supabase/templates/` (falta colar no Supabase). Página de confirmação publicada em https://app2.diariodalancheira.com.br/email-confirmado.
+- ✅ **Endereço próprio:** `https://api.diariodalancheira.com.br` contratado (US$ 10 por mês) e ativo em 11/12/2026, com CNAME `api` e TXT `_acme-challenge.api` na HostGator (não apagar). O endereço `vujtcnqymfdxrvconigj.supabase.co` continua funcionando. App e painel de produção devem usar o endereço próprio; antes, incluí-lo no CSP de `admin/public/_headers`.
 - ⏳ Pendentes: endereços de retorno, Google e Apple (etapa 3); segredos e webhooks de push e RevenueCat (etapa 4).
 
 O CLI da pasta do projeto continua ligado ao **dev**. A produção é operada por uma cópia separada da pasta `supabase/`, com `--workdir`, para não trocar o alvo por engano.
@@ -69,7 +70,7 @@ Não usar `supabase config push`: o `config.toml` tem endereços locais e a conf
 4. Redirect URLs: só `diariodalancheira://**`. Não incluir `exp://**`, que é de desenvolvimento.
 5. Site URL: `https://app2.diariodalancheira.com.br/email-confirmado` (página `site-legal/email-confirmado.html`: lê o resultado, apaga os códigos do endereço e não guarda nada).
 6. E-mails em português, com a marca.
-7. Google: incluir o endereço de retorno da produção no cliente do Google Cloud, ligar o provedor e **publicar** a tela de permissão.
+7. Google: criar um cliente OAuth só da produção, com os retornos `https://api.diariodalancheira.com.br/auth/v1/callback` e `https://vujtcnqymfdxrvconigj.supabase.co/auth/v1/callback`; ligar o provedor; **publicar** a tela de permissão e pedir a verificação da marca (só depois dela aparecem o nome e o logo do app).
 8. Apple: ligar o provedor quando existir a conta Apple Developer.
 9. Incluir o serviço de e-mail na lista de fornecedores da Política de Privacidade (avisar o advogado).
 
