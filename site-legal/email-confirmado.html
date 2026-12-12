@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Confirmação de e-mail · Diário da Lancheira</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#FFFBF4;color:#4A5065;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{box-sizing:border-box;width:100%;max-width:480px;padding:24px}
+.card{background:#fff;border:1px solid #E8EAF0;border-radius:16px;padding:28px 24px}
+.marca{margin:0 0 20px;font-weight:700;color:#0D3056}h1{margin:0 0 12px;font-size:24px;line-height:1.25;color:#0D3056}p{margin:0}
+</style>
+</head>
+<body>
+<main><div class="card" role="status">
+<p class="marca">Diário da Lancheira</p>
+<h1 id="titulo">Volte ao app para entrar</h1>
+<p id="texto">Se você acabou de confirmar o seu e-mail, abra o app Diário da Lancheira e entre com o seu e-mail e a sua senha.</p>
+</div></main>
+<script>
+// O Supabase devolve o resultado no endereço (depois do #). A página só lê se deu certo
+// e apaga esse trecho na hora: nada é guardado nem enviado.
+(function () {
+  var p = new URLSearchParams(location.hash.slice(1));
+  var q = new URLSearchParams(location.search);
+  var erro = p.has('error') || p.has('error_code') || q.has('error');
+  var ok = p.has('access_token') && p.get('type') === 'signup';
+  if (location.hash || location.search) history.replaceState(null, '', location.pathname);
+  var t = document.getElementById('titulo'), x = document.getElementById('texto');
+  if (erro) {
+    t.textContent = 'Este link não vale mais';
+    x.textContent = 'Ele pode ter expirado ou já ter sido usado. Tente entrar no app com o seu e-mail e a sua senha. Se ele ainda não foi confirmado, crie a conta de novo com o mesmo e-mail para receber outro link. Precisa de ajuda? Escreva para atendimento@diariodalancheira.com.br.';
+  } else if (ok) {
+    t.textContent = 'E-mail confirmado!';
+    x.textContent = 'Agora volte ao app Diário da Lancheira e entre com o seu e-mail e a sua senha.';
+  }
+})();
+</script>
+</body>
+</html>

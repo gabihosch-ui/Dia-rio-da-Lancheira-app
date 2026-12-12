@@ -1,0 +1,12 @@
+<div style="background:#FFFBF4;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#4A5065">
+  <div style="display:none;max-height:0;overflow:hidden">Crie uma nova senha para a sua conta.</div>
+  <div style="max-width:480px;margin:0 auto;background:#FFFFFF;border:1px solid #E8EAF0;border-radius:16px;padding:28px 24px">
+    <p style="margin:0 0 20px;font-size:16px;font-weight:bold;color:#0D3056">Diário da Lancheira</p>
+    <h1 style="margin:0 0 12px;font-size:22px;line-height:1.3;color:#0D3056">Crie uma nova senha</h1>
+    <p style="margin:0 0 24px;font-size:16px;line-height:1.5">Recebemos um pedido para trocar a senha da sua conta. Abra este e-mail no celular em que o app está instalado e toque no botão.</p>
+    <p style="margin:0 0 24px"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#0D3056;color:#FFFFFF;text-decoration:none;font-size:16px;font-weight:bold;padding:14px 24px;border-radius:12px">Criar nova senha</a></p>
+    <p style="margin:0 0 8px;font-size:13px;line-height:1.5">Se o botão não abrir, copie este endereço e cole no navegador:</p>
+    <p style="margin:0 0 24px;font-size:12px;line-height:1.5;word-break:break-all"><a href="{{ .ConfirmationURL }}" style="color:#0D3056">{{ .ConfirmationURL }}</a></p>
+    <p style="margin:0;font-size:13px;line-height:1.5">O link vale por 1 hora. Se você não fez esse pedido, ignore esta mensagem: a sua senha continua a mesma.</p>
+  </div>
+</div>

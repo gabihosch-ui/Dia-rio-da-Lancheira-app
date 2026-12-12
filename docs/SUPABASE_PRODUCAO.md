@@ -8,7 +8,9 @@ Plano de 11/12/2026, aprovado pela responsável. Cada etapa marcada com 🔒 só
 - ✅ **Etapa 2:** 11 migrações aplicadas. Comparado com o dev em modo somente leitura: 35 tabelas (todas com RLS), 43 regras de acesso, permissões de tabelas e colunas, gatilhos e 91 funções iguais (6 só diferem no fim de linha). Limpeza da LGPD agendada. Nenhuma conta e nenhuma receita.
 - Verificador de segurança: nenhum erro; 51 avisos sobre funções `security definer` chamáveis por quem está logado (é o desenho do projeto: cada uma confere o papel por dentro) e 3 tabelas sem policy (só o servidor acessa).
 - ✅ **Etapa 4 (funções):** as 7 funções publicadas e ativas. Sem login, 5 recusam com 401; `enviar-push` e `revenuecat-webhook` respondem 503 até os segredos serem cadastrados.
-- ⏳ **Etapa 4 (segredos e webhooks)** e **etapa 3 (login e e-mails):** pendentes.
+- ✅ **Etapa 4 (vídeos):** os 3 segredos `CLOUDFLARE_*` cadastrados, com token só da produção. Falta testar com um vídeo real.
+- 🟡 **Etapa 3 (e-mails):** domínio verificado no Resend em 11/12/2026 (DKIM, dois CNAME de envio e DMARC na HostGator; Titan sem alteração). SMTP informado como cadastrado pela responsável; falta o envio de teste. Textos em `supabase/templates/` e página de confirmação em `site-legal/email-confirmado.html`: escritos, **ainda não publicados**.
+- ⏳ Pendentes: endereços de retorno, Google e Apple (etapa 3); segredos e webhooks de push e RevenueCat (etapa 4).
 
 O CLI da pasta do projeto continua ligado ao **dev**. A produção é operada por uma cópia separada da pasta `supabase/`, com `--workdir`, para não trocar o alvo por engano.
 
@@ -65,7 +67,7 @@ Não usar `supabase config push`: o `config.toml` tem endereços locais e a conf
 2. Depois do SMTP, subir o limite de e-mails por hora.
 3. Authentication: **Confirm email ligado**, senha mínima de 8 com letras e números, proteção contra senhas vazadas ligada.
 4. Redirect URLs: só `diariodalancheira://**`. Não incluir `exp://**`, que é de desenvolvimento.
-5. Site URL: `https://app2.diariodalancheira.com.br`. Falta criar ali uma página simples "E-mail confirmado, volte ao app".
+5. Site URL: `https://app2.diariodalancheira.com.br/email-confirmado` (página `site-legal/email-confirmado.html`: lê o resultado, apaga os códigos do endereço e não guarda nada).
 6. E-mails em português, com a marca.
 7. Google: incluir o endereço de retorno da produção no cliente do Google Cloud, ligar o provedor e **publicar** a tela de permissão.
 8. Apple: ligar o provedor quando existir a conta Apple Developer.
