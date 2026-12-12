@@ -70,7 +70,8 @@ Não usar `supabase config push`: o `config.toml` tem endereços locais e a conf
 4. Redirect URLs: só `diariodalancheira://**`. Não incluir `exp://**`, que é de desenvolvimento.
 5. Site URL: `https://app2.diariodalancheira.com.br/email-confirmado` (página `site-legal/email-confirmado.html`: lê o resultado, apaga os códigos do endereço e não guarda nada).
 6. E-mails em português, com a marca.
-7. Google: criar um cliente OAuth só da produção, com os retornos `https://api.diariodalancheira.com.br/auth/v1/callback` e `https://vujtcnqymfdxrvconigj.supabase.co/auth/v1/callback`; ligar o provedor; **publicar** a tela de permissão e pedir a verificação da marca (só depois dela aparecem o nome e o logo do app).
+7. Google: usar um projeto do Google Cloud **só da produção**, com um cliente OAuth cujo único retorno é `https://api.diariodalancheira.com.br/auth/v1/callback` (sem endereços `supabase.co`, que não podem ser comprovados como nossos na verificação da marca); ligar o provedor; **publicar** a tela de permissão e pedir a verificação. Página inicial: `https://app2.diariodalancheira.com.br` (publicada em 11/12/2026, gerada por `scripts/gerar-textos-legais.mjs`).
+   - Política: citar a foto de perfil enviada pelo Google (recebida, não usada) e o Resend como fornecedor. Incluir na revisão jurídica.
 8. Apple: ligar o provedor quando existir a conta Apple Developer.
 9. Incluir o serviço de e-mail na lista de fornecedores da Política de Privacidade (avisar o advogado).
 
