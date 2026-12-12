@@ -1,6 +1,17 @@
 # Supabase de produção — plano e custos
 
-Plano de 11/12/2026. **Nada foi criado, contratado ou alterado.** Cada etapa marcada com 🔒 só começa com autorização da responsável.
+Plano de 11/12/2026, aprovado pela responsável. Cada etapa marcada com 🔒 só começa com autorização da responsável.
+
+## Andamento
+
+- ✅ **Etapa 1:** projeto `diario-lancheira-prod` (`vujtcnqymfdxrvconigj`) criado em São Paulo, em organização própria no plano Pro, sem ligação com o GitHub.
+- ✅ **Etapa 2:** 11 migrações aplicadas. Comparado com o dev em modo somente leitura: 35 tabelas (todas com RLS), 43 regras de acesso, permissões de tabelas e colunas, gatilhos e 91 funções iguais (6 só diferem no fim de linha). Limpeza da LGPD agendada. Nenhuma conta e nenhuma receita.
+- Verificador de segurança: nenhum erro; 51 avisos sobre funções `security definer` chamáveis por quem está logado (é o desenho do projeto: cada uma confere o papel por dentro) e 3 tabelas sem policy (só o servidor acessa).
+- ⏳ **Etapa 4:** funções ainda não publicadas.
+
+O CLI da pasta do projeto continua ligado ao **dev**. A produção é operada por uma cópia separada da pasta `supabase/`, com `--workdir`, para não trocar o alvo por engano.
+
+**A avaliar em migração futura:** usuários logados têm a permissão `TRUNCATE` em 6 tabelas (dev e produção): `perfis_privados`, `perfis_publicos`, `usuario_papeis`, `auditoria`, `notificacoes`, `categorias_receita`. A API do Supabase não oferece esse comando, mas o certo é revogar.
 
 ## Decisão recomendada
 
