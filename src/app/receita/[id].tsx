@@ -23,7 +23,6 @@ import { EmptyState, ErrorState, LoadingState } from '@/components/ui/states';
 import type { RecipeContent, RecipeDetail, Unit } from '@/domain/models';
 import { useAsync } from '@/hooks/use-async';
 import { formatRelative } from '@/lib/format';
-import { notify } from '@/lib/notify';
 import { difficultyLabel, formatIngredient, formatMinutes, recipeSeal } from '@/lib/recipes';
 import { services, USING_REAL_RECIPES } from '@/services';
 import { useLibrary } from '@/state/library';
@@ -33,6 +32,7 @@ import { useAppConfig } from '@/state/app-config';
 export default function RecipeDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { isFavorite, toggleFavorite, access, hasClub } = useLibrary();
+  const config = useAppConfig();
   const [sheetOpen, setSheetOpen] = useState(false);
 
   // Recarrega quando o acesso muda (ex.: acesso de teste concedido pela equipe).
@@ -66,17 +66,6 @@ export default function RecipeDetailScreen() {
 
   const fav = isFavorite(r.id);
   const seal = recipeSeal(r.isExclusive, hasClub);
-
-  function addToPlanner() {
-    if (USING_REAL_RECIPES) {
-      notify(
-        'Planejador',
-        'A inclusão de receitas no Planejador chega na próxima fase, junto com o Planejador conectado à sua conta.',
-      );
-    } else {
-      setSheetOpen(true);
-    }
-  }
 
   return (
     <>
@@ -123,7 +112,9 @@ export default function RecipeDetailScreen() {
             small
             onPress={() => toggleFavorite(r.id)}
           />
-          <Button label="Adicionar ao Planejador" icon="calendar" small onPress={addToPlanner} />
+          {config.features.planner ? (
+            <Button label="Adicionar ao Planejador" icon="calendar" small onPress={() => setSheetOpen(true)} />
+          ) : null}
         </Row>
 
         {r.content ? (
@@ -135,9 +126,7 @@ export default function RecipeDetailScreen() {
         {!USING_REAL_RECIPES ? <DemoQuestions recipeId={r.id} /> : null}
       </Screen>
 
-      {!USING_REAL_RECIPES ? (
-        <AddToPlannerSheet visible={sheetOpen} recipeId={r.id} onClose={() => setSheetOpen(false)} />
-      ) : null}
+      <AddToPlannerSheet visible={sheetOpen} recipeId={r.id} onClose={() => setSheetOpen(false)} />
     </>
   );
 }

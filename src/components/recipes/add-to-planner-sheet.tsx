@@ -20,10 +20,12 @@ export function AddToPlannerSheet({
   onClose: () => void;
 }) {
   const insets = useSafeAreaInsets();
-  const { weeks, addRecipeToWeek, createWeek, rules: plannerRules } = usePlanner();
+  const { status, reload, weeks, addRecipeToWeek, createWeek, rules: plannerRules } = usePlanner();
   const { access } = useLibrary();
   const editable = weeks.filter((w) => w.status !== 'arquivado');
   const blocked = USING_REAL_RECIPES && !access.hasAccess;
+  // Só oferece semanas (e criar outra) depois de carregar as que já existem.
+  const ready = !blocked && status === 'ready';
 
   async function add(weekId: string, title: string) {
     onClose();
@@ -69,9 +71,20 @@ export function AddToPlannerSheet({
             O Planejador é um benefício do Clube. Assine para montar suas semanas com esta receita.
           </AppText>
         ) : (
-          <AppText color={colors.textMuted}>Escolha a semana:</AppText>
+          <AppText color={colors.textMuted}>
+            {status === 'loading'
+              ? 'Carregando suas semanas…'
+              : status === 'error'
+                ? 'Não foi possível carregar suas semanas.'
+                : editable.length > 0
+                  ? 'Escolha a semana:'
+                  : 'Você ainda não tem nenhuma semana.'}
+          </AppText>
         )}
-        {(blocked ? [] : editable).map((w) => (
+        {!blocked && status === 'error' ? (
+          <Button label="Tentar novamente" variant="secondary" onPress={reload} />
+        ) : null}
+        {(ready ? editable : []).map((w) => (
           <Card key={w.id} onPress={() => add(w.id, w.title)} accessibilityLabel={`Adicionar em ${w.title}`}>
             <Row gap={spacing.md}>
               <Icon name="calendar-outline" color={colors.accent} />
@@ -88,7 +101,7 @@ export function AddToPlannerSheet({
             </Row>
           </Card>
         ))}
-        {blocked ? null : <Button label="Criar nova semana" icon="add" variant="secondary" onPress={addToNew} />}
+        {ready ? <Button label="Criar nova semana" icon="add" variant="secondary" onPress={addToNew} /> : null}
         <Button label="Cancelar" variant="ghost" onPress={onClose} />
       </View>
     </Modal>
