@@ -11,6 +11,7 @@ Plano de 11/12/2026, aprovado pela responsável. Cada etapa marcada com 🔒 só
 - ✅ **Etapa 4 (vídeos):** os 3 segredos `CLOUDFLARE_*` cadastrados, com token só da produção. Falta testar com um vídeo real.
 - ✅ **Etapa 3 (e-mails e senhas):** envio pelo Resend, textos em português (`supabase/templates/`), confirmação obrigatória, senha de 8 com letras e números, bloqueio de senhas vazadas, 100 e-mails por hora. Cadastro, e-mail e página de confirmação testados na produção pela responsável em 12/12/2026. Falta testar a recuperação de senha no celular.
 - ✅ **Endereço próprio:** `https://api.diariodalancheira.com.br` contratado (US$ 10 por mês) e ativo em 11/12/2026, com CNAME `api` e TXT `_acme-challenge.api` na HostGator (não apagar). O endereço `vujtcnqymfdxrvconigj.supabase.co` continua funcionando. App e painel de produção devem usar o endereço próprio; antes, incluí-lo no CSP de `admin/public/_headers`.
+- 🟡 **Etapa 5 (painel):** primeira conta é a administradora (12/12/2026). Pacote do painel de produção gerado e testado localmente; **falta publicar**. Gerar com as variáveis `VITE_PUBLIC_*` da produção no terminal e `--outDir` fora do projeto, para não misturar com `admin/.env.local` (dev).
 - ⏳ Pendentes: Google e Apple (etapa 3); segredos e webhooks de push e RevenueCat (etapa 4).
 
 O CLI da pasta do projeto continua ligado ao **dev**. A produção é operada por uma cópia separada da pasta `supabase/`, com `--workdir`, para não trocar o alvo por engano.

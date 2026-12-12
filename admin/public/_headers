@@ -1,7 +1,7 @@
 # Cabeçalhos do painel no Cloudflare Pages (admin.diariodalancheira.com.br).
 # Só conversa com o Supabase; nada de iframes, scripts de terceiros ou indexação.
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co; media-src 'self' blob: https://*.supabase.co https://*.cloudflarestream.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.cloudflarestream.com https://*.videodelivery.net; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co https://api.diariodalancheira.com.br; media-src 'self' blob: https://*.supabase.co https://api.diariodalancheira.com.br https://*.cloudflarestream.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.diariodalancheira.com.br wss://api.diariodalancheira.com.br https://*.cloudflarestream.com https://*.videodelivery.net; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
