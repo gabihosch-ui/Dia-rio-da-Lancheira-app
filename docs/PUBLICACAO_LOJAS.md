@@ -20,7 +20,7 @@ Situação em 11/12/2026: o app está limpo de restos de protótipo; falta o amb
 
 ## Materiais
 - [x] Ícone oficial.
-- [ ] Splash: no Android 12+ o logo largo passa do círculo do sistema (precisa de 121 dp de raio, cabem 96) e deve aparecer cortado; nova versão aguardando escolha (12/12/2026).
+- [ ] Splash: animação do bolinho crescendo (arte enviada em 12/12/2026), pronta no código; falta ver no celular, num APK novo.
 - [ ] Capturas de tela iPhone/Android, descrição, palavras-chave.
 - [ ] Política de privacidade e Termos de uso publicados (URL). Rascunhos prontos em `docs/legal/` e páginas em `site-legal/` (10/12/2026); publicados em https://app2.diariodalancheira.com.br (10/12/2026); falta a revisão jurídica. Ver `docs/LGPD.md`.
 - [ ] Formulários de privacidade (App Privacy / Data safety). Respostas sugeridas em `docs/LGPD.md`.

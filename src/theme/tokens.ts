@@ -25,6 +25,8 @@ export const palette = {
   orange: '#F28C38',
   orangeSoft: '#FDEBDB',
   cream: '#FFFBF4',
+  /** Fundo da animação de abertura (igual ao da arte; repetido no app.json). */
+  creamOpening: '#FCF0DF',
   white: '#FFFFFF',
   gray900: '#1F2330',
   gray700: '#4A5065',
@@ -38,6 +40,7 @@ export const palette = {
 
 export const colors = {
   background: palette.cream,
+  opening: palette.creamOpening,
   surface: palette.white,
   surfaceMuted: palette.gray100,
   border: palette.gray200,

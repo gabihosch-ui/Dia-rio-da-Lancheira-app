@@ -1,9 +1,10 @@
 import { DefaultTheme, router, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { Opening } from '@/components/ui/opening';
 import { Screen } from '@/components/ui/primitives';
 import { ErrorState } from '@/components/ui/states';
 import { isDemoBlocked } from '@/lib/demo-mode';
@@ -43,6 +44,7 @@ export default function RootLayout() {
                   <PlannerProvider>
                     <StatusBar style="dark" />
                     <RootNavigator />
+                    <OpeningOverlay />
                   </PlannerProvider>
                 </SubscriptionProvider>
               </LibraryProvider>
@@ -54,13 +56,22 @@ export default function RootLayout() {
   );
 }
 
+/** Animação de abertura por cima do app, até ela terminar e a sessão estar carregada. */
+function OpeningOverlay() {
+  const { isLoading } = useAuth();
+  const [finished, setFinished] = useState(false);
+  const hideNativeSplash = useCallback(() => {
+    SplashScreen.hideAsync();
+  }, []);
+  const finish = useCallback(() => setFinished(true), []);
+
+  if (finished) return null;
+  return <Opening appReady={!isLoading} onStart={hideNativeSplash} onFinish={finish} />;
+}
+
 function RootNavigator() {
   const { isConfigured, isLoading, session, account } = useAuth();
   const userId = isConfigured ? (session?.user.id ?? null) : null;
-
-  useEffect(() => {
-    if (!isLoading) SplashScreen.hideAsync();
-  }, [isLoading]);
 
   // Avisos no celular: registra o aparelho só se a permissão já foi dada
   // (a pergunta aparece quando a pessoa toca em "Ligar avisos" em Notificações).

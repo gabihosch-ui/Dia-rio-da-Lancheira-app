@@ -13,3 +13,4 @@ Cores: marinho `#0D3056` · turquesa `#4BE2F1` · rosa `#FA99B6` · amarelo `#F8
 - Ícone do app: lancheira sobre o amarelo da arte (`#FCDF97`), reduzida em 18% em 11/12/2026 para sobrar mais fundo em volta (`assets/images/icon.png` e ícone adaptativo do Android; o monocromático é a silhueta).
 - Ícone dos avisos no Android: silhueta branca da lancheira (`assets/images/notification-icon.png`).
 - Tela de abertura e telas do app: continuam com a logo escrita (`logo.svg`/`logo.png`) sobre o creme `#FFFBF4`.
+- Abertura do app (12/12/2026): `assets/images/abertura/bolinho-1.jpg` a `bolinho-4.jpg`, poses tiradas da animação enviada pela responsável. `assets/images/splash-icon.png` deixou de ser usada.
